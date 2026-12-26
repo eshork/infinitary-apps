@@ -14,7 +14,7 @@ import { modelReasonSchema } from "./modelReason";
 import { slotSchema } from "./modelSlots";
 import { effortSwitchViewSchema, modelSwitchViewSchema } from "./modelSwitch";
 import { personalReadSchema } from "./personalSet";
-import { placementSnapshotSchema } from "./placement";
+import { placementSnapshotSchema, roomStartSchema } from "./placement";
 import { reasoningSchema } from "./reasoning";
 import { repoDeliverySchema, repoKindSchema } from "./repos";
 import { captainActionSchema, requiredActionStatusSchema } from "./requiredActions";
@@ -680,6 +680,7 @@ const taskViewShape = {
     .object({
       "start-task": taskMoveAllowanceSchema,
       "start-again": taskMoveAllowanceSchema.optional(),
+      "start-anyway": taskMoveAllowanceSchema.optional(),
       "stop-task": taskMoveAllowanceSchema,
       "continue-task": taskMoveAllowanceSchema,
       "drop-task": taskMoveAllowanceSchema,
@@ -725,6 +726,12 @@ const taskViewShape = {
       starts: z.number().optional(),
       /** The wait's saved fact, which a display in another language words with `since`. Absent on older waits. */
       said: saidPartSchema.optional(),
+      /**
+       * It waits for a computer with room, and Start now starts it anyway:
+       * on this computer, by its own name, short of this. Absent on every
+       * other wait, while no computer is refused for room alone, and on an older home.
+       */
+      startNow: roomStartSchema.optional(),
     })
     .optional(),
   /**

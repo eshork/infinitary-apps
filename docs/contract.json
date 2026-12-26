@@ -3246,6 +3246,7 @@
               "dismiss-question",
               "start-task",
               "start-again",
+              "start-anyway",
               "stop-task",
               "continue-task",
               "drop-task",
@@ -104868,6 +104869,38 @@
                         }
                       ]
                     },
+                    "start-anyway": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "ok"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "ok",
+                            "text"
+                          ]
+                        }
+                      ]
+                    },
                     "stop-task": {
                       "oneOf": [
                         {
@@ -105339,6 +105372,27 @@
                       },
                       "required": [
                         "m"
+                      ]
+                    },
+                    "startNow": {
+                      "type": "object",
+                      "properties": {
+                        "computer": {
+                          "type": "string"
+                        },
+                        "short": {
+                          "type": "string",
+                          "enum": [
+                            "critical",
+                            "warning",
+                            "memory",
+                            "processor"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "computer",
+                        "short"
                       ]
                     }
                   },
@@ -107624,6 +107678,38 @@
                   }
                 ]
               },
+              "start-anyway": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ok": {
+                        "type": "boolean",
+                        "const": true
+                      }
+                    },
+                    "required": [
+                      "ok"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "ok": {
+                        "type": "boolean",
+                        "const": false
+                      },
+                      "text": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "ok",
+                      "text"
+                    ]
+                  }
+                ]
+              },
               "stop-task": {
                 "oneOf": [
                   {
@@ -108095,6 +108181,27 @@
                 },
                 "required": [
                   "m"
+                ]
+              },
+              "startNow": {
+                "type": "object",
+                "properties": {
+                  "computer": {
+                    "type": "string"
+                  },
+                  "short": {
+                    "type": "string",
+                    "enum": [
+                      "critical",
+                      "warning",
+                      "memory",
+                      "processor"
+                    ]
+                  }
+                },
+                "required": [
+                  "computer",
+                  "short"
                 ]
               }
             },
@@ -110287,6 +110394,38 @@
                         }
                       ]
                     },
+                    "start-anyway": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "ok"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "ok",
+                            "text"
+                          ]
+                        }
+                      ]
+                    },
                     "stop-task": {
                       "oneOf": [
                         {
@@ -110758,6 +110897,27 @@
                       },
                       "required": [
                         "m"
+                      ]
+                    },
+                    "startNow": {
+                      "type": "object",
+                      "properties": {
+                        "computer": {
+                          "type": "string"
+                        },
+                        "short": {
+                          "type": "string",
+                          "enum": [
+                            "critical",
+                            "warning",
+                            "memory",
+                            "processor"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "computer",
+                        "short"
                       ]
                     }
                   },
@@ -112923,6 +113083,38 @@
                         }
                       ]
                     },
+                    "start-anyway": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "ok"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "ok",
+                            "text"
+                          ]
+                        }
+                      ]
+                    },
                     "stop-task": {
                       "oneOf": [
                         {
@@ -113394,6 +113586,27 @@
                       },
                       "required": [
                         "m"
+                      ]
+                    },
+                    "startNow": {
+                      "type": "object",
+                      "properties": {
+                        "computer": {
+                          "type": "string"
+                        },
+                        "short": {
+                          "type": "string",
+                          "enum": [
+                            "critical",
+                            "warning",
+                            "memory",
+                            "processor"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "computer",
+                        "short"
                       ]
                     }
                   },
@@ -113919,6 +114132,10 @@
                 }
               },
               "oneTask": {
+                "type": "boolean",
+                "const": true
+              },
+              "anyway": {
                 "type": "boolean",
                 "const": true
               },
@@ -126580,6 +126797,38 @@
                     }
                   ]
                 },
+                "start-anyway": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "ok"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ok",
+                        "text"
+                      ]
+                    }
+                  ]
+                },
                 "stop-task": {
                   "oneOf": [
                     {
@@ -127051,6 +127300,27 @@
                   },
                   "required": [
                     "m"
+                  ]
+                },
+                "startNow": {
+                  "type": "object",
+                  "properties": {
+                    "computer": {
+                      "type": "string"
+                    },
+                    "short": {
+                      "type": "string",
+                      "enum": [
+                        "critical",
+                        "warning",
+                        "memory",
+                        "processor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "computer",
+                    "short"
                   ]
                 }
               },
@@ -129265,6 +129535,38 @@
                     }
                   ]
                 },
+                "start-anyway": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean",
+                          "const": true
+                        }
+                      },
+                      "required": [
+                        "ok"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "ok": {
+                          "type": "boolean",
+                          "const": false
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "ok",
+                        "text"
+                      ]
+                    }
+                  ]
+                },
                 "stop-task": {
                   "oneOf": [
                     {
@@ -129736,6 +130038,27 @@
                   },
                   "required": [
                     "m"
+                  ]
+                },
+                "startNow": {
+                  "type": "object",
+                  "properties": {
+                    "computer": {
+                      "type": "string"
+                    },
+                    "short": {
+                      "type": "string",
+                      "enum": [
+                        "critical",
+                        "warning",
+                        "memory",
+                        "processor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "computer",
+                    "short"
                   ]
                 }
               },
@@ -131952,6 +132275,38 @@
                         }
                       ]
                     },
+                    "start-anyway": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "ok"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "ok",
+                            "text"
+                          ]
+                        }
+                      ]
+                    },
                     "stop-task": {
                       "oneOf": [
                         {
@@ -132423,6 +132778,27 @@
                       },
                       "required": [
                         "m"
+                      ]
+                    },
+                    "startNow": {
+                      "type": "object",
+                      "properties": {
+                        "computer": {
+                          "type": "string"
+                        },
+                        "short": {
+                          "type": "string",
+                          "enum": [
+                            "critical",
+                            "warning",
+                            "memory",
+                            "processor"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "computer",
+                        "short"
                       ]
                     }
                   },
@@ -214594,6 +214970,38 @@
                         }
                       ]
                     },
+                    "start-anyway": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "ok"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "ok",
+                            "text"
+                          ]
+                        }
+                      ]
+                    },
                     "stop-task": {
                       "oneOf": [
                         {
@@ -215065,6 +215473,27 @@
                       },
                       "required": [
                         "m"
+                      ]
+                    },
+                    "startNow": {
+                      "type": "object",
+                      "properties": {
+                        "computer": {
+                          "type": "string"
+                        },
+                        "short": {
+                          "type": "string",
+                          "enum": [
+                            "critical",
+                            "warning",
+                            "memory",
+                            "processor"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "computer",
+                        "short"
                       ]
                     }
                   },
@@ -217301,6 +217730,38 @@
                         }
                       ]
                     },
+                    "start-anyway": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": true
+                            }
+                          },
+                          "required": [
+                            "ok"
+                          ]
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "ok": {
+                              "type": "boolean",
+                              "const": false
+                            },
+                            "text": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "ok",
+                            "text"
+                          ]
+                        }
+                      ]
+                    },
                     "stop-task": {
                       "oneOf": [
                         {
@@ -217772,6 +218233,27 @@
                       },
                       "required": [
                         "m"
+                      ]
+                    },
+                    "startNow": {
+                      "type": "object",
+                      "properties": {
+                        "computer": {
+                          "type": "string"
+                        },
+                        "short": {
+                          "type": "string",
+                          "enum": [
+                            "critical",
+                            "warning",
+                            "memory",
+                            "processor"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "computer",
+                        "short"
                       ]
                     }
                   },

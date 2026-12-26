@@ -25,8 +25,9 @@ import type { TaskView } from "./tasks.ts";
  *   under it twice, `show-card` while a decision
  *   card waits (`end_while_waiting`: the end slot stays), else null -
  *   nothing needs the captain. Work that starts by itself, queued or held
- *   for a later start, gets no Start now (no new task operation). The next
- *   slot follows the shared status's precedence, so a waiting decision
+ *   for a later start, gets no Start, except work that waits for a computer
+ *   with room: `start-anyway`, which asks once in `startAnywayAsk`'s words.
+ *   The next slot follows the shared status's precedence, so a waiting decision
  *   outranks an interruption or a blocker.
  */
 export type RecordBarEnd = "drop-task" | "stop-task" | "dismiss-question";
@@ -35,6 +36,7 @@ export type RecordBarNext =
   | "try-again"
   | "starting"
   | "start-again"
+  | "start-anyway"
   | "continue"
   | "show-card"
   | "answer-done";
@@ -107,11 +109,17 @@ export function recordBarOf(task: RecordBarInput): RecordBar | null {
               ? task.startNotice
                 ? "try-again"
                 : "start"
-              : // A held turn crashed the app twice: Continue would replay it, and the
-                // first mate chooses the way on (docs/inbox.md, "A turn the app stops under twice").
-                mark === "interrupted" && !task.workPosture?.crashHeld
-                ? "continue"
-                : null;
+              : task.status === "open" &&
+                  task.startPolicy === "when-ready" &&
+                  !parent &&
+                  task.firstmate !== "handed" &&
+                  task.queueWait?.startNow
+                ? "start-anyway"
+                : // A held turn crashed the app twice: Continue would replay it, and the
+                  // first mate chooses the way on (docs/inbox.md, "A turn the app stops under twice").
+                  mark === "interrupted" && !task.workPosture?.crashHeld
+                  ? "continue"
+                  : null;
   return {
     end: mark === "starting" ? null : end,
     next,

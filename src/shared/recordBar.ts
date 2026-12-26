@@ -3,6 +3,7 @@ import { HERE, PLACE_SAID } from "./deviceNames";
 import { formatList } from "./i18n/format.ts";
 import * as m from "./i18n/messages.generated.ts";
 import { englishOf, type Said, type SaidPart, said, saidPart, wordedLine } from "./i18n/said.ts";
+import type { RoomStart } from "./placement";
 import type { RecordBarNext } from "./recordBarRule.ts";
 import type { ComputerMoveView } from "./tasks";
 
@@ -17,6 +18,9 @@ export const RECORD_NEXT_LABELS: Readonly<Record<RecordBarNext, string>> = {
   get starting() {
     return m.recordStarting();
   },
+  get "start-anyway"() {
+    return m.recordStartNow();
+  },
   get "start-again"() {
     return m.recordStartAgain();
   },
@@ -30,6 +34,19 @@ export const RECORD_NEXT_LABELS: Readonly<Record<RecordBarNext, string>> = {
     return m.cardAnswerDone();
   },
 };
+
+const START_ANYWAY_ASK: Readonly<Record<RoomStart["short"], (at: { computer: string }) => string>> =
+  {
+    critical: m.taskStartAnywayCritical,
+    warning: m.taskStartAnywayWarning,
+    memory: m.taskStartAnywayMemory,
+    processor: m.taskStartAnywayProcessor,
+  };
+
+/** What Start now asks once on a task that waits for room: the computer it starts on, and what that computer is short of. */
+export function startAnywayAsk({ computer, short }: RoomStart): string {
+  return START_ANYWAY_ASK[short]({ computer });
+}
 
 /**
  * The record's Move to a computer (docs/helper.md, "Moving a started task"),
