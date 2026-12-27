@@ -132,8 +132,8 @@ import type { OffPanel, PanelRemoveAnswer } from "./personal/panelRemoval";
 import type { PersonalStoreRequest } from "./personal/storeRequest";
 import type { ComputerDirected } from "./placement";
 import type { MediatedFetchCall, MediatedFetchResult } from "./plugins/fetch";
-import type { FrameWindowApi } from "./plugins/frameWindowApi";
 import type { ReadGrant } from "./plugins/frameReads";
+import type { FrameWindowApi } from "./plugins/frameWindowApi";
 import type {
   Appearance,
   Layout,
