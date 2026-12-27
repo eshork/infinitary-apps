@@ -158,6 +158,7 @@
   "InfinitaryUITests/PhoneJourney/testSettingsCommunity",
   "InfinitaryUITests/PhoneJourney/testSettingsPages",
   "InfinitaryUITests/PhoneJourney/testSeveralComputers",
+  "InfinitaryUITests/PhoneJourney/testSignInFromTheTasksBrowser",
   "InfinitaryUITests/PhoneJourney/testTakeOverFromThePhone",
   "InfinitaryUITests/PhoneJourney/testTaskFiles",
   "InfinitaryUITests/PhoneJourney/testTaskListFamilyFinishes",
