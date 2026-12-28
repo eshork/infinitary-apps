@@ -891,7 +891,7 @@ describe("the task protocol (task-system P3)", () => {
           {
             kind: "work",
             basis: "checked",
-            text: "1 commit not on the main branch and uncommitted edits, kept",
+            text: "1 commit not on the main branch and uncommitted edits, saved",
           },
           {
             kind: "evidence",
@@ -922,7 +922,7 @@ describe("the task protocol (task-system P3)", () => {
         // Saved before its sentence kept a fact: its English alone.
         {
           basis: "checked",
-          text: "1 commit not on the main branch and uncommitted edits, kept",
+          text: "1 commit not on the main branch and uncommitted edits, saved",
         },
         {
           basis: "stated",
