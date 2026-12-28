@@ -482,7 +482,8 @@ describe("closed task worktrees always go, work saved first (real git)", {
       const { supervisor, tasks, crewmate, taskId, cwd, repoDir, realWorkspace } = harness;
       if (!realWorkspace) throw new Error("The harness has no real workspace.");
       writeFileSync(join(cwd, "meter.txt"), "edited, never committed\n");
-      seedTask(tasks, { id: "gauge", title: "Correct the gauge", status: "completed" });
+      seedTask(tasks, { id: "gauge", title: "Correct the gauge", status: "idle" });
+      tasks.close("gauge", { status: "done", reason: "finished", actor: "host" });
       const next = supervisor.intake.plan({
         title: "Relabel the dial",
         intent: intentOf("relabel the dial"),
