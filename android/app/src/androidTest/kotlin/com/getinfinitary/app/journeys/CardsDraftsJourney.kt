@@ -166,6 +166,8 @@ class CardsDraftsJourney : Journey() {
         requireVisible(By.res("note-done").enabled(true), "Close on the withdrawn card")
         Thread.sleep(2000)
         picture("card-drafts-withdrawn")
+        // A failed journey is the one whose pictures the run keeps.
+        fail("pictures taken")
     }
 
     /**
