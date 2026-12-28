@@ -1521,31 +1521,41 @@ describe("the task graph (R1)", () => {
     "a start waits until the closed task it takes %s from has its working copy saved",
     async (_what, shapeOn) => {
       const { supervisor, tasks, workspace } = setup(fakeCrewmate());
-      for (const id of ["meter", "gauge"])
-        seedTask(tasks, {
-          id,
-          title: `Correct the ${id}`,
-          status: "idle",
-          worktreeDir: `/w/${id}`,
-          branch: `fm/task-${id}`,
-        });
+      seedTask(tasks, { id: "gauge", title: "Correct the gauge", status: "done" });
+      seedTask(tasks, {
+        id: "meter",
+        title: "Correct the meter",
+        status: "idle",
+        worktreeDir: "/w/meter",
+        branch: "fm/task-meter",
+      });
       const next = supervisor.intake.plan({
         title: "Relabel the dial",
         intent: intentOf("relabel the dial"),
         shape: shapeOn("meter"),
       });
-      const saving = deferred<{ outcome: "removed"; kept: null }>();
+      const saving = deferred<Awaited<ReturnType<typeof workspace.retireTaskWorktree>>>();
       vi.mocked(workspace.retireTaskWorktree).mockReturnValueOnce(saving.promise);
-      expect(await supervisor.settling.settle.settleTask("meter", "discard", true)).toBe(
-        "Discarded.",
-      );
+      await supervisor.settling.closing.closeTask("meter", {
+        status: "done",
+        reason: "finished",
+        actor: "firstmate",
+      });
 
       const started = supervisor.starts.startQueuedNow(next.key);
       await tick();
       expect(workspace.createTaskWorktree).not.toHaveBeenCalled();
 
-      saving.resolve({ outcome: "removed", kept: null });
-      await started;
+      saving.resolve({
+        outcome: "removed",
+        kept: {
+          ref: "refs/infinitary/kept/meter",
+          sha: "c".repeat(40),
+          dirty: false,
+          unlandedCommits: 1,
+        },
+      });
+      expect(await started).toContain(next.key);
       await vi.waitFor(() => expect(workspace.createTaskWorktree).toHaveBeenCalledOnce());
     },
   );

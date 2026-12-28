@@ -1209,7 +1209,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         },
       },
       words:
-        '[fm-op] INF-2625 "Restructure the wakes file" is closed, and its working copy stays, at /data/worktrees/479823ee: its work could not be saved first, so nothing was deleted, and the app tries again at its next start. settle_task discard on INF-2625 removes the copy with that work in it, so ask the captain on one card before you do that. The reason given: fatal: unable to write new index file',
+        '[fm-op] INF-2625 "Restructure the wakes file" is closed, and its working copy stays, at /data/worktrees/479823ee: its work could not be saved first, so nothing was deleted, and the app tries again at its next start. infinitary-task-axi settle discard on INF-2625 removes the copy with that work in it, so ask the captain on one card before you do that. The reason given: fatal: unable to write new index file',
     },
     {
       name: "a copy on another computer whose work could not be saved",
@@ -1223,7 +1223,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         },
       },
       words:
-        '[fm-op] INF-2625 "Restructure the wakes file" is closed, and its working copy stays on Mac mini: its work could not be saved first, so nothing was deleted, and the app tries again the next time Mac mini is back. settle_task discard on INF-2625 removes the copy with that work in it, so ask the captain on one card before you do that. The reason given: fatal: unable to write new index file',
+        '[fm-op] INF-2625 "Restructure the wakes file" is closed, and its working copy stays on Mac mini: its work could not be saved first, so nothing was deleted, and the app tries again the next time Mac mini is back. infinitary-task-axi settle discard on INF-2625 removes the copy with that work in it, so ask the captain on one card before you do that. The reason given: fatal: unable to write new index file',
     },
     {
       name: "a copy whose work is safe and whose removal failed",
@@ -1237,7 +1237,7 @@ const CASES: WordsCases<FirstmateNoticeWakeKind> = {
         },
       },
       words:
-        '[fm-op] INF-2625 "Restructure the wakes file" is closed, and its working copy stays, at /data/worktrees/479823ee: nothing it held is lost, but the copy itself could not be removed. The app tries again at its next start; settle_task discard on INF-2625 tries sooner. The reason given: EBUSY: resource busy or locked',
+        '[fm-op] INF-2625 "Restructure the wakes file" is closed, and its working copy stays, at /data/worktrees/479823ee: nothing it held is lost, but the copy itself could not be removed. The app tries again at its next start; infinitary-task-axi settle discard on INF-2625 tries sooner. The reason given: EBUSY: resource busy or locked',
     },
   ],
   "direction-until-unmet": [

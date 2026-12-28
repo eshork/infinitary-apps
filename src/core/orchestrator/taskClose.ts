@@ -110,6 +110,17 @@ export type TaskClose = {
  */
 type CopyRetired = "removed" | "kept" | "stuck" | "none";
 
+type RetireOptions = {
+  /** Saves the work even when all of it landed. */
+  keepAlways?: boolean;
+  /**
+   * A start's retry, whose one feed line names every closed task whose work
+   * could not be saved (`CrewWatch.reconcileFleetHygiene`), so the task's own
+   * line stays off the feed.
+   */
+  atStart?: boolean;
+};
+
 type ClosingReason = TaskClose["reason"] | "failed";
 
 type MergedClose = "merged" | "landed";
@@ -834,7 +845,7 @@ export class TaskClosing {
    */
   retireWorkspace(
     taskId: string,
-    options: { keepAlways?: boolean; after?: Promise<unknown> } = {},
+    options: RetireOptions & { after?: Promise<unknown> } = {},
   ): Promise<CopyRetired> {
     const record = this.host.tasks.get(taskId);
     if (!record || !recordsCopy(record) || record.workspaceState !== "present")
@@ -858,7 +869,7 @@ export class TaskClosing {
         (record) => record.kind === "work" && record.worktreeDir && TaskService.isClosed(record),
       )
       .map((record) => {
-        const retiring = this.retireWorkspace(record.id, { after: before });
+        const retiring = this.retireWorkspace(record.id, { atStart: true, after: before });
         before = retiring;
         return { record, retiring };
       });
@@ -900,8 +911,8 @@ export class TaskClosing {
   }
 
   /** Tells, once for each reason, that a closed task's copy stays (`tellCopyStays`). */
-  tellCopyStays(taskId: string, copy: StayingCopy): void {
-    if (tellCopyStays(this.host, taskId, copy)) this.host.pokeInbox();
+  tellCopyStays(taskId: string, copy: StayingCopy, options: { feed?: boolean } = {}): void {
+    if (tellCopyStays(this.host, taskId, copy, options)) this.host.pokeInbox();
   }
 
   /**
@@ -915,7 +926,7 @@ export class TaskClosing {
    */
   private putAway(
     taskId: string,
-    options: { keepAlways?: boolean; after?: Promise<unknown> },
+    options: RetireOptions & { after?: Promise<unknown> },
   ): Promise<CopyRetired> {
     return (
       this.retirements.get(taskId) ??
@@ -933,13 +944,13 @@ export class TaskClosing {
 
   private async retireBehind(
     taskId: string,
-    { keepAlways, after }: { keepAlways?: boolean; after?: Promise<unknown> },
+    { after, ...options }: RetireOptions & { after?: Promise<unknown> },
   ): Promise<CopyRetired> {
     await after?.catch(() => {});
     await this.host.leftovers?.settled(taskId);
     const record = this.host.tasks.get(taskId);
     if (!record || record.workspaceState === "removed") return "none";
-    return this.retireClosedCopyOf(record, keepAlways ? { keepAlways } : {});
+    return this.retireClosedCopyOf(record, options);
   }
 
   /**
@@ -979,7 +990,7 @@ export class TaskClosing {
    */
   private retireClosedCopyOf(
     record: TaskRecord,
-    options: { keepAlways?: boolean; force?: boolean } = {},
+    options: RetireOptions & { force?: boolean } = {},
   ): Promise<CopyRetired> {
     const step = this.host.step ?? (<T>(_name: string, run: () => T): T => run());
     return step("close-worktree", () => ({ retiring: this.retireCopyOf(record, options) }))
@@ -988,7 +999,7 @@ export class TaskClosing {
 
   private async retireCopyOf(
     record: TaskRecord,
-    options: { keepAlways?: boolean; force?: boolean },
+    options: RetireOptions & { force?: boolean },
   ): Promise<CopyRetired> {
     // PlacedSessions observes the closed record and PlacedCopies saves and
     // retires its copy there, at reconnect if necessary. A remote path must
@@ -1012,7 +1023,11 @@ export class TaskClosing {
     }
     const workspace = workspaceOf(record);
     const stays = (copy: StayingCopy) =>
-      this.tellCopyStays(record.id, { ...copy, folder: workspace.cwd });
+      this.tellCopyStays(
+        record.id,
+        { ...copy, folder: workspace.cwd },
+        { feed: !(options.atStart && copy.why === "unsaved") },
+      );
     try {
       const closed = await retireClosedCopy(
         this.host.tasks,
