@@ -26,6 +26,7 @@ import {
   tick,
 } from "../../../tests/helpers/crewHarness";
 import { closedCopiesParked, gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import { deferred } from "../../../tests/helpers/deferred";
 import { heldTools } from "../../../tests/helpers/fakeSession";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { removeOnceGitEnds } from "../../../tests/helpers/trackedGit";
@@ -459,6 +460,75 @@ describe("closed task worktrees always go, work saved first (real git)", {
     expect(await workspace.listWorktreeDirs()).toEqual(["live1"]);
     expect(events.filter((event) => event.type === "firstmate_note")).toEqual([]);
   });
+
+  // Intent (docs/task-record.md, "After the close answers"): a close answers
+  // before its working copy is saved, so work that builds on that copy waits
+  // for the save, or it starts without the edits nobody had committed.
+  it.each([
+    {
+      builds: "takes its branch",
+      shape: (key: string) => ({ branch_from: key }),
+      startsAt: ({ cwd }: { cwd: string; brief: string }) => git(cwd, ["rev-parse", "HEAD"]),
+    },
+    {
+      builds: "brings its work together with another task's",
+      shape: (key: string) => ({ merge_from: [key, "gauge"] }),
+      startsAt: async ({ brief }: { cwd: string; brief: string }) => brief,
+    },
+  ])(
+    "a task that $builds starts only once the task just closed has its edits saved",
+    async ({ shape, startsAt }) => {
+      const harness = await commissionReal();
+      const { supervisor, tasks, crewmate, taskId, cwd, repoDir, realWorkspace } = harness;
+      if (!realWorkspace) throw new Error("The harness has no real workspace.");
+      writeFileSync(join(cwd, "meter.txt"), "edited, never committed\n");
+      seedTask(tasks, { id: "gauge", title: "Correct the gauge", status: "completed" });
+      const next = supervisor.intake.plan({
+        title: "Relabel the dial",
+        intent: intentOf("relabel the dial"),
+        shape: shape(tasks.get(taskId)?.key ?? taskId),
+      });
+      // The save goes on once the start either waits for it or begins without it.
+      const reached = deferred<void>();
+      const retire = realWorkspace.retireTaskWorktree.bind(realWorkspace);
+      vi.spyOn(realWorkspace, "retireTaskWorktree").mockImplementationOnce(async (...asked) => {
+        await reached.promise;
+        return retire(...asked);
+      });
+      const created = vi.spyOn(realWorkspace, "createTaskWorktree");
+      const waited = vi.spyOn(supervisor.settling.closing, "workspaceRetired");
+      await supervisor.settling.closing.closeTask(taskId, {
+        status: "done",
+        reason: "finished",
+        actor: "firstmate",
+      });
+
+      const started = supervisor.starts.startQueuedNow(next.key);
+      await vi.waitFor(
+        () =>
+          expect(
+            waited.mock.calls.length + created.mock.calls.length,
+            "the start got going",
+          ).not.toBe(0),
+        REAL_GIT_WAIT,
+      );
+      expect(created).not.toHaveBeenCalled();
+      reached.resolve();
+      await started;
+
+      await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(2), REAL_GIT_WAIT);
+      const saved = await git(repoDir, ["rev-parse", kept(taskId)]);
+      expect(await git(repoDir, ["show", `${saved}:meter.txt`])).toBe("edited, never committed");
+      expect(
+        await startsAt({
+          cwd: tasks.get(next.id)?.worktreeDir ?? "",
+          brief: crewmate.promptCalls[1] ?? "",
+        }),
+      ).toContain(saved);
+      await closedCopiesParked(harness);
+      await supervisor.disposeAll();
+    },
+  );
 
   it("a save that fails keeps the tree and branch, and says so in the feed", async () => {
     const harness = await commissionReal();

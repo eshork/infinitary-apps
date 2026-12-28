@@ -51,6 +51,7 @@ class Copy {
   there = true;
   saved = false;
   waiting: { on: Wait; end: (failure?: string) => void } | undefined;
+  private failures = 0;
   private sweep: Promise<void> = Promise.resolve();
 
   private slow(on: Wait): Promise<void> {
@@ -59,7 +60,10 @@ class Copy {
         on,
         end: (failure) => {
           this.waiting = undefined;
-          if (failure) reject(new Error(failure));
+          // Worded anew each time, as git names another temporary file: the
+          // inbox drops an exact repeat by itself, so only the rule can keep
+          // the same reason from being told twice.
+          if (failure) reject(new Error(`${failure} (try ${++this.failures})`));
           else resolve();
         },
       };
