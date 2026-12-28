@@ -24,7 +24,7 @@ import org.junit.runner.RunWith
  * computer's draft; words typed key by key reach it in at most two changes; a note queued on the phone reaches it;
  * another screen's pick shows in the body, its words in the card's field and its comment on the note, and all three show
  * again after the app starts again; a pick made out of reach reaches the draft once the computer is back; and the
- * captain's choice takes the draft away.
+ * captain's choice takes the draft away; then what a withdrawn card keeps (`withdrawnCardKeepsItsDraft`).
  */
 @RunWith(AndroidJUnit4::class)
 class CardsDraftsJourney : Journey() {
@@ -137,7 +137,35 @@ class CardsDraftsJourney : Journey() {
             assertTrue("The choice left the draft card up\n${dump()}", waitForGone(By.res("card-title").text(title)))
             waitForDraft(JSONObject().put("gone", true))
         }
+        withdrawnCardKeepsItsDraft(facts)
         facts.requireAll()
+    }
+
+    /**
+     * An outside report: a person lost the unsent picks on eight cards when their author withdrew them (docs/ios.md, "Unsent
+     * picks on the phone"). The same decision, raised anew and withdrawn while it holds a pick and words: both stay, the foot
+     * counts the pick and offers Send my answers beside Close, a press sends one reply and leaves the card, and Close alone
+     * then takes the card and its draft away.
+     */
+    private fun withdrawnCardKeepsItsDraft(facts: Facts) {
+        val title = home("draft-card").getString("title")
+        val typed = "After the morning tide"
+        requireVisible(By.res("card-title").text(title), "the draft card raised anew", REACH_MS)
+        press(TUESDAY)
+        CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "card-reply") }
+        tap(By.res("card-reply"))
+        assertTrue("No keyboard came for the card's field\n${dump()}", CardNodes.waitUntil(WAIT_MS) { CardNodes.keyboard(instrumentation) != null })
+        device.executeShellCommand("input text ${typed.replace(" ", "%s")}")
+        waitForDraft(JSONObject().put("answers", JSONObject().put("day", JSONArray().put("tuesday"))).put("words", typed))
+        tap(By.res("hide-keyboard"))
+        assertTrue("The keyboard stayed up after its keyboard-down button\n${dump()}", CardNodes.waitUntil(WAIT_MS) { CardNodes.keyboard(instrumentation) == null })
+        picture("card-drafts-before-withdrawal")
+
+        home("draft-withdraw")
+        CardNodes.reveal(device) { CardNodes.bounds(instrumentation, "note-done") }
+        requireVisible(By.res("note-done").enabled(true), "Close on the withdrawn card")
+        Thread.sleep(2000)
+        picture("card-drafts-withdrawn")
     }
 
     /**
