@@ -6,6 +6,7 @@ import integrationsUrl from "../../docs-site/public/pictures/integrations-dark.w
 import settingsUrl from "../../docs-site/public/pictures/settings-dark.webp?url";
 import { FileViewer } from "../../src/renderer/src/cards/FileViewer";
 import { PictureViewer } from "../../src/renderer/src/design/cards/PictureViewer";
+import styles from "../../src/renderer/src/design/styles.css?inline";
 import { fakeBridge } from "./bridge";
 import { expectGrownFrom } from "./popoverGrowth";
 
@@ -63,7 +64,10 @@ test("the picture viewer hears each key while an earlier window listener redraws
 });
 
 test("the picture's menu grows from the press each time it opens", async () => {
-  // The design skill's Motion: popovers grow from what opened them.
+  // The design skill's Motion: popovers grow from what opened them, by its tokens.
+  const look = document.createElement("style");
+  look.textContent = styles;
+  document.head.append(look);
   const host = document.createElement("div");
   document.body.append(host);
   const root = createRoot(host);
@@ -96,6 +100,7 @@ test("the picture's menu grows from the press each time it opens", async () => {
 
   await act(async () => root.unmount());
   host.remove();
+  look.remove();
 });
 
 test("Esc closes the file viewer and nothing under it while an earlier window listener redraws its owner", async () => {
