@@ -368,7 +368,12 @@ export class TaskIntake {
     // row it finds ready, and nothing from here to that close yields.
     const replaced = input.shape?.escalate_from?.trim();
     const replacedId = replaced ? this.options.tasks.resolve(replaced)?.id : undefined;
-    if (replacedId) await this.options.tasks.stays.enter(replacedId, "close");
+    if (replacedId) {
+      // An attempt already closed whose copy is still being put away reads as
+      // it will stand once its save has settled.
+      await this.host.settling.closing.workspaceRetired(replacedId);
+      await this.options.tasks.stays.enter(replacedId, "close");
+    }
     // An escalation is resolved FIRST (S4): every refusal - an unknown or
     // never-run task, a lineage past its bound, nothing above premium -
     // happens before a row, a worktree or a rejection exists.
@@ -995,7 +1000,8 @@ export class TaskIntake {
    * interrupts one; the record closes dropped with `escalated_to`, its
    * lane and cards go with it; and the worktree retires like every closed
    * task's (2026-09-22), its work always saved on the kept ref the fresh
-   * attempt's brief names.
+   * attempt's brief names. Nothing here waits for that: the fresh attempt's
+   * start does (`CrewStarts.sourcesPutAway`).
    *
    * The close's own feed line is suppressed: the `escalated` line already
    * says this row was replaced and names its successor.
@@ -1029,15 +1035,16 @@ export class TaskIntake {
           data: { escalated_to: continuesAs },
         }),
       );
+      void this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true });
       await this.host.settling.closing.closeOpenPullRequest(taskId);
     } else {
+      void this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true });
       this.options.inbox.purgeTask(taskId);
     }
     this.host.cards.retireTaskCards(taskId, "superseded");
     this.host.cards.scheduleBroadcast();
     this.host.broadcastCrewCounts();
     await this.host.settling.closing.retireDeliveryChildren(taskId, record.title);
-    await this.host.settling.closing.retireWorkspace(taskId, { keepAlways: true });
     void this.host.sweepGates(this.host.now());
   }
 

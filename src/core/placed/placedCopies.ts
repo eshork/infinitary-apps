@@ -35,7 +35,7 @@ import {
   type FileCheck,
   retireCopy,
 } from "../computers/copies";
-import { type ClosedCopy, retireClosedCopy } from "../computers/copyClose";
+import { type ClosedCopy, retireClosedCopy, type StayingCopy } from "../computers/copyClose";
 import { DeviceOutOfReachError } from "../connection/connection";
 import { ComputerBehindError, contractChange, listsChange } from "../connection/contractChanges";
 import { runtimeRefusal } from "../environments/runtimeFacts";
@@ -142,6 +142,8 @@ export type PlacedCopiesOptions = {
   closeThere: (deviceId: string, taskId: string, orderId?: string) => Promise<unknown>;
   /** A copy a task left on a computer it moved off while out of reach is kept now (`keepAwayCopy`). */
   awayCopyKept?: (taskId: string) => void;
+  /** A closed task's copy there stays, since its work could not be saved (`TaskClosing.tellCopyStays`). */
+  closedCopyStays?: (taskId: string, copy: StayingCopy) => void;
   /** A closed task's work is saved home and its copy there removed (`retire`). */
   workHome?: (taskId: string) => void;
   /**
@@ -196,8 +198,6 @@ export class PlacedCopies {
   private readonly retiredThere = new Set<string>();
   /** Leftover working copies the feed said stay there, by computer and task: said once. */
   private readonly saidLeftover = new Set<string>();
-  /** Closed tasks whose copy the feed said stays there at its close: said once. */
-  private readonly saidKept = new Set<string>();
   /** Closed tasks whose kept copy a contact listed: listed once while this Mac runs, as its own are at boot. */
   private readonly listedKept = new Set<string>();
 
@@ -921,15 +921,12 @@ export class PlacedCopies {
    * the commit crosses as a bundle and is fetched here, and only then is
    * the working copy deleted there. A superseded attempt's work is saved
    * even when all of it merged, so the retry's brief names a kept ref that
-   * exists (`supersedeAttempt`). A copy whose save fails stays there and,
-   * with `noteKept`, the feed says so once, as a copy here does. Answers
-   * `waiting` while that computer is out of reach or a step failed: it is
-   * tried again the next time that computer is back.
+   * exists (`supersedeAttempt`). A copy whose save fails stays there and is
+   * told once, as a copy here is (`closedCopyStays`). Answers `waiting`
+   * while that computer is out of reach or a step failed: it is tried again
+   * the next time that computer is back.
    */
-  retire(
-    taskId: string,
-    options: { noteKept?: boolean } = {},
-  ): Promise<ClosedCopy["outcome"] | "waiting"> {
+  retire(taskId: string): Promise<ClosedCopy["outcome"] | "waiting"> {
     return this.serial(taskId, async () => {
       const record = this.options.tasks.get(taskId);
       const deviceId = record?.deviceId;
@@ -940,7 +937,6 @@ export class PlacedCopies {
       if (!this.options.devices.inReach(deviceId)) return "waiting";
       try {
         const repoDir = await this.options.homeRepo(record.repoId ?? null);
-        const noteKept = options.noteKept === true && !this.saidKept.has(taskId);
         const closed = await retireClosedCopy(
           this.options.tasks,
           taskId,
@@ -949,10 +945,12 @@ export class PlacedCopies {
               keepAlways: record.closedReason === "superseded",
               home: async () => repoDir,
             }),
-          { noteKept, there: { deviceId, name: this.options.deviceName(deviceId) } },
+          {
+            stays: (copy) => this.options.closedCopyStays?.(taskId, copy),
+            there: { deviceId, name: this.options.deviceName(deviceId) },
+          },
         );
         if (closed.outcome === "kept") {
-          if (noteKept) this.saidKept.add(taskId);
           // i18n-exempt: the developer log
           this.options.log(`kept ${taskId}'s working copy there: ${closed.reason}`);
           return "kept";

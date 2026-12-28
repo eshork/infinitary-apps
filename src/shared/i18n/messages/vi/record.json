@@ -233,13 +233,13 @@
   "recordDeliveredCopyClean": "Bản sao làm việc của nó không có thay đổi nào",
   "recordDeliveredCopyCommits": {
     "plural": "count",
-    "other": "{count} commit không nằm trên nhánh chính, đã lưu"
+    "other": "{count} commit không nằm trên nhánh chính, đã giữ lại"
   },
   "recordDeliveredCopyCommitsEdits": {
     "plural": "count",
-    "other": "{count} commit không nằm trên nhánh chính và thay đổi chưa commit, đã lưu"
+    "other": "{count} commit không nằm trên nhánh chính và thay đổi chưa commit, đã giữ lại"
   },
-  "recordDeliveredCopyEdits": "Thay đổi chưa commit, đã lưu",
+  "recordDeliveredCopyEdits": "Thay đổi chưa commit, đã giữ lại",
   "recordDeliveredCopyUnread": "Không thể đọc bản sao làm việc của nó",
   "recordDeliveredOwnPullMerged": "Pull request {change} của chính tác vụ đã được gộp",
   "recordDeliveredOwnPullOpen": "Pull request {change} của chính tác vụ vẫn đang mở",
@@ -515,6 +515,7 @@
   "recordNoteHostBrowserTakeOverWithdrawn": "đã rút lại yêu cầu nhờ bạn tiếp quản trình duyệt của nó tại {site}",
   "recordNoteHostCopyKept": "bản sao làm việc được giữ lại - không thể lưu công việc của nó trước; hãy hủy bỏ để gỡ bản sao này",
   "recordNoteHostCopyLeftOn": "bản sao làm việc được để lại trên {computer} - máy tính này đã bị gỡ bỏ khi đang ngoài tầm với, nên mọi công việc chưa gộp vẫn ở đó",
+  "recordNoteHostCopyNotRemoved": "bản sao làm việc được giữ lại - không thể gỡ bỏ bản sao này; ứng dụng thử lại mỗi lần được mở",
   "recordNoteHostCopyRemoved": "bản sao làm việc đã được gỡ bỏ - trước đó đã lưu {saved}",
   "recordNoteHostCopyRemovedThere": "bản sao làm việc trên {computer} đã được gỡ bỏ - trước đó đã lưu {saved} tại đây",
   "recordNoteHostDraftReadinessHeld": "Việc đánh dấu bản nháp là sẵn sàng đang bị tạm giữ: {problem}",

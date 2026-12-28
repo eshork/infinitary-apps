@@ -88,6 +88,9 @@ async function quiesce(services: CoreServices, stopCopies: () => void): Promise<
   // end: each close's sweep records the jobs it kept as this computer's,
   // which the stop then names under the entry it makes.
   await services.leftovers.allSettled();
+  // Each closed task's save and removal waits for its sweep, and the record
+  // that crosses must say how it ended: this computer's folders stay behind.
+  await services.supervisor.settling.closing.workspacesRetired();
   // After the crew too, whose last callbacks may still keep an answer.
   await services.placed.answersWritten();
   services.stopGitRoute();

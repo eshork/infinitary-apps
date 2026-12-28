@@ -243,17 +243,17 @@
   "recordDeliveredCopyClean": "Su copia de trabajo no contiene cambios",
   "recordDeliveredCopyCommits": {
     "plural": "count",
-    "one": "{count} confirmación que no está en la rama principal, guardada",
-    "many": "{count} de confirmaciones que no están en la rama principal, guardadas",
-    "other": "{count} confirmaciones que no están en la rama principal, guardadas"
+    "one": "{count} confirmación que no está en la rama principal, conservada",
+    "many": "{count} de confirmaciones que no están en la rama principal, conservadas",
+    "other": "{count} confirmaciones que no están en la rama principal, conservadas"
   },
   "recordDeliveredCopyCommitsEdits": {
     "plural": "count",
-    "one": "{count} confirmación que no está en la rama principal y cambios sin confirmar, guardados",
-    "many": "{count} de confirmaciones que no están en la rama principal y cambios sin confirmar, guardados",
-    "other": "{count} confirmaciones que no están en la rama principal y cambios sin confirmar, guardados"
+    "one": "{count} confirmación que no está en la rama principal y cambios sin confirmar, conservados",
+    "many": "{count} de confirmaciones que no están en la rama principal y cambios sin confirmar, conservados",
+    "other": "{count} confirmaciones que no están en la rama principal y cambios sin confirmar, conservados"
   },
-  "recordDeliveredCopyEdits": "Cambios sin confirmar, guardados",
+  "recordDeliveredCopyEdits": "Cambios sin confirmar, conservados",
   "recordDeliveredCopyUnread": "No se pudo leer su copia de trabajo",
   "recordDeliveredOwnPullMerged": "Su propia solicitud de incorporación de cambios {change} se fusionó",
   "recordDeliveredOwnPullOpen": "Su propia solicitud de incorporación de cambios {change} sigue abierta",
@@ -549,6 +549,7 @@
   "recordNoteHostBrowserTakeOverWithdrawn": "retiró su solicitud de que tomaras el control de su navegador en {site}",
   "recordNoteHostCopyKept": "copia de trabajo conservada - su trabajo no se pudo guardar antes; descarta la tarea para eliminarla",
   "recordNoteHostCopyLeftOn": "copia de trabajo que quedó en {computer} - esa computadora se quitó mientras estaba fuera de alcance, así que todo trabajo sin fusionar se queda allí",
+  "recordNoteHostCopyNotRemoved": "copia de trabajo conservada - no se pudo eliminar; la app lo intenta de nuevo cada vez que se abre",
   "recordNoteHostCopyRemoved": "copia de trabajo eliminada - tras guardar primero {saved}",
   "recordNoteHostCopyRemovedThere": "copia de trabajo en {computer} eliminada - tras guardar primero aquí {saved}",
   "recordNoteHostDraftReadinessHeld": "Se retiene marcar el borrador como listo: {problem}",

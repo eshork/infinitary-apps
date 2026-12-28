@@ -233,13 +233,13 @@
   "recordDeliveredCopyClean": "작업 사본에 변경이 없어요",
   "recordDeliveredCopyCommits": {
     "plural": "count",
-    "other": "기본 분기에 없는 커밋 {count}개를 저장했어요"
+    "other": "기본 분기에 없는 커밋 {count}개를 남겨 뒀어요"
   },
   "recordDeliveredCopyCommitsEdits": {
     "plural": "count",
-    "other": "기본 분기에 없는 커밋 {count}개와 커밋하지 않은 변경을 저장했어요"
+    "other": "기본 분기에 없는 커밋 {count}개와 커밋하지 않은 변경을 남겨 뒀어요"
   },
-  "recordDeliveredCopyEdits": "커밋하지 않은 변경을 저장했어요",
+  "recordDeliveredCopyEdits": "커밋하지 않은 변경을 남겨 뒀어요",
   "recordDeliveredCopyUnread": "작업 사본을 읽을 수 없었어요",
   "recordDeliveredOwnPullMerged": "이 작업 자체의 끌어오기 요청 {change}이(가) 병합됐어요",
   "recordDeliveredOwnPullOpen": "이 작업 자체의 끌어오기 요청 {change}은(는) 아직 열려 있어요",
@@ -515,6 +515,7 @@
   "recordNoteHostBrowserTakeOverWithdrawn": "{site}에서 브라우저를 넘겨받아 달라는 요청을 철회했어요",
   "recordNoteHostCopyKept": "작업 사본을 남겨 뒀어요 - 작업 내용을 먼저 저장하지 못했어요. 제거하려면 폐기하세요",
   "recordNoteHostCopyLeftOn": "{computer}에 작업 사본이 남아 있어요 - 연락이 닿지 않는 동안 컴퓨터가 제거되어 병합되지 않은 작업은 그곳에 남아요",
+  "recordNoteHostCopyNotRemoved": "작업 사본을 남겨 뒀어요 - 제거하지 못했어요. 앱을 열 때마다 다시 시도해요",
   "recordNoteHostCopyRemoved": "작업 사본을 제거했어요 - 먼저 {saved}을(를) 저장했어요",
   "recordNoteHostCopyRemovedThere": "{computer}의 작업 사본을 제거했어요 - 먼저 {saved}을(를) 여기에 저장했어요",
   "recordNoteHostDraftReadinessHeld": "초안을 검토 요청으로 보내는 일이 보류됐어요: {problem}",

@@ -97,12 +97,17 @@ export function resetDeps(services: CoreServices): ResetPrepareDeps {
     logoutTailscale: () =>
       services.tailscale.status().enabled ? services.tailscale.logout() : Promise.resolve(),
     openTasks: () => services.tasks.listLive(),
-    discardTask: (id) =>
-      services.supervisor.settling.closing.closeTask(id, {
+    discardTask: async (id) => {
+      const { closing } = services.supervisor.settling;
+      await closing.closeTask(id, {
         status: "dropped",
         reason: "discarded",
         actor: "captain",
-      }),
+      });
+      // The projects are put back next, which reads links each copy's
+      // removal rewrites (`prepareReset`).
+      await closing.workspaceRetired(id);
+    },
     leftoversSettled: (id) => services.leftovers.settled(id),
     worktreesSettled: () => services.workspace.poolSettled(),
     keptJobs: () => services.keptRunning.list().jobs,

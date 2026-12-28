@@ -1510,6 +1510,82 @@ describe("the task graph (R1)", () => {
     await vi.waitFor(() => expect(tasks.get(result.task.id)?.status).toBe("active"));
   });
 
+  // Intent (docs/task-record.md, "After the close answers"): a close answers
+  // before its working copy is saved, so work that builds on that copy waits
+  // for the save instead of starting on a branch about to go.
+  it.each([
+    ["its branch", (key: string): WorkShape => ({ branch_from: key })],
+    ["one of the branches it brings together", (key: string) => ({ merge_from: [key, "gauge"] })],
+    ["the specification it rests on", (key: string) => ({ basis: key })],
+  ] as const)(
+    "a start waits until the closed task it takes %s from has its working copy saved",
+    async (_what, shapeOn) => {
+      const { supervisor, tasks, workspace } = setup(fakeCrewmate());
+      for (const id of ["meter", "gauge"])
+        seedTask(tasks, {
+          id,
+          title: `Correct the ${id}`,
+          status: "idle",
+          worktreeDir: `/w/${id}`,
+          branch: `fm/task-${id}`,
+        });
+      const next = supervisor.intake.plan({
+        title: "Relabel the dial",
+        intent: intentOf("relabel the dial"),
+        shape: shapeOn("meter"),
+      });
+      const saving = deferred<{ outcome: "removed"; kept: null }>();
+      vi.mocked(workspace.retireTaskWorktree).mockReturnValueOnce(saving.promise);
+      expect(await supervisor.settling.settle.settleTask("meter", "discard", true)).toBe(
+        "Discarded.",
+      );
+
+      const started = supervisor.starts.startQueuedNow(next.key);
+      await tick();
+      expect(workspace.createTaskWorktree).not.toHaveBeenCalled();
+
+      saving.resolve({ outcome: "removed", kept: null });
+      await started;
+      await vi.waitFor(() => expect(workspace.createTaskWorktree).toHaveBeenCalledOnce());
+    },
+  );
+
+  // Same intent: the retry names the ref its earlier attempt's work is saved on.
+  it("a stronger-model retry is filed at once and starts when the attempt it replaces has its working copy saved", async () => {
+    const { supervisor, tasks, workspace } = setup(fakeCrewmate());
+    const rejected = seedTask(tasks, {
+      id: "attempt-1",
+      title: "Correct the meter",
+      status: "idle",
+      difficulty: "medium",
+      worktreeDir: "/w/attempt-1",
+      branch: "fm/task-attempt-1",
+    });
+    const saving = deferred<{ outcome: "removed"; kept: null }>();
+    vi.mocked(workspace.retireTaskWorktree).mockReturnValueOnce(saving.promise);
+
+    const commissioned = supervisor.intake.commission({
+      title: "Correct the meter again",
+      intent: intentOf("correct the meter with a stronger model"),
+      shape: { escalate_from: rejected.key },
+    });
+    await vi.waitFor(() =>
+      expect(workspace.retireTaskWorktree).toHaveBeenCalledWith(
+        expect.objectContaining({ taskId: rejected.id }),
+        expect.anything(),
+      ),
+    );
+    await tick();
+    const retry = tasks.list().find((task) => task.shape?.escalate_from);
+    expect(retry?.title).toBe("Correct the meter again");
+    expect(tasks.get(rejected.id)).toMatchObject({ status: "dropped", closedReason: "superseded" });
+    expect(workspace.createTaskWorktree).not.toHaveBeenCalled();
+
+    saving.resolve({ outcome: "removed", kept: null });
+    await commissioned;
+    await vi.waitFor(() => expect(workspace.createTaskWorktree).toHaveBeenCalledOnce());
+  });
+
   // Intent: INF-6426 piece A. An offer row's reproduce step started again is
   // the same captain-picked step, with its kind and typed result.
   it("start again keeps an offer row's reproduce step and its typed result", async () => {

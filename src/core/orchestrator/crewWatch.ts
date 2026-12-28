@@ -258,18 +258,7 @@ export class CrewWatch {
    * (`leftoverBranches.ts`); only one that could not be deleted is named.
    */
   async reconcileFleetHygiene(): Promise<void> {
-    const kept: TaskRecord[] = [];
-    for (const record of this.core.options.tasks.withPresentWorkspace()) {
-      if (record.kind !== "work" || !record.worktreeDir || record.workspaceState !== "present") {
-        continue;
-      }
-      if (record.status !== "done" && record.status !== "dropped") continue;
-      if (
-        (await this.core.settling.closing.retireWorkspace(record.id, { noteKept: false })) ===
-        "kept"
-      )
-        kept.push(record);
-    }
+    const kept = await this.core.settling.closing.retireLeftCopies();
     const orphansKept = await this.retireOrphanWorktrees();
     const branchesKept = await retireLeftoverBranches(this.core);
     const parts: string[] = [];

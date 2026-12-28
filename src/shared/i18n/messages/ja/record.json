@@ -233,13 +233,13 @@
   "recordDeliveredCopyClean": "作業コピーに変更はありません",
   "recordDeliveredCopyCommits": {
     "plural": "count",
-    "other": "メインブランチにないコミット{count}件を保存しました"
+    "other": "メインブランチにないコミット{count}件を残しました"
   },
   "recordDeliveredCopyCommitsEdits": {
     "plural": "count",
-    "other": "メインブランチにないコミット{count}件と未コミットの変更を保存しました"
+    "other": "メインブランチにないコミット{count}件と未コミットの変更を残しました"
   },
-  "recordDeliveredCopyEdits": "未コミットの変更を保存しました",
+  "recordDeliveredCopyEdits": "未コミットの変更を残しました",
   "recordDeliveredCopyUnread": "作業コピーを読み取れませんでした",
   "recordDeliveredOwnPullMerged": "このタスク自身のプルリクエスト {change} はマージ済みです",
   "recordDeliveredOwnPullOpen": "このタスク自身のプルリクエスト {change} はまだ開いています",
@@ -515,6 +515,7 @@
   "recordNoteHostBrowserTakeOverWithdrawn": "{site} でタスクのブラウザーの操作を引き継ぐ依頼を取り下げました",
   "recordNoteHostCopyKept": "作業コピーを残しました - 先に作業を保存できなかったためです。削除するには破棄してください",
   "recordNoteHostCopyLeftOn": "作業コピーは {computer} に残っています - 連絡がつかない間にそのコンピューターが削除されたため、マージされていない作業はそこに残ります",
+  "recordNoteHostCopyNotRemoved": "作業コピーを残しました - 削除できなかったためです。アプリは開くたびにもう一度試します",
   "recordNoteHostCopyRemoved": "作業コピーを削除しました - 先に{saved}を保存しました",
   "recordNoteHostCopyRemovedThere": "{computer} の作業コピーを削除しました - 先に{saved}をこちらに保存しました",
   "recordNoteHostDraftReadinessHeld": "ドラフトの準備完了への切り替えを保留しています：{problem}",

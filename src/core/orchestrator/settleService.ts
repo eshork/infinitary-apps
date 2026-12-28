@@ -1215,7 +1215,8 @@ export class SettleService {
       }
     }
     // One owner across cards, the shell, and conversational tools. Claim
-    // before the first await, and retain it through worktree cleanup.
+    // before the first await, and retain it until the close is recorded and
+    // answered; the working copy goes behind that (`TaskClosing.putAway`).
     const lease = this.locks.claim(taskId, mode);
     const boundary = this.mergeBoundary(
       lease,
