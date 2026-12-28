@@ -1514,7 +1514,7 @@ describe("the task graph (R1)", () => {
   // before its working copy is saved, so work that builds on that copy waits
   // for the save instead of starting on a branch about to go.
   it.each([
-    ["its branch", (key: string): WorkShape => ({ branch_from: key })],
+    ["its branch", (key: string) => ({ branch_from: key })],
     ["one of the branches it brings together", (key: string) => ({ merge_from: [key, "gauge"] })],
     ["the specification it rests on", (key: string) => ({ basis: key })],
   ] as const)(
