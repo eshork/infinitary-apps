@@ -1,5 +1,4 @@
 import {
-import {
   CARD_ANSWER_NAME_MAX,
   CARD_MAX_ANSWERS,
   CARD_QUESTION_LABEL_MAX,

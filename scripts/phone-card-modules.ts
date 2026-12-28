@@ -59,8 +59,8 @@ const CARD_CODE_FILES: ReadonlySet<string> = new Set([
   "personal/contracts.ts", "personal/keptFiles.ts", "personal/panelReadNames.ts", "personal/storeRequest.ts", "reads.ts",
   "screenPatterns.ts", "settingsShow.ts", "sql.ts", "taskLifecycleOps.ts", "transcriptTail.ts", "usageReadArgs.ts",
   // How a page keeps the board and the feed current, and words their rows.
-  "batchMoves.ts", "boardDelta.ts", "feedRule.ts", "limitBand.ts", "recordBarRule.ts", "stepWaits.ts", "taskMoves.ts",
-  "taskPresentation.ts", "taskWaiting.ts", "workPostureWords.ts",
+  "batchMoves.ts", "boardDelta.ts", "feedLine.ts", "feedRule.ts", "limitBand.ts", "recordBarRule.ts",
+  "stepWaits.ts", "taskEventKinds.ts", "taskMoves.ts", "taskPresentation.ts", "taskWaiting.ts", "workPostureWords.ts",
 ].map((name) => `src/shared/${name}`).concat(
   // What each message of a card's frame needs before it leaves, which the frame controller asks on every page.
   "src/renderer/src/capture/captureGate.ts",

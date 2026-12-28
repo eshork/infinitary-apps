@@ -1,22 +1,13 @@
 import { cutText } from "@shared/textCut";
-import { z } from "zod";
 import { deviceJoinedSaid } from "./deviceJoined";
 import { PLACE_SAID } from "./deviceNames";
 import type { FmEvent } from "./events";
+import type { FeedLine } from "./feedLine";
 import { isFeedEvent, writesFeedLine } from "./feedRule.ts";
-import {
-  englishOf,
-  type Said,
-  type SaidPart,
-  said,
-  saidPart,
-  saidPartSchema,
-  saidSchema,
-} from "./i18n/said";
+import { englishOf, type Said, type SaidPart, said, saidPart, saidPartSchema } from "./i18n/said";
 import { plainProblem, plainProblemSaid } from "./plainProblem";
 import { withoutIntentLead } from "./rigor";
 import { deviceSignedOutLine } from "./signIns";
-import { taskEventKindSchema } from "./tasks";
 
 /**
  * The one mapping from FmEvents to activity-feed lines, shared by the
@@ -33,36 +24,7 @@ import { taskEventKindSchema } from "./tasks";
  * each is derived from the record, so it cannot disagree with it.
  */
 
-export const feedLineSchema = z.object({
-  // The kind supplies the activity line's semantic dot color and accessible label.
-  kind: z.enum(["info", "ok", "warn", "danger", "you"]),
-  text: z.string(),
-  at: z.number(),
-  /** The task the line is about, by key; a task-less line has none. */
-  taskKey: z.string().optional(),
-  /**
-   * The timeline event a task line was authored from (`report`,
-   * `dispatched`, `landed`, ...); a task-less line has none. A typed fact,
-   * so a reader finds a line by what happened, never by its words.
-   */
-  event: taskEventKindSchema.optional(),
-  /**
-   * The line is the first mate's computer's own words, so its "this
-   * computer" (`HERE`) is that computer: a computer that controls it shows
-   * the line naming that computer instead (`hereAs`; docs/view.md, "The
-   * first mate's own words"). A line of the captain's or a crewmate's
-   * words has none, and neither does one from a home built before it.
-   */
-  saidHere: z.literal(true).optional(),
-  /**
-   * The line as a fact, worded where it is shown (docs/i18n.md, "Saved
-   * facts"); `text` is its English, for a reader that words nothing itself.
-   * A line said as it was written, such as a crewmate's, has none.
-   */
-  said: saidSchema.optional(),
-});
-export type FeedLine = z.infer<typeof feedLineSchema>;
-
+export { type FeedLine, feedLineSchema } from "./feedLine";
 export { feedRelativeAge } from "./relativeAge";
 
 /** The semantic trail a timeline event paints (shared by the core's authoring). */

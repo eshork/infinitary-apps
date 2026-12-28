@@ -23,6 +23,7 @@ import { riskAssessmentSchema } from "./risk";
 import { deliverableSchema } from "./routingPolicy";
 import { projectTagViewSchema, taskTagViewSchema } from "./tags";
 import { taskBrowserFactSchema } from "./taskBrowser";
+import { type TaskEventKind, taskEventKindSchema } from "./taskEventKinds";
 import { taskCardHoldsShape } from "./taskFiles";
 import type { taskLifecycleOpSchema } from "./taskLifecycleOps";
 import { taskMatchSchema } from "./taskMatch";
@@ -98,37 +99,7 @@ export function speaksAsFirstMatesComputer(actor: string | null | undefined): bo
   return actor === "host" || actor === "firstmate" || actor === "supervisor";
 }
 
-export const taskEventKindSchema = z.enum([
-  "created",
-  "ask",
-  "answered",
-  "briefed",
-  "dispatched",
-  "steered",
-  "progress",
-  "report",
-  "failed",
-  "card_raised",
-  "card_resolved",
-  "status",
-  "linked",
-  "unlinked",
-  "moved",
-  "pr_opened",
-  "ci",
-  "landed",
-  "merged",
-  "triaged",
-  "note",
-  "compacted",
-  "interrupted",
-  "decided",
-  "escalated",
-  "review",
-  "cap_reset",
-  "replied",
-]);
-export type TaskEventKind = z.infer<typeof taskEventKindSchema>;
+export { type TaskEventKind, taskEventKindSchema };
 
 /**
  * How a task's work reached its destination: one of the repository's

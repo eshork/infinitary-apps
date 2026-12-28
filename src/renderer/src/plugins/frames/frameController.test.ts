@@ -1,5 +1,5 @@
-import { cardNavigationParts } from "@shared/cardParts";
 import { LAST_QUESTION_ANSWER, OPENED_TEXT_ANSWER } from "@shared/cardAnswers";
+import { cardNavigationParts } from "@shared/cardParts";
 import type { PersonalStoreChange } from "@shared/personal/manifest";
 import {
   PERSONAL_STORE_VALUE_MAX_BYTES,
