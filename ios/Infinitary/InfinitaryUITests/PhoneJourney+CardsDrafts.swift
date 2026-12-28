@@ -104,7 +104,8 @@ extension PhoneJourney {
     /// counts the pick and offers Send my answers beside Close, a press sends one reply and leaves the card, and Close alone
     /// then takes the card and its draft away.
     private func verifyWithdrawnCardKeepsItsDraft() async throws {
-        let title = try XCTUnwrap(try await home("draft-card")["title"] as? String)
+        let raised = try await home("draft-card")
+        let title = try XCTUnwrap(raised["title"] as? String)
         XCTAssertTrue(cardHeading(title).waitForPresence(timeout: 10), app.debugDescription)
         waitForShownBodyRevealed()
         waitForDraftCount("2 to answer")
