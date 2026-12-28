@@ -1521,7 +1521,7 @@ describe("the task graph (R1)", () => {
     "a start waits until the closed task it takes %s from has its working copy saved",
     async (_what, shapeOn) => {
       const { supervisor, tasks, workspace } = setup(fakeCrewmate());
-      seedTask(tasks, { id: "gauge", title: "Correct the gauge", status: "done" });
+      seedTask(tasks, { id: "gauge", title: "Correct the gauge", status: "completed" });
       seedTask(tasks, {
         id: "meter",
         title: "Correct the meter",
