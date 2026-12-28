@@ -36,6 +36,7 @@ import { type CardSearchInput, type CardSearchRow, searchCards } from "../storag
 import type { AgentPastCard, CardResolution, DuplicateResult } from "../storage/cardStore";
 import type { SeenMergeAct } from "../storage/taskRecords";
 import { endingAnswers } from "./answerTaskResponse";
+import { asksPermission } from "./automaticChoice";
 import { CardBroadcast } from "./cardBroadcast";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
@@ -444,12 +445,15 @@ export class CardService {
   }
 
   /**
-   * What a basis answered, never a merge decision: each card that answered an
-   * answer task, and any other task's newest answered card alone.
+   * What a basis answered, never a merge decision or a permission its
+   * crewmate asked: each card that answered an answer task, and any other
+   * task's newest answered card alone.
    */
   answersForTask(taskId: string): Card[] {
     const record = this.host.tasks.get(taskId);
-    if (record?.shape?.deliverable !== "answer") return this.host.cardStore.answersForTask(taskId);
+    const permission = (card: Card) => asksPermission(record?.delivery, card);
+    if (record?.shape?.deliverable !== "answer")
+      return this.host.cardStore.answersForTask(taskId, undefined, undefined, permission);
     return this.host.cardStore.answersForTask(
       taskId,
       (card, ending) =>
@@ -457,8 +461,10 @@ export class CardService {
           card,
           { how: ending.how, ...(ending.how === "chose" ? { action: ending.choice } : {}) },
           ending.by,
+          record.delivery,
         ),
       record.delivery?.requiredActionOffer?.cardId,
+      permission,
     );
   }
 
@@ -1413,10 +1419,13 @@ export class CardService {
     const ended = questionsEndedWith(this.host.tasks, taskId, () => this.snapshot());
     for (const [cardId, card] of [...this.cards]) {
       // A reviewer's question outlives its review's close: it is the
-      // builder's to answer, and leaves when the builder does (INF-4338).
+      // builder's to answer, and leaves when the builder does (INF-4338). A
+      // permission the reviewer asked for itself leaves with it, since a
+      // closed review has nobody to use the yes.
       const asks = reviewedTaskOf(card, this.host.tasks);
       if (card.taskId !== taskId && asks !== taskId) continue;
-      if (card.taskId === taskId && asks && options.keepNotes) continue;
+      if (card.taskId === taskId && asks && options.keepNotes && !this.asksOwnPermission(card))
+        continue;
       const crewNote = card.author !== "host" || card.answeredBy === "crewmate";
       if (options.keepNotes && crewNote && card.actions.length === 0) {
         // A crewmate's note, or the app's note of its automatic choice, outlives
@@ -1433,6 +1442,12 @@ export class CardService {
       if (kept) this.ended.hold(cardId, kept);
     }
     this.releases.writerLeft(taskId);
+  }
+
+  /** Whether the card asks a permission its own crewmate goes on from (`asksPermission`). */
+  asksOwnPermission(card: Card): boolean {
+    const record = card.taskId ? this.host.tasks.get(card.taskId) : undefined;
+    return asksPermission(record?.delivery, card);
   }
 
   /** Every card whose thread moved since `since`, newest first (`CardThreads`). */

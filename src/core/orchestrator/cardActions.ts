@@ -1212,7 +1212,7 @@ export class CardActions {
       const hooks = this.core.hooks();
       if (captains && hooks.notifyCaptainChoice) hooks.notifyCaptainChoice(wake, decisionTaskId);
       else hooks.notifyOp(wake, "agent", decisionTaskId);
-    } else if (card.taskId && !closedAnswer && card.author === "crewmate" && card.reviewTaskId) {
+    } else if (card.taskId && !closedAnswer && this.asksBuilder(card)) {
       // A reviewer's Review finding card (INF-4338's direction D): the
       // choice is the builder's to act on, with no first mate turn between.
       this.reviewChoice(card, card.taskId, hand, choice, kept);
@@ -1411,9 +1411,21 @@ export class CardActions {
     if (replying) return card.taskId;
     if (card.id.startsWith(FIRSTMATE_CARD_PREFIX) || !card.taskId) return undefined;
     // A reviewer's finding card's choice goes to its builder, open or closed reviewer alike.
-    if (card.author === "crewmate" && card.reviewTaskId)
-      return tasks.get(card.taskId)?.parentId ?? undefined;
+    if (this.asksBuilder(card)) return tasks.get(card.taskId)?.parentId ?? undefined;
     return card.author !== "host" ? card.taskId : asker;
+  }
+
+  /**
+   * Whether the card is a reviewer's question about the reviewed work, whose
+   * choice goes to its builder. A permission the reviewer asked for itself is
+   * not: the yes stands on the review's own task, and the builder never asked.
+   */
+  private asksBuilder(card: Card): boolean {
+    return (
+      card.author === "crewmate" &&
+      card.reviewTaskId !== undefined &&
+      !this.core.cards.asksOwnPermission(card)
+    );
   }
 
   /**

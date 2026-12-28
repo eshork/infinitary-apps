@@ -1,9 +1,10 @@
 /**
  * A review's card keeps no yes (#2277, docs/delivery-rigor.md "What the
  * captain already allowed"): the captain picked that only the builder asks
- * whether a live check may run, on its own check card. Each case sends a card
- * through the callback the reviewer's card tool calls and reads the cards, the
- * kept yeses and the gate's answer.
+ * whether a live check may run, on its own check card. The review's own
+ * stopped call is the exception, and its yes is the reviewer's alone (#3264).
+ * Each case sends a card through the callback the reviewer's card tool calls
+ * and reads the cards, the kept yeses, the gate's answer and who heard.
  */
 
 import type { Card } from "@shared/cards";
@@ -66,7 +67,7 @@ async function reviewed() {
     h.supervisor.cards.snapshot().filter((card) => card.taskId === taskId);
   const show = async (card: Record<string, unknown>) =>
     h.specs[1]?.onCard?.(card as Parameters<NonNullable<(typeof h.specs)[1]["onCard"]>>[0]);
-  return { ...h, reviewer, builderId, reviewId, cardsOf, show };
+  return { ...h, builder, reviewer, builderId, reviewId, cardsOf, show };
 }
 
 describe("a yes marked on a review's card", () => {
@@ -84,7 +85,8 @@ describe("a yes marked on a review's card", () => {
     }
   });
 
-  it("still lets the review's own stopped call run once", async () => {
+  /** The review's card asking for its own stopped call, up on the stack. */
+  async function stopped() {
     const h = await reviewed();
     const gate = new ActionGate({
       task: (id) => h.tasks.get(id),
@@ -110,8 +112,34 @@ describe("a yes marked on a review's card", () => {
     await endTurn(h.reviewer, h.reviewId, "The command waits on your yes.");
     const [card] = h.cardsOf(h.reviewId);
     if (!card) throw new Error("the review's card did not go up");
-    h.supervisor.cardActions.act(card.id, "yes", "chrome");
-    await tick();
-    expect(await gate.decide(h.reviewId, "local", call)).toMatchObject({ run: true });
+    return { ...h, gate, call, card };
+  }
+
+  it.each([
+    { choice: "yes", label: "Run it", runs: true },
+    { choice: "no", label: "Leave it unproven", runs: false },
+  ])(
+    "takes $choice for the review's own stopped call to the reviewer, never the builder",
+    async ({ choice, label, runs }) => {
+      const h = await stopped();
+      const heard = (crewmate: typeof h.reviewer) =>
+        crewmate.promptCalls.map(String).filter((prompt) => prompt.includes(`"${label}"`));
+      h.supervisor.cardActions.act(h.card.id, choice, "chrome");
+      await vi.waitFor(() => expect(heard(h.reviewer)).toHaveLength(1));
+      await tick();
+      expect(heard(h.builder)).toEqual([]);
+      // The builder's own same call, stopped on its own task, is no part of the yes.
+      expect(await h.gate.decide(h.builderId, "local", h.call)).toMatchObject({ run: false });
+      expect(await h.gate.decide(h.reviewId, "local", h.call)).toMatchObject({ run: runs });
+    },
+  );
+
+  it("leaves the stack with its review, whose finding cards stay for the builder", async () => {
+    const h = await stopped();
+    await h.show({ ...CONSENT, id: "finding", title: "Review: keep the old check?" });
+    h.supervisor.cards.retireTaskCards(h.reviewId, "finished", { keepNotes: true });
+    expect(h.cardsOf(h.reviewId).map((card) => card.title)).toEqual([
+      "Review: keep the old check?",
+    ]);
   });
 });

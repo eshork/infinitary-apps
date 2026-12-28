@@ -292,7 +292,14 @@ A follow-up the classifier calls a change gets that line written again when it s
 An ask made of the origin never reaches it, and a posture the project changed while it waited does.
 
 The captain's choice on that card is the CLOSE (captain F2 A): it closes the row `done/answered`, because the deliverable was produced and the captain answered it.
-A card its crewmate declared `continues`, such as a consent before it uses something sensitive, is not that card, and its choice goes back to the crewmate (INF-1226); nor is a card handing the captain the task's browser, whose click hands it over while the task goes on (INF-1322).
+A card its crewmate declared `continues`,
+such as a consent before it uses something sensitive,
+is not that card,
+and its choice goes back to the crewmate (INF-1226);
+nor is a card that asks a permission,
+whatever it declares ("Whose choice a permission card's is" below),
+or one handing the captain the task's browser,
+whose click hands it over while the task goes on (INF-1322).
 The captain's close control never ends work or selects a choice: putting a card aside or reading a marked saved answer sends no author wake.
 An ordinary note read acknowledges its message and reaches its crewmate through `card-closed`; a duplicate closure also reaches the author without being an ordinary-read acknowledgement.
 After an ordinary read, the crewmate reports `finished` if nothing remains, and the first mate can close the answer row with `settle_task` done, why `answered`.
@@ -1529,7 +1536,7 @@ except one for the review's own stopped call (`gate`):
 the yes would stand on the review's task,
 which the builder's work never reads,
 so the refusal names the builder's check card as the place to ask about a live check,
-and the captain's choice on the review's card still reaches the builder (`reviewYesRefusal`).
+and the captain's choice on the review's finding card still reaches the builder (`reviewYesRefusal`).
 A button that also sends the card's answers says yes only through them,
 so on a body that asks a question with options the mark's `when` names the answers that mean yes,
 each `{question, values}`,
@@ -1557,6 +1564,31 @@ Any one named answer keeps it, so a card with several names them all, and its `c
 A click from the card's own script records nothing, and a click on an older offer of the card is refused, so the card shows its current yes.
 The timeline gets a row quoting the yes.
 The captain's own click on Merge records one more kind of yes: what an after-merge step the merge card listed names in `uses`, kept on that step's task with the merge card as its card (`docs/task-graph.md`, INF-4574); a merge the app makes on its own records nothing.
+
+### Whose choice a permission card's is
+
+The captain's choice on a card that asks a permission,
+a no included,
+goes back to the crewmate that asked,
+and to no one else (outside #3264,
+`asksPermission` in `src/core/orchestrator/automaticChoice.ts`).
+A card asks one when its task keeps a marked yes (`allows`) or a live check's approval (`validation_request`) on it;
+the host reads those typed facts,
+never the card's words,
+so a crewmate that forgets `continues` loses nothing.
+On an answer task the choice neither closes the task nor counts as its answer; on a change it leaves no result receipt; and on both it leaves the captain's message unanswered.
+On an independent review,
+whose card can ask only for the review's own stopped call,
+the choice reaches the reviewer instead of the builder,
+and the card leaves the stack with its review,
+since a closed review has nobody to use the yes.
+A builder working from the task as its basis is never handed the card (`CardService.answersForTask`), so it reads no yes to something it did not ask.
+Two cards that carry a yes are still the answer:
+one its crewmate marked `answering`,
+and the plan card whose parts or steps the task's offer names,
+so approving a plan whose Build button also carries a yes closes the plan as before.
+
+### Who reads a kept yes
 
 Every later crewmate turn reads one list headed Already allowed (`alreadyAllowedWords`): the standing override, then each recorded yes, oldest first.
 The brief carries it when the work starts.
