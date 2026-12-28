@@ -7,6 +7,7 @@ import settingsUrl from "../../docs-site/public/pictures/settings-dark.webp?url"
 import { FileViewer } from "../../src/renderer/src/cards/FileViewer";
 import { PictureViewer } from "../../src/renderer/src/design/cards/PictureViewer";
 import { fakeBridge } from "./bridge";
+import { expectGrownFrom } from "./popoverGrowth";
 
 /**
  * The picture viewer and the file viewer hear every key, whatever an earlier window listener
@@ -57,6 +58,42 @@ test("the picture viewer hears each key while an earlier window listener redraws
   await expect.poll(() => closed).toBe(1);
 
   window.removeEventListener("keydown", before, true);
+  await act(async () => root.unmount());
+  host.remove();
+});
+
+test("the picture's menu grows from the press each time it opens", async () => {
+  // The design skill's Motion: popovers grow from what opened them.
+  const host = document.createElement("div");
+  document.body.append(host);
+  const root = createRoot(host);
+  await act(async () =>
+    root.render(
+      <PictureViewer
+        title="Pictures not sent yet"
+        pictures={[{ src: settingsUrl, alt: "settings.png", width: 1600, height: 1000 }]}
+        index={0}
+        onClose={() => {}}
+      />,
+    ),
+  );
+  const picture = () => viewer()?.querySelector<HTMLElement>("[data-picture]");
+  await expect.poll(picture).not.toBeNull();
+  const box = (picture() as HTMLElement).getBoundingClientRect();
+  const menu = '[role="menu"]';
+  for (const [across, down] of [
+    [0.1, 0.1],
+    [0.6, 0.6],
+  ] as const) {
+    const position = { x: Math.round(box.width * across), y: Math.round(box.height * down) };
+    const press = { x: box.x + position.x, y: box.y + position.y };
+    await expectGrownFrom(menu, press, () =>
+      userEvent.click(picture() as HTMLElement, { button: "right", position }),
+    );
+    await userEvent.keyboard("{Escape}");
+    await expect.poll(() => document.querySelector(menu)).toBeNull();
+  }
+
   await act(async () => root.unmount());
   host.remove();
 });
