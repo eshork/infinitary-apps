@@ -25,7 +25,7 @@ import {
   setup,
   tick,
 } from "../../../tests/helpers/crewHarness";
-import { gitRepo } from "../../../tests/helpers/crewHarnessGit";
+import { closedCopiesParked, gitRepo } from "../../../tests/helpers/crewHarnessGit";
 import { heldTools } from "../../../tests/helpers/fakeSession";
 import { seedDelivery } from "../../../tests/helpers/taskDelivery";
 import { removeOnceGitEnds } from "../../../tests/helpers/trackedGit";
@@ -255,8 +255,9 @@ describe("closed task worktrees always go, work saved first (real git)", {
     expect(tasks.timeline(taskId).find((entry) => entry.data?.releaseEvidence)?.data).toMatchObject(
       { releaseEvidence: "PR #65 merged with this work" },
     );
-    await vi.waitFor(() => expect(existsSync(cwd)).toBe(false), REAL_GIT_WAIT);
-    await harness.realWorkspace?.deletionsSettled();
+    // The copy goes behind the close's answer (docs/task-record.md, "After the close answers").
+    await closedCopiesParked(harness);
+    expect(existsSync(cwd)).toBe(false);
     expect(await git(repoDir, ["branch", "--list", branch])).toBe("");
     // The history rides along: the kept commit holds the original commit and its file.
     expect(await git(repoDir, ["merge-base", "--is-ancestor", original, kept(taskId)])).toBe("");
@@ -1145,10 +1146,10 @@ describe("a local-only branch merged by hand (#1074)", () => {
       actor: "host",
       text: `Merged in commit ${head.slice(0, 12)}`,
     });
+    // The close's working copy goes behind its answer, and the warm pool it is
+    // handed to resets it in the project's git folder after that.
+    await closedCopiesParked({ tasks, realWorkspace });
     await supervisor.disposeAll();
-    // The close hands the task's working copy to the warm pool, whose reset
-    // goes on in the project's git folder after the close and the quit end.
-    await realWorkspace?.poolSettled();
     await removeOnceGitEnds(project.dir);
   });
 });
