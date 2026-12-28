@@ -18,6 +18,8 @@ export type StayingCopy = {
   reason: string;
   /** The computer that runs work holding it, as Devices names it; absent for the home's own. */
   computer?: string;
+  /** The copy's folder, on the home. */
+  folder?: string;
 };
 
 export type ClosedCopy =

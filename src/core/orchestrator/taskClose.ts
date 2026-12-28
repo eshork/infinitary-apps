@@ -47,6 +47,10 @@ import {
   withMergeLine,
 } from "./settleWords";
 
+function warnNotRemoved(taskId: string, caught: unknown): void {
+  console.warn(`[workspace] could not remove the working copy of task ${taskId}:`, caught);
+}
+
 export function workspaceOf(record: TaskRecord): TaskWorkspace {
   return {
     taskId: record.id,
@@ -935,19 +939,7 @@ export class TaskClosing {
     await this.host.leftovers?.settled(taskId);
     const record = this.host.tasks.get(taskId);
     if (!record || record.workspaceState === "removed") return "none";
-    try {
-      return await this.retireClosedCopyOf(record, keepAlways ? { keepAlways } : {});
-    } catch (caught) {
-      console.warn(`[workspace] could not remove the working copy of task ${taskId}:`, caught);
-      // One on another computer is tried again at the next contact with it,
-      // which is as often a link that went as a removal that failed.
-      if (!record.deviceId)
-        this.tellCopyStays(taskId, {
-          why: "not-removed",
-          reason: caught instanceof Error ? caught.message : String(caught),
-        });
-      return "stuck";
-    }
+    return this.retireClosedCopyOf(record, keepAlways ? { keepAlways } : {});
   }
 
   /**
@@ -1006,25 +998,47 @@ export class TaskClosing {
       if (record.workspaceState !== "present") return "none";
       if (!this.host.placed?.retireClosedCopy || !(options.keepAlways || options.force))
         return "kept";
-      return this.host.placed.retireClosedCopy(record.id, options.force ? { discard: true } : {});
+      const retiring = this.host.placed.retireClosedCopy(
+        record.id,
+        options.force ? { discard: true } : {},
+      );
+      if (options.force) return retiring;
+      return retiring.catch((caught: unknown) => {
+        // As often a link that went as a removal that failed, and the next
+        // contact with that computer tries again: nothing is told.
+        warnNotRemoved(record.id, caught);
+        return "stuck" as const;
+      });
     }
     const workspace = workspaceOf(record);
-    const closed = await retireClosedCopy(
-      this.host.tasks,
-      record.id,
-      () =>
-        this.host.workspace.retireTaskWorktree(
-          workspace,
-          options.keepAlways ? { keepAlways: true } : {},
-        ),
-      {
-        ...(options.force
-          ? { discard: () => this.host.workspace.removeTaskWorktree(workspace) }
-          : {}),
-        stays: (copy) => this.tellCopyStays(record.id, copy),
-      },
-    );
-    return closed.outcome;
+    const stays = (copy: StayingCopy) =>
+      this.tellCopyStays(record.id, { ...copy, folder: workspace.cwd });
+    try {
+      const closed = await retireClosedCopy(
+        this.host.tasks,
+        record.id,
+        () =>
+          this.host.workspace.retireTaskWorktree(
+            workspace,
+            options.keepAlways ? { keepAlways: true } : {},
+          ),
+        {
+          ...(options.force
+            ? { discard: () => this.host.workspace.removeTaskWorktree(workspace) }
+            : {}),
+          stays,
+        },
+      );
+      return closed.outcome;
+    } catch (caught) {
+      if (options.force) throw caught;
+      warnNotRemoved(record.id, caught);
+      stays({
+        why: "not-removed",
+        reason: caught instanceof Error ? caught.message : String(caught),
+      });
+      return "stuck";
+    }
   }
 
   /**

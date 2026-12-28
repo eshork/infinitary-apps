@@ -26,7 +26,6 @@ export function tellCopyStays(
           kind: "closed-copy-stays",
           task: { id: record.id, key: record.key || record.id, title: record.title },
           ...copy,
-          ...(record.worktreeDir && !copy.computer ? { folder: record.worktreeDir } : {}),
         },
         once: `closed-copy-stays:${copy.why}`,
       },
