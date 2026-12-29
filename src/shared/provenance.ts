@@ -217,7 +217,7 @@ export const steerEventDataSchema = z.object({
   cardId: z.string().nullable(),
   /**
    * The captain's reply sat under a card that asks a permission of its own
-   * crewmate's (`asksPermission`), so its words are that crewmate's alone.
+   * crewmate's (`asksPermission`), so no other task reads its words.
    */
   permission: z.literal(true).optional(),
   /** The durable inbox row carrying the message. */

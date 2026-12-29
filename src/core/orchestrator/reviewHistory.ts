@@ -79,19 +79,20 @@ export type ReviewHistoryReader = {
 const NOT_AN_ANSWER_BEFORE_HOW = new Set(["dismissed", "closed"]);
 
 /**
- * A choice on a card, or a reply under it, that answers a permission the
- * card's own crewmate asked (`asksPermission`). That crewmate hears it at
- * once, and it decides nothing about the change, so no history tells anyone
- * else of it (#3264). An event saved before the mark carries none.
+ * A task's events as every other task reads them: without the captain's
+ * answers to a permission its own crewmate asked, or their replies under such
+ * a card (`asksPermission`), since that yes is no one else's (#3264). A
+ * builder's history keeps its own, because a no or a condition can decide
+ * something about the change. An event saved before the mark carries none.
  */
-const answersPermission = (event: TaskEvent) => event.data?.permission === true;
+export function besidesPermissions(events: readonly TaskEvent[]): TaskEvent[] {
+  return events.filter((event) => event.data?.permission !== true);
+}
 
-/** The captain's choice on a card, other than an answer to a permission. */
 export function isCaptainAnswer(event: TaskEvent): boolean {
   const action = event.data?.action;
   const how = event.data?.how;
   if (event.kind !== "card_resolved" || event.actor !== "captain") return false;
-  if (answersPermission(event)) return false;
   if (typeof action !== "string") return false;
   if (typeof how === "string") return !withdrawsAsk(how);
   return !NOT_AN_ANSWER_BEFORE_HOW.has(action);
@@ -109,8 +110,7 @@ export function isCaptainWord(event: TaskEvent): boolean {
   return (
     event.kind === "steered" &&
     event.data?.via === "thread" &&
-    typeof event.data.cardId === "string" &&
-    !answersPermission(event)
+    typeof event.data.cardId === "string"
   );
 }
 
@@ -173,7 +173,8 @@ export function reviewHistory(
   const titles = new Map<string, string>();
   // A reviewer's own Review finding card sits on its review (INF-4338's
   // direction D), so its answers and replies are on the review's timeline.
-  for (const event of [...own, ...reviews.flatMap((review) => reader.timeline(review.id))]) {
+  const onReviews = reviews.flatMap((review) => besidesPermissions(reader.timeline(review.id)));
+  for (const event of [...own, ...onReviews]) {
     if (event.kind === "card_raised" && event.ref) {
       const title = /card "(.*)"/.exec(event.text)?.[1];
       if (title) titles.set(event.ref, title);
@@ -192,9 +193,9 @@ export function reviewHistory(
         carried: answerCarried(event),
       });
     }
-    if (event.kind === "steered" && isCaptainWord(event)) {
-      const span = event.data?.words as { from: number; to: number } | undefined;
-      const card = event.data?.cardId;
+    if (event.kind === "steered" && event.data?.via === "thread") {
+      const span = event.data.words as { from: number; to: number } | undefined;
+      const card = event.data.cardId;
       if (!span || typeof card !== "string") continue;
       const words = event.text.slice(span.from, span.to).trim();
       if (!words) continue;
@@ -301,7 +302,7 @@ function answersOn(
   task: TaskRecord,
 ): (Extract<ReviewHistoryEntry, { kind: "answer" }> & { on: string })[] {
   const key = task.key || task.id;
-  const events = reader.timeline(task.id);
+  const events = besidesPermissions(reader.timeline(task.id));
   const titles = new Map(
     events.flatMap((event) => {
       const title = event.kind === "card_raised" && /card "(.*)"/.exec(event.text)?.[1];

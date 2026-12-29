@@ -974,9 +974,11 @@ The question names the change's size against the plan and offers three ways, eac
 
 The app writes what was decided so far on a reviewed change into the reviewer's whole assignment, each entry decided since a conversation's last read into its next handoff (`docs/review-handoffs.md`), and into the first mate's findings wake (INF-993, the captain's direction B: "the app writes the history only"; `src/core/orchestrator/reviewHistory.ts`).
 It reads only typed facts the record already keeps, oldest first: each review round the host recorded, with its verdict, its head, the change's lines at that head (below) and the typed findings the reviewer reported for it, one line each (a record written before reviews were typed keeps its rounds with no findings); each answer the captain chose on a card on the builder's task, with the card's answers word for word and any notes or attachments sent with the choice; each answer the captain chose on a card of the task the builder is built on (its verified basis, which may be a plan or a reproduction), named as that task's and with the same submitted context; each answer the captain chose on a card of a task built on the builder, such as an investigation of its failed proof, named as that task's and with the same submitted context; each reply the captain typed under a crewmate's card on that task; and each live-validation request with its answer and, for an approved gap, whether that approval covers the latest run.
-It leaves out each answer on a card that asked a permission of the crewmate whose card it was,
-and each reply under one,
-since that crewmate heard it already and it decides nothing about the change ("Whose choice a permission card's is" below).
+It leaves out each answer on another task's card that asked a permission,
+whether that task is a review, the basis or one built on the builder,
+and each reply under one ("Whose choice a permission card's is" below).
+The builder's own stay,
+since a no or a condition can decide something about the change.
 The section is metadata, after no-mistakes' round history and settled questions: a later entry supersedes an earlier one, a declined finding is not re-reported unless the code introduces a new, materially different problem, and a settled question is not asked again in any wording.
 The host never decides which answer settles which finding; the reviewer and the first mate judge that.
 A conversation that starts or is summarized reads the whole history again with its assignment, and one that already read it is handed only the entries decided since (`docs/review-handoffs.md`), so the history survives the reviewer's conversation being summarized, and the first mate never retypes declined findings into a re-review steer.
@@ -1593,13 +1595,15 @@ Left unanswered,
 it is a question its review's close took down (`docs/task-record.md`,
 "A question a close takes down").
 A builder working from the task as its basis is never handed the card (`CardService.answersForTask`),
-and no review history,
-its fix handoff's included,
-lists the choice or a reply under the card,
-so it reads no yes to something it did not ask.
+and no other task's review history,
+its fix handoffs included,
+lists the choice or a reply under the card (`besidesPermissions`),
+so no builder reads a yes to something it did not ask.
+A builder's own stay in its history,
+which its reviewer reads:
+a no or a condition can decide something about the change.
 The answer's own event keeps that it answered a permission,
 since a later revision of the card can end the ask (`docs/saved-data/permission-answer-mark.md`).
-What the captain allowed still reaches a review through the builder's Already allowed list and its live-validation record.
 Two cards that carry a yes are still the answer:
 one its crewmate marked `answering`,
 and the plan card whose parts or steps the task's offer names (`planCardOf`; an empty list names nothing),

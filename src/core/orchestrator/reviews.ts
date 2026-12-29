@@ -78,7 +78,12 @@ import { fixFindings, fixOnce } from "./repeatedFixes";
 import type { ReportFacts, ReviewReturn, ReviewVerdictFacts, WakeFiled } from "./reportWakes";
 import { reviewAvoids } from "./reviewAvoids";
 import { countBasesOf, readingBasesOf, reviewCoversHead, sameFilesOf } from "./reviewCarry";
-import { earlierHistory, isCaptainAnswer, reviewHistory } from "./reviewHistory";
+import {
+  besidesPermissions,
+  earlierHistory,
+  isCaptainAnswer,
+  reviewHistory,
+} from "./reviewHistory";
 import { type ReviewPick, reviewPick, reviewPickSaid } from "./reviewPick";
 import type { SettleOwners } from "./settleOwners";
 import { decideHeld } from "./spentStarts";
@@ -1504,11 +1509,9 @@ export class Reviews {
     // new to the reviewer too, even when the builder changed nothing (an
     // As built answer): the reviewer reads it at the same version.
     const read = this.lastRead(review, builder);
-    const answered = this.options.tasks
-      .timeline(review.id)
-      .findLast(
-        (event) => isCaptainAnswer(event) && event.at > (builder.delivery?.reviewedAt ?? 0),
-      );
+    const answered = besidesPermissions(this.options.tasks.timeline(review.id)).findLast(
+      (event) => isCaptainAnswer(event) && event.at > (builder.delivery?.reviewedAt ?? 0),
+    );
     // What the last verdict read: a card or reply turn takes the builder's
     // newest commit and evidence as its assignment without reading them.
     const unchanged =

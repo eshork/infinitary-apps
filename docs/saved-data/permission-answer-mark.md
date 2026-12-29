@@ -8,7 +8,7 @@ It says the card asked a permission of its own crewmate's when the answer or the
 The mark is saved with the answer because a later revision of the card can end the ask,
 and the task's own record then no longer shows it.
 
-Review history leaves a marked event out.
+A review history leaves out another task's marked events and keeps the builder's own.
 The mark lives in the event's existing JSON,
 so no migration adds it,
 and an event saved before it carries none and is listed as it was.

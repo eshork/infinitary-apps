@@ -15,6 +15,8 @@ import { EMIT_CARD_TOOL } from "../pi/cardTool";
 import { actionKey } from "../policy/actionOrder";
 import { bindTool } from "../session/tools";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
+import type { TaskRecord } from "../storage/taskRecords";
+import { seedTask } from "../tasks/seedTask";
 import { seedProject } from "../workspace/seedProject";
 import { reviewHistory } from "./reviewHistory";
 import { renderWake } from "./wakes";
@@ -27,9 +29,10 @@ vi.mock("../utilityQos", async (importOriginal) =>
  * The rule, from outside request #3264: the captain's choice on a card that
  * asks a permission, a no included, goes back to the crewmate that asked and
  * to no one else. It never closes the task, never counts as its answer, and
- * no builder is handed it or reads it in the review history. Only a card that
- * is the answer itself, marked `answering` or offering the plan's parts, still
- * answers the task (docs/delivery-rigor.md, "What the captain already
+ * no builder that did not ask is handed it or reads it in its review history,
+ * while the asking task's own history keeps it for its reviewer. Only a card
+ * that is the answer itself, marked `answering` or offering the plan's parts,
+ * still answers the task (docs/delivery-rigor.md, "What the captain already
  * allowed": a yes given on a plan reaches the parts its approval files). An
  * empty list of steps names nothing, so it makes no card the plan's.
  *
@@ -51,6 +54,8 @@ const CONSENT = {
   ],
 };
 const COVERS = "Publishing the test package once";
+/** The finished change the asking task is built on, whose builder asked nothing. */
+const EARLIER = "earlier-change";
 
 const PERMISSIONS = ["none", "a marked yes", "a stopped call", "a check approval"] as const;
 type Permission = (typeof PERMISSIONS)[number];
@@ -105,8 +110,15 @@ async function asked(
     });
     vi.mocked(h.workspace.branchHead).mockResolvedValue("a".repeat(40));
   }
+  seedTask(h.tasks, {
+    id: EARLIER,
+    title: "Package the installer",
+    status: "completed",
+    outcome: "The package builds.",
+  });
   const { taskId } = await h.supervisor.intake.commission({
     title: "Try the package install",
+    shape: { basis: h.tasks.get(EARLIER)?.key as string },
     intent: {
       ...intentOf("try the package install"),
       ...(task === "answer" ? { constraints: [{ kind: "read-only" as const }] } : {}),
@@ -199,10 +211,12 @@ describe("the captain's choice on a card that asks a permission (bounded check)"
             expect(chosen).toHaveLength(closes ? 0 : 1);
             const told = h.firstmateHeard().filter((heard) => heard.includes(choice.label));
             expect(told).toHaveLength(closes ? 1 : 0);
-            const record = h.tasks.get(h.taskId);
-            if (!record) throw new Error("the task is gone");
-            const read = reviewHistory(h.tasks, record).filter((entry) => entry.kind === "answer");
-            expect(read.map((entry) => entry.card)).toEqual(
+            const answersRead = (id: string) =>
+              reviewHistory(h.tasks, h.tasks.get(id) as TaskRecord).flatMap((entry) =>
+                entry.kind === "answer" ? [entry.card] : [],
+              );
+            expect(answersRead(h.taskId)).toEqual([h.cardId]);
+            expect(answersRead(EARLIER)).toEqual(
               permission === "none" || says.answers ? [h.cardId] : [],
             );
             if (permission === "a stopped call")

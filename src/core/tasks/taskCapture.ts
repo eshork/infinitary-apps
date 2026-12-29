@@ -1399,7 +1399,7 @@ export class TaskCapture {
       actor?: TaskEventActor;
       /** The captain's answers to the body's own questions (contract 4.22). */
       answers?: CardAnswer[];
-      /** The card asked a permission of its own crewmate's (`asksPermission`), so its answer is that crewmate's alone. */
+      /** The card asked a permission of its own crewmate's (`asksPermission`), so no other task reads its answer. */
       permission?: true;
       /**
        * The card evidence's observation of the same choice or close: the
