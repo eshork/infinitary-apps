@@ -912,6 +912,7 @@ The app's own release workflows and Homebrew cask distribution carry the release
   It escapes once the bundle is complete, after Vite's own last pass, which prints every chunk again in UTF-8 for any target but `esnext`, as every Electron target is, and it escapes the worker scripts and the scripts imported by `?url` that the bundle holds as files.
   The build then reads every script in its folder and fails, naming each file and letter, when one still holds a letter past ASCII, such as a file copied as it is from a public folder (`tests/ascii-source.test.ts`).
   The escape reaches only what the build writes, so a package it leaves outside keeps its letters.
+  The panel frame library under `out/frame-lib/` escapes and refuses the same way, its word catalog's chunk aside (`docs/ui-plugins.md`, "The frame realm").
   The Claude agent SDK, one file already, is bundled for this alone: its `sdk.mjs` holds letters past ASCII.
   The main build minifies each chunk once the bundle is complete, keeping function and class names (`scripts/minify-main.ts`): every process that loads the main code holds its whole source, so a smaller source is less memory in each, while stack traces and the freeze watchdog's call paths still name functions as the source does.
   Code another thread or window runs is written as string text, which minifying leaves as written; a function's own source taken with `toString()` would carry a call to the name-keeping helper without the helper, so the main code sends none.

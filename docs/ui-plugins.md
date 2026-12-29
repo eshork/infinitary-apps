@@ -656,6 +656,17 @@ Four pieces:
   Every file's SHA-256 is baked into the main bundle (`virtual:fm-frame-lib`, read by `src/main/frames/frameLibFiles.ts`).
   The shell serves `app-frame://lib/<file>` only for a pinned name whose bytes still match its pin (`frameProtocol.ts`); nothing else exists under the host.
   It is a production build in dev too, and a change to it needs the app restarted.
+  Every script it writes,
+  the app's own panels and the file viewer included,
+  is plain ASCII before its pin is taken,
+  as the main build's are (`docs/architecture.md`,
+  "Loading the main code"),
+  except the one chunk that holds the word catalog:
+  it carries every language's words,
+  and escaping them saved little of its memory while its file grew by half and took longer to compile;
+  the build fails,
+  naming the file,
+  when any other script holds a letter past ASCII (`tests/frame-lib.test.ts`).
   The app's own file viewer is built beside it into `viewer/` (`buildFileViewer`): its entry, `src/renderer/src/frameRealm/viewer/view.ts`, and PDF.js, pinned the same way and loaded by no panel; a view of a card's file mounts at a host of its own, `app-frame://view-<32 hex>/`, under a policy that admits only `app-frame://lib/viewer/` and its one file (`fileViewerCsp`; `docs/live-prototype-security.md`, "The file viewer's frame").
 - **The mount** (`FrameMountRegistry.mountPanel`, `inf:frames:mount` with `kind: "panel"`, `PROTOCOL_VERSION` 1.31.0): a document at a host of its own, `app-frame://panel-<random id>/` - its own site, so its own renderer process, like a scripted card.
   For an added panel or one of the captain's own the shell asks the first mate for the compiled graph's files (`inf:plugins:files`, answered through `PersonalExtensions.framePanelDir`: only a panel of that source it serves right now, at exactly that version, and a crewmate's draft only when the mount asks for the draft), and serves exactly those bytes under the mount's host.
