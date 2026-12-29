@@ -330,6 +330,9 @@ describe("Advise on a Review finding card", () => {
   /** Advice running on a permission the reviewer asked for itself, a call the action gate stopped. */
   async function advisedPermission() {
     const h = await reviewedFinding();
+    // A new card waits for the end of the turn that shows it, so the reviewer works again first.
+    await h.supervisor.steer.steerCrewmate(h.reviewId, "Try the published package.", "firstmate");
+    await tick();
     await askFirstGate(h.tasks).decide(h.reviewId, "local", PUBLISH_CALL);
     const title = "Publish the test package once?";
     await h.emit({
@@ -360,6 +363,7 @@ describe("Advise on a Review finding card", () => {
   it("stops the advice on a permission the reviewer asked for, once it is answered", async () => {
     const h = await advisedPermission();
     h.supervisor.cards.showOpenCard(h.permissionId);
+    await tick();
     h.supervisor.cardActions.act(h.permissionId, "yes", "chrome", { answers: [] });
     await tick();
     expect(h.advices().map((advice) => advice.status)).toEqual(["dropped"]);
