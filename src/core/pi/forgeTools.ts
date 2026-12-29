@@ -14,6 +14,7 @@ import {
   MERGE_GUIDANCE_IMPACTS,
   MERGE_REPAIR_IMPACTS,
 } from "@shared/checkRepair";
+import { WORKFLOW_RUNS_A_READ } from "@shared/workflowRuns";
 import { Type } from "typebox";
 import { appTool } from "../axi/appToolWords";
 import { APPROVAL_REASON_WORDS } from "../prompts/approvalReason";
@@ -540,6 +541,7 @@ export const READ_WORKFLOW_TOOL = crewmateTool({
   label: "Read workflow evidence",
   description: [
     "Read project CI evidence via the app's sign-in. runId alone reads name, state, version, link, attempt and latest-attempt jobs/failures.",
+    "Reading several finished runs? Give their ids together, up to 50 in one call: they take one request where each alone takes two, and each answers as it would alone. A job's log takes one runId.",
     "A short read watches a running run (up to 3h, 5 runs/task), waking on first failure and completion; end your turn, never sleep or loop (already-read results send no wake).",
     "jobId with save true saves the job's whole log as a text file in your evidence folder: search it there rather than paging.",
     "jobId alone reads run/version, steps and numbered log lines from 1-based offset (default 1), up to limit and 20,000 chars (nextOffset continues; offset/limit need jobId). Logs >8 MiB are refused.",
@@ -549,7 +551,14 @@ export const READ_WORKFLOW_TOOL = crewmateTool({
     `Read failed logs before diagnosing ${appTool("check_change")}; missing or expired evidence proves no cause.`,
   ].join(" "),
   parameters: Type.Object({
-    runId: Type.Integer({ minimum: 1 }),
+    // The call template shows this as --run-id's placeholder (64 characters at most).
+    runId: Type.Union(
+      [
+        Type.Integer({ minimum: 1 }),
+        Type.Array(Type.Integer({ minimum: 1 }), { minItems: 1, maxItems: WORKFLOW_RUNS_A_READ }),
+      ],
+      { description: "Repeat; up to 50" },
+    ),
     jobId: Type.Optional(
       Type.Integer({
         minimum: 1,

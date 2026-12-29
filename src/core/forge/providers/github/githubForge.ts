@@ -56,6 +56,7 @@ import { EXPLAINED_OPEN_REFUSALS, readOpenRefusalFacts } from "./openRefusal";
 import { checksReadRecord } from "./recordChecks";
 import { GitHubReleaseUploads, githubUploadOrigin } from "./releaseUploads";
 import { REVIEW_QUERY, reviewOfAnswer } from "./reviews";
+import { GitHubRunCalls } from "./runCalls";
 import { GitHubWatchFacts, GitHubWatchReads } from "./watchReads";
 import { GitHubWorkflows } from "./workflows";
 
@@ -217,6 +218,7 @@ export class GitHubForge implements Forge {
   private readonly downloads: GitHubDownloads;
   private readonly uploads: GitHubReleaseUploads;
   private readonly watchFacts: GitHubWatchFacts;
+  private readonly runCalls: GitHubRunCalls;
   private readonly firstReads: FirstReads;
 
   constructor(
@@ -231,7 +233,8 @@ export class GitHubForge implements Forge {
       cursorParams: GITHUB_CURSOR_PARAMS,
       route: (method, raw, bodyBytes) => parseApiRequest(method, raw, this.apiProject(), bodyBytes),
       nextPath: (link, from) => nextPagePath(link, this.base, this.apiProject(), from),
-      call: (method, path, body) => this.apiCall(method, path, body),
+      call: (method, path, body) =>
+        this.runCalls.through(method, path, () => this.apiCall(method, path, body)),
       releaseUpload: (raw, filename) => this.uploads.releaseUploadRoute(raw, filename),
       upload: (route, file) => this.uploads.uploadRelease(route, file),
     };
@@ -282,11 +285,18 @@ export class GitHubForge implements Forge {
           this.downloads.attachmentBytes(url, maxBytes, this.uploads.standIn()),
       });
     }
+    this.runCalls = new GitHubRunCalls(this.watchFacts, {
+      host: this.host ?? GITHUB_COM,
+      project: () => this.apiProject(),
+      signIn: () => (this as Forge).signInStamp?.(),
+      reads: () => this.watchReads,
+    });
     this.workflows = new GitHubWorkflows(
       () => this.repoPath(),
       (path) => this.request("GET", path),
       (path, maxBytes) => this.downloads.downloadBytes(path, maxBytes),
       (path, size) => this.downloads.archiveRanges(path, size),
+      this.runCalls,
     );
   }
 
@@ -488,7 +498,7 @@ export class GitHubForge implements Forge {
     const owner = this.owner();
     const name = this.location.name as string;
     return new GitHubWatchReads({
-      page: `https://${this.host ?? GITHUB_COM}/${owner}/${name}`,
+      page: this.runCalls.page(),
       owner,
       name,
       facts: this.watchFacts,
@@ -1689,6 +1699,8 @@ export class GitHubForge implements Forge {
     } catch (caught) {
       const message = caught instanceof Error ? caught.message : String(caught);
       throw new ForgeError("transient", `could not reach ${this.place}: ${message}`);
+    } finally {
+      this.runCalls.wrote(method, path);
     }
     observedStatus?.(response.status, response.headers);
     const text = await response.text();

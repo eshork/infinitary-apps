@@ -49,6 +49,11 @@ export class KeptJobLogs {
     return read;
   }
 
+  /** Whether `of` answers `key` without a download of its own. */
+  holds(key: string): boolean {
+    return this.kept.has(key);
+  }
+
   private async keep(key: string, { job, text }: JobLog): Promise<void> {
     // An empty log may be one the host has not finished storing.
     if (job.conclusion === null || text === "") return;

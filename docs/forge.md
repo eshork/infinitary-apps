@@ -843,6 +843,7 @@ A short read does keep the run's failed jobs on the repair ledger, so `check_cha
 - `read_workflow({ runId })`, with no job, answers a short read: the run's name, state, version, link and attempt, then one line per job of the latest attempt, with that job's number, name, state, and where a failed job failed.
   `ForgeWorkflows.jobs(runId)` reads `GET /repos/{owner}/{repo}/actions/runs/{id}/jobs?filter=latest`, 100 jobs a page, up to ten pages.
   A remainder past those pages, or past the answer's length, is named as how many jobs were left out.
+- `read_workflow({ runId: [...] })` answers up to 50 runs in one call, each as it reads alone ("Reading many runs together" below).
 - `read_workflow({ runId, jobId, offset?, limit? })` verifies job membership and returns the run/version, job/steps and log lines (1-based offset, default 200 lines, max 500, 20,000 characters of line content).
   `nextOffset` continues the read.
 - `read_workflow({ runId, jobId, save: true })` saves the job's whole log as a text file in the task's evidence folder,
@@ -852,6 +853,7 @@ A short read does keep the run's failed jobs on the repair ledger, so `check_cha
 - A finished job's log never changes, so the home downloads it once (`KeptJobLogs`, `src/core/forge/jobLogs.ts`).
   Every later page, save and other task's read of it is answered from the home's memory, and reads made at once share one download.
   Each still reads the run, which proves the sign-in still reaches it and which GitHub does not count while unchanged ("Conditional reads").
+  A first read on GitHub takes its download alone when the run and job are already known ("Reading many runs together" below).
   A log is kept for one sign-in (`Forge.signInStamp`) and one project, by its run and job number, packed, up to 64 MiB for them all, the one read longest ago going first; a restart keeps none.
   An unfinished job's log is read again each time.
   A rerun gives a job a new number on GitHub, even one it carries over without running, and on GitLab.
@@ -4172,6 +4174,7 @@ GraphQL has an hourly limit of its own, so a round with nothing to say spends al
 - **What GraphQL cannot say as REST does** is read by REST once for each attempt and kept while the app runs (`GitHubWatchFacts`):
   a run's name where its workflow sets `run-name`,
   when a rerun started,
+  a finished run's jobs ("Reading many runs together" below),
   and the workflow runs listed at a version,
   read again when a run,
   an attempt or a linked pull request there changes.
@@ -4198,6 +4201,59 @@ GraphQL has an hourly limit of its own, so a round with nothing to say spends al
   comments,
   whether another run of the project runs,
   and which newer run replaced a cancelled one stay conditional REST reads.
+
+## Reading many runs together
+
+A read of one run takes two counted REST reads,
+its run and its jobs,
+and its log's first read three,
+so a review of a week's runs could use up GitHub's hour for everyone (INF-18531).
+`read_workflow` takes up to 50 run ids in one call (`WORKFLOW_RUNS_A_READ`),
+and `WorkflowEvidenceService.readMany` answers each under its own heading,
+word for word as its single read does.
+
+- **One request**:
+  on GitHub the finished runs among them are read in one GraphQL request (`ForgeWorkflows.runs`,
+  `GitHubWatchReads.finished`),
+  beside the watches' own.
+  A run's name and version come from its REST read once for each attempt,
+  as the watches' do,
+  or from any list of the project's runs a crewmate read through the gateway (`GitHubRunCalls`, `providers/github/runCalls.ts`),
+  so runs that were listed first cost no REST call.
+- **Falling back**:
+  a run takes its two REST reads,
+  at most five runs at once,
+  when it is still going or GitHub does not answer it whole:
+  over 100 jobs,
+  over 10 failed jobs,
+  a failed job whose steps are cut short,
+  a check that is no Actions job,
+  or attempts that list different numbers of jobs,
+  since GitHub does not say whether it leaves out one of two jobs that share a name.
+  A refused request leaves every run to those reads.
+- **A run that cannot be read** says why in its own place and the others still answer.
+  Once GitHub refuses for its rate limit,
+  no further run is asked for.
+- **Too long to answer**:
+  the answer stops before the run that would pass 400,000 characters (`MANY_RUNS_MAX_CHARS`) and names the runs left out,
+  which start and end no watch.
+- **A log for one call**:
+  a finished run and its jobs stay known for an hour after they are read,
+  alone or together (`FinishedRuns`,
+  `providers/github/finishedRuns.ts`),
+  and a job's log then takes its download alone.
+  A job is known only under the run whose own list named it and only to the sign-in that read it,
+  so a job asked for under another run still takes the ordinary reads and their refusal.
+  A passing job's steps are read for its whole run in one GraphQL request at the first log.
+  Any write to the project's workflows through the app forgets its known runs;
+  a rerun started elsewhere goes unseen for up to that hour,
+  and the log of a job already listed is still that job's own.
+- **Other hosts**:
+  GitLab and Bitbucket read the same list one run at a time,
+  since they have no `runs` of their own.
+
+A job's log,
+its save and its paging take one run.
 
 ## The pace of the watches
 
