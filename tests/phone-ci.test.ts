@@ -1433,7 +1433,7 @@ describe("the phone release's call", () => {
         .filter((step) => holds(condition(step), release))
         .map(label),
     ).toEqual([
-      "actions/checkout",
+      "source-checkout",
       "actions/setup-node",
       // INF-16797: phone files leave git, so a release call writes them here and hands them to its Macs.
       "./.github/actions/phone-files",

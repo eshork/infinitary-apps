@@ -20,7 +20,7 @@ import {
   tick,
 } from "../scripts/waiting-on-author.mjs";
 import { FEEDBACK_FORM } from "../src/core/feedback/diagnostics";
-import { loadYamlFile } from "./helpers/releaseWorkflows";
+import { firstTry, loadYamlFile } from "./helpers/releaseWorkflows";
 import { CREWMATE_LINE } from "./helpers/turnWorld";
 
 // Piece 2 of INF-6358's approved plan (docs/public-ci.md, "Intake"): issue
@@ -845,7 +845,7 @@ describe.each([
   it("checks out only its scripts from the default branch, on GitHub's machines", () => {
     expect(Object.keys(workflow.on).toSorted()).toEqual(events);
     expect(Object.values(workflow.jobs).map((job) => job["runs-on"])).toEqual(["ubuntu-24.04"]);
-    const checkouts = steps.filter((step) => step.uses?.startsWith("actions/checkout@"));
+    const checkouts = firstTry(steps).filter((step) => step.uses?.startsWith("actions/checkout@"));
     expect(checkouts).toHaveLength(1);
     for (const step of checkouts) {
       expect(Object.keys(step.with ?? {}).toSorted()).toEqual([

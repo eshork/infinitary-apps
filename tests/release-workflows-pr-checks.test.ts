@@ -30,6 +30,7 @@ import {
   chooserInputs,
   chooserSteps,
   ciJobs,
+  firstTry,
   interpolated,
   loadCi,
   loadYamlFile,
@@ -91,8 +92,8 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // three jobs that run side by side": the branch check is three jobs,
     // whose steps together are the one gate a change passes, with the later
     // parts of a wide change's tests in two more (INF-5493).
-    const gate = [...BRANCH_CHECK, PARTS, WIDE, "journeys-list"].flatMap(
-      (id) => ci.jobs[id]?.steps ?? [],
+    const gate = [...BRANCH_CHECK, PARTS, WIDE, "journeys-list"].flatMap((id) =>
+      firstTry(ci.jobs[id]?.steps ?? []),
     );
     // INF-2414 (captain: "why can't we catch release note problems before
     // merge?"): the pull request's notes step (docs/release-notes.md, "The
@@ -162,8 +163,8 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // stable tags and the pushed commit in branch-check and docs site jobs,
     // instead of all 969 branches"). "the change's base (ci.yml)" below runs
     // the second.
-    const checkouts = [...BRANCH_CHECK, PARTS, WIDE, "journeys-list"].map(
-      (id) => ci.jobs[id]?.steps.slice(0, 2) ?? [],
+    const checkouts = [...BRANCH_CHECK, PARTS, WIDE, "journeys-list"].map((id) =>
+      firstTry(ci.jobs[id]?.steps ?? []).slice(0, 2),
     );
     const [[pullRequestCheckout, branchCheckout] = []] = checkouts;
     for (const pair of checkouts) expect(pair).toEqual([pullRequestCheckout, branchCheckout]);
@@ -739,7 +740,7 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     // and no machine counts parts there, so however wide the change, no
     // later part runs and none past the ones that start at once starts
     // (INF-5493, INF-8593); each runs only the branch checkout's script.
-    const checkout = loadCi().jobs["code-checks"]?.steps[1];
+    const checkout = firstTry(loadCi().jobs["code-checks"]?.steps ?? [])[1];
     expect(checkout?.name).toBe(BRANCH_CHECKOUT);
     const fetched = interpolated(checkout ?? {}, { github: { event_name: "push" } });
     expect(

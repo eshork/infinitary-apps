@@ -18,7 +18,13 @@ import {
   say,
   type World,
 } from "./helpers/outsideGitHub";
-import { githubScript, loadYamlFile, root, workflowValue } from "./helpers/releaseWorkflows";
+import {
+  firstTry,
+  githubScript,
+  loadYamlFile,
+  root,
+  workflowValue,
+} from "./helpers/releaseWorkflows";
 
 // Part 2 of INF-20364's approved plan, from the captain's ask to move "things like approving CI
 // checks" to GitHub, with their pick "After a review passes it; only .github/ changes still ask
@@ -591,7 +597,7 @@ describe("outside-start.yml", () => {
       "utf8",
     );
     expect(text).not.toMatch(/secrets\./);
-    expect(job.steps.filter((step) => step.run)).toEqual([]);
+    expect(firstTry(job.steps).filter((step) => step.run)).toEqual([]);
     const checkout = job.steps[0]?.with ?? {};
     expect(Object.keys(checkout).toSorted()).toEqual([
       "persist-credentials",

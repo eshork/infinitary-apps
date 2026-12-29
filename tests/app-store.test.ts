@@ -18,6 +18,7 @@ import { exportedPictures, storePictureSource } from "../scripts/app-store-pictu
 import { isPseudoLanguage } from "../src/shared/i18n/languages";
 import { CATALOG_LANGUAGES } from "../src/shared/i18n/messages.generated";
 import {
+  firstTry,
   githubScript,
   loadYamlFile,
   workflowString,
@@ -783,8 +784,8 @@ describe("the App Store workflows", () => {
   it("proves the step's reads with a read-only grant, each secret in the one step that uses it", () => {
     const held = (job: string) =>
       Object.fromEntries(
-        jobOf(preflight, job)
-          .steps.map((each) => [each.name ?? each.uses, secrets(each)] as const)
+        firstTry(jobOf(preflight, job).steps)
+          .map((each) => [each.name ?? each.uses, secrets(each)] as const)
           .filter(([, names]) => names.length),
       );
     expect(held("tool")).toEqual({
