@@ -8,6 +8,7 @@ import {
 } from "../localYes";
 import {
   dockPresenceSchema,
+  menuBarPresenceSchema,
   ownWindowAnswerSchema,
   ownWindowAskedSchema,
   updateAskedSchema,
@@ -197,6 +198,8 @@ export const ownWindowPushes = {
   // Show in Dock, after every change: the first mate keeps it and this
   // computer's window applies it to its own program.
   "inf:presence:dock": { payload: dockPresenceSchema, surface: "core" },
+  // Show in menu bar, after every change, applied the same way.
+  "inf:presence:menu-bar": { payload: menuBarPresenceSchema, surface: "core" },
   // A paired view started this computer's own update (`home-update.md`):
   // the window opens its update notice, says who asked, and follows it, so
   // someone at this computer can still choose Update later. A Mac that

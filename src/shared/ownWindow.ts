@@ -127,6 +127,9 @@ export type UpdateAsked = z.infer<typeof updateAskedSchema>;
 /** Show in Dock as the first mate keeps it, for this computer's window to apply (`inf:presence:dock`). */
 export const dockPresenceSchema = z.strictObject({ showInDock: z.boolean() });
 
+/** Show in menu bar as the first mate keeps it, for this computer's window to apply (`inf:presence:menu-bar`). */
+export const menuBarPresenceSchema = z.strictObject({ showInMenuBar: z.boolean() });
+
 export const OWN_WINDOW_WORDS = {
   /** Something asked of the window while none is open beside a first mate a command started. */
   noWindow: "Infinitary's window is not open on this computer. Open it, then try again.",

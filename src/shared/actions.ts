@@ -135,7 +135,10 @@ function cardSlug(id: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 }
-function presence(field: "startAtLogin" | "showInDock", label: string): ActionLine {
+function presence(
+  field: "startAtLogin" | "showInDock" | "showInMenuBar",
+  label: string,
+): ActionLine {
   return {
     area: "general",
     tier: "asked",
@@ -1008,6 +1011,8 @@ const actionLines = {
     channels: ["inf:home-login:set"],
   },
   "show-in-dock": presence("showInDock", "show in dock"),
+  // i18n-exempt: served to the first mate, and its activity trail line matching sibling presence actions
+  "show-in-menu-bar": presence("showInMenuBar", "show in menu bar"),
   "release-page": {
     ...owned(
       "inf:update:open-release",

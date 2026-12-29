@@ -71,6 +71,7 @@
   "panelChangeRunbook": "Welche Leitfäden aktiv sind",
   "panelChangeRunbookCopy": "Eigene Kopie eines Leitfadens anlegen",
   "panelChangeShowInDock": "Im Dock anzeigen",
+  "panelChangeShowInMenuBar": "In der Menüleiste anzeigen",
   "panelChangeShowWhatsNew": "Neuigkeiten anzeigen",
   "panelChangeSideBySideViews": "Ansichten in breiten Fenstern nebeneinander zeigen",
   "panelChangeStartAtLogin": "Beim Anmelden starten",

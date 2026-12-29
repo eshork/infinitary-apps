@@ -46,6 +46,7 @@ See [Your other computers](/your-other-computers/).
 
 - **Start at login** starts your first mate when you sign in to the computer where it lives.
 - **Show in dock**, on a Mac, hides the dock icon when it is off, while the window stays.
+- **Show in menu bar**, on a Mac, puts Infinitary's icon in the menu bar; click it to open the window or quit. It is off at first.
 - **Notify me when my first mate needs me** sends a quiet notification for decisions and reports while the window is in the background.
   It covers only your computers: phones and tablets follow their own notification settings.
   Infinitary's own notes, such as What's new after an update, never notify on any device when they arrive; an answer to your reply under one still does.

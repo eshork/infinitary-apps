@@ -1049,6 +1049,7 @@ describe("the core, driven with no Electron in the process", () => {
     expect(await core.dispatch("inf:presence:get", [])).toEqual({
       startAtLogin: !before.startAtLogin,
       showInDock: !before.showInDock,
+      showInMenuBar: before.showInMenuBar,
     });
     expect(operationCount()).toBe(count + 2);
     await expect(
@@ -1153,6 +1154,47 @@ describe("the core, driven with no Electron in the process", () => {
       }),
     );
     await core.dispatch("inf:presence:set", [before]);
+  });
+
+  // The captain's ask for a Mac menu bar icon: off until turned on (decision D-17), then the
+  // first mate turns it on when asked, as Settings' switch does; the choice is kept, applied to
+  // this computer's program and told to a window in another program.
+  it("keeps the menu bar icon off at first, and turns it on and off when the first mate is asked", async () => {
+    const before = await core.dispatch("inf:presence:get", []);
+    expect(before.showInMenuBar).toBe(false);
+    const change = createAppTools({
+      dispatch: core.dispatch,
+      actor: () => ({ kind: "firstmate", wake: "captain" }),
+      handover: () => "button offered",
+    }).find((t) => t.name === "app_change");
+    if (!change) throw new Error("Missing app_change");
+    const pushed: unknown[] = [];
+    const detach = core.events.subscribe((channel, payload) => {
+      if (channel === "inf:presence:menu-bar") pushed.push(payload);
+    });
+    const applied = shell.menuBar.length;
+    try {
+      await change.run({
+        action: "show-in-menu-bar",
+        value: { enabled: true },
+        evidence: "captain asked",
+      });
+      expect(await core.dispatch("inf:presence:get", [])).toEqual({
+        ...before,
+        showInMenuBar: true,
+      });
+      // A set from a window built before the field leaves the kept choice alone.
+      await core.dispatch("inf:presence:set", [
+        { startAtLogin: before.startAtLogin, showInDock: before.showInDock },
+      ]);
+      expect((await core.dispatch("inf:presence:get", [])).showInMenuBar).toBe(true);
+      await core.dispatch("inf:presence:set", [{ ...before, showInMenuBar: false }]);
+      expect(shell.menuBar.slice(applied)).toEqual([true, false]);
+      expect(pushed).toEqual([{ showInMenuBar: true }, { showInMenuBar: false }]);
+    } finally {
+      detach();
+      await core.dispatch("inf:presence:set", [before]);
+    }
   });
 
   // INF-4280's audit, fixes 1 to 3: the first mate's account actions reach a computer that runs

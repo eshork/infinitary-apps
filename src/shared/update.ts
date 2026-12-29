@@ -170,6 +170,12 @@ export type UpdateInstallResult = z.infer<typeof updateInstallResultSchema>;
 export const presenceSettingsSchema = z.object({
   startAtLogin: z.boolean(),
   showInDock: z.boolean(),
+  /**
+   * The icon in a Mac's menu bar (D-17: off until the person turns it on).
+   * A side built before it reads or sends none: a set without it keeps the
+   * kept choice, and a reading without it is off.
+   */
+  showInMenuBar: z.boolean().optional(),
 });
 export type PresenceSettings = z.infer<typeof presenceSettingsSchema>;
 

@@ -46,6 +46,7 @@ Consulta [Tus otras computadoras](/es/your-other-computers/).
 
 - **Abrir al iniciar sesión** inicia a tu primer oficial cuando inicias sesión en la computadora donde vive.
 - **Mostrar en el Dock**, en una Mac, oculta el icono del Dock cuando está desactivado, mientras la ventana se queda.
+- **Mostrar en la barra de menús**, en una Mac, pone el icono de Infinitary en la barra de menús; haz clic en él para abrir la ventana o salir. Al principio está desactivado.
 - **Avisarme cuando mi primer oficial me necesite** envía una notificación discreta para decisiones e informes mientras la ventana está en segundo plano.
   Solo cubre tus computadoras: los teléfonos y las tabletas siguen su propia configuración de notificaciones.
   Las notas propias de Infinitary, como las novedades tras una actualización, nunca envían notificaciones en ningún dispositivo al llegar; la respuesta a lo que contestes debajo de una sí.

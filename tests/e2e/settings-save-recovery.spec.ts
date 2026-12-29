@@ -107,6 +107,7 @@ for (const theme of ["dark"] as const) {
         expect(await page.evaluate(() => window.infinitary.presence.get())).toEqual({
           startAtLogin: true,
           showInDock: false,
+          showInMenuBar: false,
         });
         await page.screenshot({ path: test.info().outputPath(`dock-partial-${theme}.png`) });
         await dock.getByRole("switch").click();

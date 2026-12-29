@@ -1288,6 +1288,7 @@
   "settingsGeneralSetAsideRemoved": "削除しました。ファイルが消えるにつれて空き容量が戻ります。",
   "settingsGeneralSetAsideSize": "{computer}、{date}：最大 {size}",
   "settingsGeneralShowInDock": "Dock に表示",
+  "settingsGeneralShowInMenuBar": "メニューバーに表示",
   "settingsGeneralStartAtLogin": "サインイン時に起動",
   "settingsGeneralTasksPurged": {
     "plural": "count",

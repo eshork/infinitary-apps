@@ -1315,6 +1315,7 @@
   "settingsGeneralSetAsideRemoved": "Entfernt. Der Platz wird frei, während ihre Dateien gelöscht werden.",
   "settingsGeneralSetAsideSize": "{computer}, {date}: bis zu {size}",
   "settingsGeneralShowInDock": "Im Dock anzeigen",
+  "settingsGeneralShowInMenuBar": "In der Menüleiste anzeigen",
   "settingsGeneralStartAtLogin": "Bei Anmeldung starten",
   "settingsGeneralTasksPurged": {
     "plural": "count",

@@ -71,6 +71,7 @@
   "panelChangeRunbook": "Les procédures activées",
   "panelChangeRunbookCopy": "Faire votre copie d’une procédure",
   "panelChangeShowInDock": "Afficher dans le Dock",
+  "panelChangeShowInMenuBar": "Afficher dans la barre des menus",
   "panelChangeShowWhatsNew": "Afficher les nouveautés",
   "panelChangeSideBySideViews": "Afficher les vues côte à côte dans les fenêtres larges",
   "panelChangeStartAtLogin": "Ouvrir à la connexion",

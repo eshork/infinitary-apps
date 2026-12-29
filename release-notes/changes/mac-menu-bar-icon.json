@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "id": "mac-menu-bar-icon",
+      "kind": "feature",
+      "area": "settings",
+      "title": "Infinitary's icon can sit in a Mac's menu bar",
+      "body": "Turn on Show in menu bar in Settings → General to keep Infinitary's icon in the menu bar. Click it to open the window or quit, even with the window closed or the Dock icon hidden. It is off until you turn it on.",
+      "picture": {
+        "dark": "mac-menu-bar-icon-dark.webp",
+        "light": "mac-menu-bar-icon-light.webp",
+        "alt": "Settings, General on a Mac, with the Show in menu bar switch below Show in dock."
+      },
+      "docsSite": ["settings"],
+      "provenance": { "origin": "change" }
+    }
+  ],
+  "exclusions": []
+}

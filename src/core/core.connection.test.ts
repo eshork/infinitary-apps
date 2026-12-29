@@ -914,7 +914,7 @@ describe("a first mate started by a command, controlled from another computer", 
       await core.dispatch("inf:presence:set", [
         { startAtLogin: false, showInDock: !before.showInDock },
       ]),
-    ).toEqual({ startAtLogin: false, showInDock: !before.showInDock });
+    ).toEqual({ startAtLogin: false, showInDock: !before.showInDock, showInMenuBar: false });
     expect(dock).toEqual([{ showInDock: !before.showInDock }]);
 
     // The window opens: it is asked, and answers from its own program.
@@ -923,7 +923,7 @@ describe("a first mate started by a command, controlled from another computer", 
       await core.dispatch("inf:presence:set", [
         { startAtLogin: true, showInDock: !before.showInDock },
       ]),
-    ).toEqual({ startAtLogin: true, showInDock: !before.showInDock });
+    ).toEqual({ startAtLogin: true, showInDock: !before.showInDock, showInMenuBar: false });
     expect(window.desktop.startAtLogin).toBe(true);
     expect((await core.dispatch("inf:presence:get", [])).startAtLogin).toBe(true);
     // The first mate's own program, which the system starts by its entry, is never the one set.

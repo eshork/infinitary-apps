@@ -47,6 +47,8 @@ export function fakeHost(
   opened: OpenedUrl[];
   notified: { title: string; body: string }[];
   loginItem: () => boolean;
+  /** Each menu bar icon choice the core applied, oldest first. */
+  menuBar: boolean[];
 } {
   cpSync(
     join(process.cwd(), "resources/runbooks"),
@@ -57,10 +59,12 @@ export function fakeHost(
   const notified: { title: string; body: string }[] = [];
   let startAtLogin = false;
   let voiceReady = false;
+  const menuBar: boolean[] = [];
   return {
     opened,
     notified,
     loginItem: () => startAtLogin,
+    menuBar,
     host: {
       app: {
         version: "9.9.9",
@@ -84,6 +88,7 @@ export function fakeHost(
           startAtLogin = enabled;
         },
         setShowInDock: () => {},
+        setShowInMenuBar: (visible) => menuBar.push(visible),
       },
       voice: {
         modelReady: async () => voiceReady,

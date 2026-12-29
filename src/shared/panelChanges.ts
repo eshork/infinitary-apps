@@ -90,6 +90,7 @@ export const PANEL_CHANGES = {
   ],
   "start-at-login": true,
   "show-in-dock": true,
+  "show-in-menu-bar": true,
   "release-page": true,
   "integration-add": ["credential", "Connecting an integration signs in to it"],
   "integration-add-mcp": ["consent", "Runs a program the captain names on this computer"],

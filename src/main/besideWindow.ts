@@ -25,6 +25,7 @@ import type { SavedKeymap, SavedKeymapRead } from "@shared/keymap";
 import { removeFromOwnList } from "@shared/ownList";
 import {
   dockPresenceSchema,
+  menuBarPresenceSchema,
   type OwnWindowAnswer,
   type OwnWindowAsk,
   ownWindowAskedSchema,
@@ -883,6 +884,13 @@ export class BesideWindow {
         if (dock.success) this.options.beside.presence.setShowInDock(dock.data.showInDock);
         return;
       }
+      // Its menu bar choice, applied to this program.
+      case "inf:presence:menu-bar": {
+        const menuBar = menuBarPresenceSchema.safeParse(payload);
+        if (menuBar.success)
+          this.options.beside.presence.setShowInMenuBar?.(menuBar.data.showInMenuBar);
+        return;
+      }
       // What only a program in the person's session can do; an ask a welcome sent again is old.
       case "inf:own-window:ask": {
         const asked = ownWindowAskedSchema.safeParse(payload);
@@ -1400,6 +1408,7 @@ export class BesideWindow {
       // Keys the first mate could not read are never installed over the copy here.
       this.look.follow(theirs, keys.unreadable ? undefined : keys.saved);
       this.options.beside.presence.setShowInDock(presence.showInDock);
+      this.options.beside.presence.setShowInMenuBar?.(presence.showInMenuBar ?? false);
       this.dictation = dictation.enabled;
     } catch (error) {
       // The copy kept here stands until the next welcome.

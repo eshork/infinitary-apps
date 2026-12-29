@@ -46,6 +46,7 @@ Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 
 - **Ouvrir à la connexion** démarre votre second quand vous ouvrez une session sur l’ordinateur où il vit.
 - **Afficher dans le Dock**, sur un Mac, masque l’icône du Dock quand il est désactivé, tandis que la fenêtre reste.
+- **Afficher dans la barre des menus**, sur un Mac, place l’icône d’Infinitary dans la barre des menus ; cliquez dessus pour ouvrir la fenêtre ou quitter. Il est désactivé au départ.
 - **M’avertir quand mon second a besoin de moi** envoie une notification discrète pour les décisions et les rapports pendant que la fenêtre est à l’arrière-plan.
   Il ne concerne que vos ordinateurs : les téléphones et les tablettes suivent leurs propres réglages de notifications.
   Les notes d’Infinitary lui-même, comme les nouveautés après une mise à jour, n’envoient de notification sur aucun appareil à leur arrivée ; une réponse à ce que vous écrivez sous l’une d’elles en envoie une.

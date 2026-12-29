@@ -71,6 +71,7 @@
   "panelChangeRunbook": "Какие руководства включены",
   "panelChangeRunbookCopy": "Сделать свою копию руководства",
   "panelChangeShowInDock": "Показывать в Dock",
+  "panelChangeShowInMenuBar": "Показывать в строке меню",
   "panelChangeShowWhatsNew": "Показывать, что нового",
   "panelChangeSideBySideViews": "Показывать виды рядом в широких окнах",
   "panelChangeStartAtLogin": "Запускать при входе в систему",

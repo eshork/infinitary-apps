@@ -98,13 +98,15 @@ export type HostNotifications = {
   }) => { close: () => void } | null;
 };
 
-/** Login item and dock: presence the shell owns and the core only toggles. */
+/** Login item, dock and menu bar icon: presence the shell owns and the core only toggles. */
 export type HostPresence = {
   /** A command owns its start entry even with no desktop session to answer it. */
   commandLogin?: { get: () => boolean; set: (enabled: boolean) => void | Promise<void> };
   getStartAtLogin: () => boolean;
   setStartAtLogin: (enabled: boolean) => void;
   setShowInDock: (visible: boolean) => void;
+  /** A host with no menu bar, such as a phone or a headless home, leaves it out. */
+  setShowInMenuBar?: (visible: boolean) => void;
 };
 
 /**

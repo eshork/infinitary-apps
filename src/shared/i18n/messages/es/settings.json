@@ -1342,6 +1342,7 @@
   "settingsGeneralSetAsideRemoved": "Eliminada. El espacio vuelve a medida que se borran sus archivos.",
   "settingsGeneralSetAsideSize": "{computer}, {date}: hasta {size}",
   "settingsGeneralShowInDock": "Mostrar en el Dock",
+  "settingsGeneralShowInMenuBar": "Mostrar en la barra de menús",
   "settingsGeneralStartAtLogin": "Abrir al iniciar sesión",
   "settingsGeneralTasksPurged": {
     "plural": "count",

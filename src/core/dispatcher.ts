@@ -948,6 +948,7 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:presence:get": async () => ({
       startAtLogin: await startAtLogin(),
       showInDock: services.settings.getShowInDock(),
+      showInMenuBar: services.settings.getShowInMenuBar(),
     }),
     "inf:presence:set": async (settings) => {
       const startsAtLogin = await startAtLogin(settings.startAtLogin);
@@ -956,7 +957,16 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
       host.presence.setShowInDock(settings.showInDock);
       // The first mate keeps Show in Dock; a window in another program applies it to itself.
       emit("inf:presence:dock", { showInDock: settings.showInDock });
-      return { startAtLogin: startsAtLogin, showInDock: services.settings.getShowInDock() };
+      if (settings.showInMenuBar !== undefined) {
+        services.settings.setShowInMenuBar(settings.showInMenuBar);
+        host.presence.setShowInMenuBar?.(settings.showInMenuBar);
+        emit("inf:presence:menu-bar", { showInMenuBar: settings.showInMenuBar });
+      }
+      return {
+        startAtLogin: startsAtLogin,
+        showInDock: services.settings.getShowInDock(),
+        showInMenuBar: services.settings.getShowInMenuBar(),
+      };
     },
 
     // Answered below, where the window that answers is known.

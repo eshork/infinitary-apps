@@ -723,6 +723,24 @@ export function GeneralTab() {
             }
           />
         )}
+        {/* A Mac's menu bar icon is a choice; another desktop shows its icon whenever closing keeps Firstmate working. */}
+        {!remote && thisDesktop().dock && (
+          <SettingRow
+            id="show-in-menu-bar"
+            error={presenceField === "showInMenuBar" ? presenceSave.error : null}
+            title={m.settingsGeneralShowInMenuBar()}
+            description={null}
+            control={
+              <Switch
+                checked={presence?.showInMenuBar ?? false}
+                disabled={!presence || presenceSave.saving}
+                onChange={(checked) =>
+                  presence && savePresence({ ...presence, showInMenuBar: checked }, "showInMenuBar")
+                }
+              />
+            }
+          />
+        )}
         <SettingRow
           id="notifications"
           error={notificationSave.error}

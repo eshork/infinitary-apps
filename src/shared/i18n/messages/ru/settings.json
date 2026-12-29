@@ -1369,6 +1369,7 @@
   "settingsGeneralSetAsideRemoved": "Удалено. Место освобождается по мере удаления её файлов.",
   "settingsGeneralSetAsideSize": "{computer}, {date}: до {size}",
   "settingsGeneralShowInDock": "Показывать в Dock",
+  "settingsGeneralShowInMenuBar": "Показывать в строке меню",
   "settingsGeneralStartAtLogin": "Запускать при входе в систему",
   "settingsGeneralTasksPurged": {
     "plural": "count",

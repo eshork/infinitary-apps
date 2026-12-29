@@ -71,6 +71,7 @@
   "panelChangeRunbook": "Những quy trình đang bật",
   "panelChangeRunbookCopy": "Tạo bản sao quy trình của riêng bạn",
   "panelChangeShowInDock": "Hiện trên Dock",
+  "panelChangeShowInMenuBar": "Hiện trên thanh menu",
   "panelChangeShowWhatsNew": "Hiện có gì mới",
   "panelChangeSideBySideViews": "Hiển thị các chế độ xem cạnh nhau trên cửa sổ rộng",
   "panelChangeStartAtLogin": "Khởi chạy khi đăng nhập",

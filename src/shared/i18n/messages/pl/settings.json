@@ -1369,6 +1369,7 @@
   "settingsGeneralSetAsideRemoved": "Usunięto. Miejsce wraca w miarę usuwania jej plików.",
   "settingsGeneralSetAsideSize": "{computer}, {date}: do {size}",
   "settingsGeneralShowInDock": "Pokazuj w Docku",
+  "settingsGeneralShowInMenuBar": "Pokazuj na pasku menu",
   "settingsGeneralStartAtLogin": "Uruchamiaj przy logowaniu",
   "settingsGeneralTasksPurged": {
     "plural": "count",

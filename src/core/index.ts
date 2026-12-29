@@ -136,7 +136,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   // A first mate a command started has no desktop: it keeps the settings,
   // the records and the crew, and only this computer's window, opened
   // beside it in another program, touches the desktop (docs/run.md, "The
-  // window opened beside it"). So its own Dock call does nothing, it posts
+  // window opened beside it"). So its own Dock and menu bar calls do nothing, it posts
   // no notification, and a page's file picker, a Secrets recovery's pickers,
   // a panel's picture and, on Linux, Copy value's write are the window's to take,
   // and on a Windows PC the window owns the prompt that confirms the person.
@@ -147,7 +147,7 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
     ...given,
     ...(ownWindow
       ? {
-          presence: { ...given.presence, setShowInDock: () => {} },
+          presence: { ...given.presence, setShowInDock: () => {}, setShowInMenuBar: () => {} },
           notifications: { ...given.notifications, supported: () => false },
           ...(given.browser
             ? {

@@ -95152,6 +95152,9 @@
           },
           "showInDock": {
             "type": "boolean"
+          },
+          "showInMenuBar": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -95174,6 +95177,9 @@
               },
               "showInDock": {
                 "type": "boolean"
+              },
+              "showInMenuBar": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -95193,6 +95199,9 @@
             "type": "boolean"
           },
           "showInDock": {
+            "type": "boolean"
+          },
+          "showInMenuBar": {
             "type": "boolean"
           }
         },
@@ -179177,6 +179186,7 @@
                       "show-whats-new",
                       "start-at-login",
                       "show-in-dock",
+                      "show-in-menu-bar",
                       "release-page",
                       "integration-settings",
                       "integration-check",
@@ -179894,6 +179904,7 @@
                       "show-whats-new",
                       "start-at-login",
                       "show-in-dock",
+                      "show-in-menu-bar",
                       "release-page",
                       "integration-settings",
                       "integration-check",
@@ -180827,6 +180838,7 @@
                       "show-whats-new",
                       "start-at-login",
                       "show-in-dock",
+                      "show-in-menu-bar",
                       "release-page",
                       "integration-settings",
                       "integration-check",
@@ -217996,6 +218008,7 @@
                       "show-whats-new",
                       "start-at-login",
                       "show-in-dock",
+                      "show-in-menu-bar",
                       "release-page",
                       "integration-settings",
                       "integration-check",
@@ -218713,6 +218726,7 @@
                       "show-whats-new",
                       "start-at-login",
                       "show-in-dock",
+                      "show-in-menu-bar",
                       "release-page",
                       "integration-settings",
                       "integration-check",
@@ -219506,6 +219520,7 @@
                       "show-whats-new",
                       "start-at-login",
                       "show-in-dock",
+                      "show-in-menu-bar",
                       "release-page",
                       "integration-settings",
                       "integration-check",
@@ -230458,6 +230473,19 @@
         },
         "required": [
           "showInDock"
+        ]
+      }
+    },
+    "inf:presence:menu-bar": {
+      "payload": {
+        "type": "object",
+        "properties": {
+          "showInMenuBar": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "showInMenuBar"
         ]
       }
     },

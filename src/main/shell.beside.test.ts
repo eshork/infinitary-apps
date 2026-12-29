@@ -288,6 +288,29 @@ describe("the window beside a command's first mate", () => {
     ).toEqual([]);
   });
 
+  // The captain's ask for a Mac menu bar icon: the first mate keeps Show in menu bar as it keeps
+  // Show in Dock, and this window applies it to its own program.
+  it("applies the first mate's menu bar choice to this program, at the welcome and after each change", async () => {
+    const command = commandRun();
+    command.there.showInMenuBar = true;
+    await command.open().settled();
+    const at = besideShell(command.doorDir);
+    await at.start();
+    expect(at.program.menuBar).toEqual([true]);
+    command.run.core.events.emit("inf:presence:menu-bar", { showInMenuBar: false });
+    await expect.poll(() => at.program.menuBar).toEqual([true, false]);
+    expect(at.pushes.filter((push) => push.channel === "inf:presence:menu-bar")).toEqual([]);
+  });
+
+  it("shows no menu bar icon beside a first mate built before the choice", async () => {
+    const command = commandRun();
+    command.there.showInMenuBar = undefined;
+    await command.open().settled();
+    const at = besideShell(command.doorDir);
+    await at.start();
+    expect(at.program.menuBar).toEqual([false]);
+  });
+
   // Outside issue #873, reproduced in INF-12339: on Linux the command draws on a hidden
   // display of its own, so its Copy value reached no desktop app. This window writes it with
   // its own writer, on the person's display, and clears it as the first mate's copy does.

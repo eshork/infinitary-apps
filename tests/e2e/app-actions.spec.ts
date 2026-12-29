@@ -273,13 +273,19 @@ test("presence requests reach Settings while sharing and purge stay yours and a 
     await ask("start-at-login", { enabled: true });
     await expect
       .poll(() => page.evaluate(() => window.infinitary.presence.get()))
-      .toEqual({ startAtLogin: true, showInDock: true });
+      .toEqual({ startAtLogin: true, showInDock: true, showInMenuBar: false });
     await ask("show-in-dock", { enabled: false });
     await expect
       .poll(() => page.evaluate(() => window.infinitary.presence.get()))
-      .toEqual({ startAtLogin: true, showInDock: false });
+      .toEqual({ startAtLogin: true, showInDock: false, showInMenuBar: false });
+    // The captain's ask for a Mac menu bar icon: the first mate turns it on when asked.
+    await ask("show-in-menu-bar", { enabled: true });
+    await expect
+      .poll(() => page.evaluate(() => window.infinitary.presence.get()))
+      .toEqual({ startAtLogin: true, showInDock: false, showInMenuBar: true });
     await expect(feedLine(page, ACTIONS["start-at-login"].done({ enabled: true }))).toBeVisible();
     await expect(feedLine(page, ACTIONS["show-in-dock"].done({ enabled: false }))).toBeVisible();
+    await expect(feedLine(page, ACTIONS["show-in-menu-bar"].done({ enabled: true }))).toBeVisible();
     await page.getByRole("button", { name: "Settings", exact: true }).click();
     await expect(settingRow(page, "start-at-login").getByRole("switch")).toHaveAttribute(
       "aria-checked",
@@ -290,6 +296,10 @@ test("presence requests reach Settings while sharing and purge stay yours and a 
       await expect(settingRow(page, "show-in-dock").getByRole("switch")).toHaveAttribute(
         "aria-checked",
         "false",
+      );
+      await expect(settingRow(page, "show-in-menu-bar").getByRole("switch")).toHaveAttribute(
+        "aria-checked",
+        "true",
       );
     }
     await page.screenshot({

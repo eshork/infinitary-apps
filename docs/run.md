@@ -382,6 +382,7 @@ The first mate stores each setting once and tells the window, the window applies
   A view on another computer keeps its own look and keys, as before.
 - **Show in Dock and Start at login** (dock=split).
   Show in Dock belongs to the window on this computer: it applies the saved value at each welcome and whenever the first mate says it changed (`inf:presence:dock`), and the command's own Dock call does nothing.
+  Show in menu bar belongs to the window the same way (`inf:presence:menu-bar`).
   Start at login reads the same agent, service link or sign-in trigger a move sets, even when no window is open beside the command (`HostPresence.commandLogin`, `runAgentAtLogin`, `setRunAgentAtLogin`).
   A view asks just for login, not the local window's combined login and Dock setting, and shows the system's answer after a write.
   It names automatic login on a Mac and linger for a Linux account because the switch alone cannot start the first mate before sign-in there.

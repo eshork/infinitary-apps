@@ -71,6 +71,7 @@
   "panelChangeRunbook": "Qué manuales están activados",
   "panelChangeRunbookCopy": "Hacer tu propia copia de un manual",
   "panelChangeShowInDock": "Mostrar en el Dock",
+  "panelChangeShowInMenuBar": "Mostrar en la barra de menús",
   "panelChangeShowWhatsNew": "Mostrar las novedades",
   "panelChangeSideBySideViews": "Mostrar las vistas lado a lado en ventanas anchas",
   "panelChangeStartAtLogin": "Abrir al iniciar sesión",

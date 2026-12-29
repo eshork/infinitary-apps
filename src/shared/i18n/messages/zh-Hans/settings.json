@@ -1288,6 +1288,7 @@
   "settingsGeneralSetAsideRemoved": "已移除。随着文件删除，空间会逐渐释放。",
   "settingsGeneralSetAsideSize": "{computer}，{date}：最多 {size}",
   "settingsGeneralShowInDock": "在程序坞中显示",
+  "settingsGeneralShowInMenuBar": "在菜单栏中显示",
   "settingsGeneralStartAtLogin": "登录时启动",
   "settingsGeneralTasksPurged": {
     "plural": "count",

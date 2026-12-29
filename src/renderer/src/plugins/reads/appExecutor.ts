@@ -89,10 +89,11 @@ const PUSHES: Record<Exclude<CorePushChannel, "inf:event">, ReadApi["onPush"]> =
   "inf:app:sign-in-page": () => () => {},
   "inf:app:sign-in-ended": () => () => {},
   // What a first mate a command started asks of this computer's window, and
-  // Show in Dock as it keeps it: the window's main process answers and
+  // Show in Dock and Show in menu bar as it keeps them: the window's main process answers and
   // applies them (docs/run.md, "The window opened beside it"); no page hears.
   "inf:own-window:ask": () => () => {},
   "inf:presence:dock": () => () => {},
+  "inf:presence:menu-bar": () => () => {},
   // The captain acted on a phone: the window's main process reads whether
   // this computer was touched just before (src/main/attendance.ts); no page hears.
   "inf:window:captain-on-phone": () => () => {},

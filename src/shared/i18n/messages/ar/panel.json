@@ -71,6 +71,7 @@
   "panelChangeRunbook": "أدلة التشغيل المفعّلة",
   "panelChangeRunbookCopy": "إنشاء نسختك من دليل تشغيل",
   "panelChangeShowInDock": "العرض في Dock",
+  "panelChangeShowInMenuBar": "العرض في شريط القائمة",
   "panelChangeShowWhatsNew": "عرض الجديد",
   "panelChangeSideBySideViews": "عرض طرق العرض جنبًا إلى جنب في النوافذ العريضة",
   "panelChangeStartAtLogin": "التشغيل عند تسجيل الدخول",

@@ -1684,6 +1684,7 @@ declare module "@infinitary/contracts" {
     | "runbook"
     | "runbook-copy"
     | "show-in-dock"
+    | "show-in-menu-bar"
     | "show-whats-new"
     | "side-by-side-views"
     | "start-at-login"

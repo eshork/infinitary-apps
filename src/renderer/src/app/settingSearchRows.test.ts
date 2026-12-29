@@ -83,6 +83,9 @@ it("finds a project's Whole project tab by the project's name, its tags or the t
 it("lists only the rows this kind of window draws", () => {
   expect(items("dock")).toEqual(["show-in-dock"]);
   expect(items("dock", facts({ dock: false }))).toEqual([]);
+  // The captain's ask for a Mac menu bar icon: its switch is a Mac's alone.
+  expect(items("menu bar")).toEqual(["show-in-menu-bar"]);
+  expect(items("menu bar", facts({ dock: false }))).toEqual([]);
   expect(items("wash")).toEqual(["window-wash"]);
   expect(items("wash", facts({ material: false }))).toEqual([]);
   expect(items("prefix")).toEqual(["keyboard-prefix"]);
@@ -105,7 +108,7 @@ it("lists only the rows this kind of window draws", () => {
   const onAView = items("", facts({ thisMac: VIEW }));
   // The dictation switch belongs to this computer even when it controls another (docs/view.md).
   expect(onAView).toContain("dictation");
-  for (const item of ["start-at-login", "show-in-dock", "your-panels"])
+  for (const item of ["start-at-login", "show-in-dock", "show-in-menu-bar", "your-panels"])
     expect(onAView).not.toContain(item);
   expect(onAView).toContain("notifications");
   expect(onAView).not.toContain("reset-infinitary");

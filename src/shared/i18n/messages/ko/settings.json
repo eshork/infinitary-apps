@@ -1288,6 +1288,7 @@
   "settingsGeneralSetAsideRemoved": "지웠어요. 파일이 삭제되는 대로 공간이 돌아와요.",
   "settingsGeneralSetAsideSize": "{computer}, {date}: 최대 {size}",
   "settingsGeneralShowInDock": "Dock에 표시",
+  "settingsGeneralShowInMenuBar": "메뉴 막대에 표시",
   "settingsGeneralStartAtLogin": "로그인 시 시작",
   "settingsGeneralTasksPurged": {
     "plural": "count",

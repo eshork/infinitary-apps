@@ -1315,6 +1315,7 @@
   "settingsGeneralSetAsideRemoved": "Removed. The space comes back as its files are deleted.",
   "settingsGeneralSetAsideSize": "{computer}, {date}: up to {size}",
   "settingsGeneralShowInDock": "Show in dock",
+  "settingsGeneralShowInMenuBar": "Show in menu bar",
   "settingsGeneralStartAtLogin": "Start at login",
   "settingsGeneralTasksPurged": {
     "plural": "count",

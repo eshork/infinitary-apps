@@ -125,6 +125,8 @@ const personalSeenSchema = z.object({ version: z.string(), since: z.number() });
 
 const dockSchema = z.object({ showInDock: z.boolean() });
 
+const menuBarSchema = z.object({ showInMenuBar: z.boolean() });
+
 const projectsFolderSchema = z.object({ path: z.string().min(1) });
 
 const firstmateMovedFromSchema = z.object({
@@ -1524,6 +1526,16 @@ export class SettingsStore {
 
   setShowInDock(showInDock: boolean): void {
     this.set("dock", { showInDock });
+  }
+
+  /** Presence default (D-17): no icon in a Mac's menu bar. */
+  getShowInMenuBar(): boolean {
+    const parsed = menuBarSchema.safeParse(this.get("menu-bar"));
+    return parsed.success ? parsed.data.showInMenuBar : false;
+  }
+
+  setShowInMenuBar(showInMenuBar: boolean): void {
+    this.set("menu-bar", { showInMenuBar });
   }
 
   getFlag(key: string): boolean {

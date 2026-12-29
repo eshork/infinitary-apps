@@ -46,6 +46,7 @@ Veja [Seus outros computadores](/pt-br/your-other-computers/).
 
 - **Abrir ao fazer login** inicia seu imediato quando você faz login no computador onde ele mora.
 - **Mostrar no Dock**, no Mac, esconde o ícone do Dock quando está desligado, e a janela continua.
+- **Mostrar na barra de menus**, no Mac, coloca o ícone do Infinitary na barra de menus; clique nele para abrir a janela ou sair. Começa desligado.
 - **Avisar quando meu imediato precisar de mim** manda um aviso discreto para decisões e relatórios enquanto a janela está em segundo plano.
   Vale só para seus computadores: celulares e tablets seguem os próprios ajustes de notificação.
   As notas do próprio Infinitary, como as novidades depois de uma atualização, nunca mandam aviso em nenhum aparelho quando chegam; a resposta ao que você escrever embaixo de uma delas manda.

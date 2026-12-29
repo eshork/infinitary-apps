@@ -1288,6 +1288,7 @@
   "settingsGeneralSetAsideRemoved": "已移除。隨著檔案刪除，空間會逐漸釋出。",
   "settingsGeneralSetAsideSize": "{computer}，{date}：最多 {size}",
   "settingsGeneralShowInDock": "在 Dock 中顯示",
+  "settingsGeneralShowInMenuBar": "在選單列中顯示",
   "settingsGeneralStartAtLogin": "登入時啟動",
   "settingsGeneralTasksPurged": {
     "plural": "count",

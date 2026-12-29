@@ -153,7 +153,7 @@ import { defaultRendererSourceOptions } from "./security/rendererSource";
 import { Shell } from "./shell";
 import { ownStartEntry } from "./startAtBootContext";
 import { keepThroughShippedProgram } from "./taskKeeper";
-import { showTrayIcon } from "./trayIcon";
+import { opensFromMenuBar, showTrayIcon } from "./trayIcon";
 import {
   chooseUserDataDir,
   folderSpellingFor,
@@ -1575,7 +1575,10 @@ export async function startApp(
         return;
       }
       const ownCore = shell.core();
-      if (ownCore) host.presence.setShowInDock(ownCore.services.settings.getShowInDock());
+      if (ownCore) {
+        host.presence.setShowInDock(ownCore.services.settings.getShowInDock());
+        host.presence.setShowInMenuBar?.(ownCore.services.settings.getShowInMenuBar());
+      }
       // The window material follows the window's appearance, so the captain's
       // theme is also the window's: a dark material under dark tokens, light
       // under light. Seeded before the window exists, then kept in step.
@@ -1604,6 +1607,7 @@ export async function startApp(
       followReleaseNotes = opened.followReleaseNotes;
       reopen = opened.reopen;
       if (desktop.closeToIcon && !quitsWithWindow) showTrayIcon(reopen);
+      else if (hostPlatform() === "darwin") opensFromMenuBar(reopen);
 
       deferCoreDisposal(app, () => shell.dispose());
     });

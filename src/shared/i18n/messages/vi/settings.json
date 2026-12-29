@@ -1288,6 +1288,7 @@
   "settingsGeneralSetAsideRemoved": "Đã xóa. Dung lượng trống dần trở lại khi các tệp được xóa.",
   "settingsGeneralSetAsideSize": "{computer}, {date}: tối đa {size}",
   "settingsGeneralShowInDock": "Hiện trên Dock",
+  "settingsGeneralShowInMenuBar": "Hiện trên thanh menu",
   "settingsGeneralStartAtLogin": "Khởi chạy khi đăng nhập",
   "settingsGeneralTasksPurged": {
     "plural": "count",

@@ -32,6 +32,7 @@ const PLACES: Readonly<Record<PanelChangeName, PanelChangePlace>> = {
   "show-whats-new": "home",
   "start-at-login": "home",
   "show-in-dock": "home",
+  "show-in-menu-bar": "home",
   "release-page": "home",
   "integration-settings": "shared",
   "integration-check": "shared",

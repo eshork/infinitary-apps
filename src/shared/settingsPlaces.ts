@@ -26,7 +26,7 @@ export type SettingsPlace = {
    * The kind of window that draws the row, where not every one does:
    * `home-settings` where the first mate lives and in views of a first
    * mate that offers those settings; `dock` only where the first mate lives
-   * and the desktop has a Dock; `command` only in the window beside the
+   * and the desktop has a Dock, and so a menu bar whose icon is a choice; `command` only in the window beside the
    * command running the first mate (`ThisMac.byCommand`); `resets` where
    * the first mate lives or on a computer that may reset it (`homeResets`);
    * `material` on a desktop whose window can use system translucency;
@@ -117,6 +117,12 @@ export const SETTINGS_PLACES: readonly SettingsPlace[] = [
     drawnOn: "home-settings",
   },
   { section: "general", item: "show-in-dock", title: m.settingsGeneralShowInDock, drawnOn: "dock" },
+  {
+    section: "general",
+    item: "show-in-menu-bar",
+    title: m.settingsGeneralShowInMenuBar,
+    drawnOn: "dock",
+  },
   {
     section: "general",
     item: "notifications",

@@ -1423,6 +1423,7 @@
   "settingsGeneralSetAsideRemoved": "أُزيلت. تعود المساحة مع حذف ملفاتها.",
   "settingsGeneralSetAsideSize": "{computer}، {date}: حتى {size}",
   "settingsGeneralShowInDock": "الإظهار في Dock",
+  "settingsGeneralShowInMenuBar": "الإظهار في شريط القائمة",
   "settingsGeneralStartAtLogin": "البدء عند تسجيل الدخول",
   "settingsGeneralTasksPurged": {
     "plural": "count",

@@ -53,6 +53,7 @@ export function commandRun() {
     } as ShellPreferences,
     keys: DEFAULT_SAVED_KEYMAP as SavedKeymap,
     showInDock: true,
+    showInMenuBar: false as boolean | undefined,
     dictation: true,
     cards: [] as Card[],
     here: 0,
@@ -76,7 +77,11 @@ export function commandRun() {
         there.keys = args[0] as SavedKeymap;
         return { ok: true };
       case "inf:presence:get":
-        return { startAtLogin: false, showInDock: there.showInDock };
+        return {
+          startAtLogin: false,
+          showInDock: there.showInDock,
+          ...(there.showInMenuBar === undefined ? {} : { showInMenuBar: there.showInMenuBar }),
+        };
       case "inf:settings:dictation:get":
         return { enabled: there.dictation, key: "AltRight" };
       case "inf:settings:dictation:set":
@@ -209,9 +214,10 @@ export function besideShell(
     entry: options.entry ?? (null as StartEntry),
     programReplaced: options.programReplaced ?? false,
   };
-  /** This program's own Dock icon, login item, file picker and Notification Center. */
+  /** This program's own Dock icon, menu bar icon, login item, file picker and Notification Center. */
   const program = {
     dock: [] as boolean[],
+    menuBar: [] as boolean[],
     startAtLogin: false,
     picked: ["/home/kai/report.pdf"],
     /** What this program's Secrets recovery pickers choose, and each step they were asked for. */
@@ -265,6 +271,7 @@ export function besideShell(
           program.startAtLogin = enabled;
         },
         setShowInDock: (visible) => program.dock.push(visible),
+        setShowInMenuBar: (visible) => program.menuBar.push(visible),
       },
       chooseFiles: async () => program.picked,
       chooseRecoveryPaths: async (step) => {

@@ -19,6 +19,7 @@ import { electronAwakePort } from "../awakeHold";
 import { noteNoticedCard, noteNotifiedCard } from "../notifiedCard";
 import { followProcessesGone } from "../processesGone";
 import { needsLinger } from "../startAtBootContext";
+import { showInMenuBar } from "../trayIcon";
 import { packagedFlavor, readPackageJsonAt } from "../userDataDir";
 import { appWindows, frontWindows } from "../windows";
 import { askNotification } from "./askNotification";
@@ -202,6 +203,16 @@ export function applyDockVisibility(showInDock: boolean): void {
   }
 }
 
+/**
+ * Presence (D-17): no menu bar icon on a Mac by default. Another desktop
+ * shows its top-bar icon whenever closing keeps Firstmate working, never by
+ * this choice (../trayIcon.ts).
+ */
+export function applyMenuBarVisibility(visible: boolean): void {
+  if (hostPlatform() !== "darwin") return;
+  showInMenuBar(visible);
+}
+
 /** Copy value's private clipboard writer on this platform; none where it cannot load. */
 function platformSecretClipboard(): SecretClipboard | undefined {
   const platform = hostPlatform();
@@ -375,6 +386,7 @@ export function createElectronHost(options: ElectronHostOptions = {}): HostCapab
       getStartAtLogin: startAtLogin.get,
       setStartAtLogin: startAtLogin.set,
       setShowInDock: applyDockVisibility,
+      setShowInMenuBar: applyMenuBarVisibility,
     },
     keychain: createDesktopKeychain(keychainProcessPath, Boolean(isolatedUserDataDir)),
     capture: { capturePanel: captureDockedPanel },
