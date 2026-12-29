@@ -536,7 +536,7 @@ function pathOf(address: string): string {
  */
 function shapeOf(method: string, path: string): string {
   const parts = (path.split(/[?#]/)[0] ?? "").split("/").filter(Boolean);
-  // GitHub also names a repository by one number, as its lists' next pages do.
+  // GitHub pagination can use a repository id instead of the owner and name.
   const numbered = parts[0] === "repositories" && /^\d+$/.test(parts[1] ?? "");
   const named = numbered ? 1 : parts[0] === "repos" || parts[0] === "repositories" ? 2 : 0;
   const shape = parts

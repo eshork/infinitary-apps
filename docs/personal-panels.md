@@ -701,7 +701,7 @@ each held to `listingSchema`'s length.
 A listed version never changes, so an index that names other files for the version a person already added is refused too.
 The feed, the card and Settings name the author's GitHub login, never the name the files claim.
 An item added by its listing takes a newer version after its repository is renamed, since GitHub's number for the repository stays; the same id over another repository is refused.
-The record keeps the listing's id, version, author, repository number and folder (`plugins.listing_json`, `docs/saved-data/plugin-listing.md`).
+The record keeps the listing's id, version, author, GitHub repository id and folder (`plugins.listing_json`, `docs/saved-data/plugin-listing.md`).
 
 ### Finding one
 

@@ -544,7 +544,11 @@ so it takes no task's or the first mate's share of the calls left;
 a look that cannot read throws,
 and the rule keeps its place.
 A look GitHub refuses for its rate limit throws GitHub's wait (`ForgeAllowanceSpent`), which holds every rule on that sign-in (`docs/automation.md`, "When the host says to wait").
-A repository that moved or was renamed is read at its new address: GitHub answers the old one with a redirect to the repository by its number, which the gateway does not follow but names (`ForgeMovedError`), so the look reads that repository's current owner/name and lists its runs there, telling them under the new name.
+A repository that moved or was renamed is read at its new address:
+GitHub answers the old one with a redirect to the repository by its id,
+which the gateway does not follow but names (`ForgeMovedError`),
+so the look reads that repository's current owner/name and lists its runs there,
+telling them under the new name.
 The binding keeps where each named repository moved while the app runs, so later looks read the new address at once; the rule keeps the name it was saved with.
 Its cursor is the moment it listens from: each look lists the repository's runs created since then, and the cursor moves to the oldest matching run still going, so a run is read again until it is told, or else to the newest run listed.
 A run that fails is told once by its id, at its first failed job while it still runs or when it ends failed, timed out or unable to start, or cancelled with a failed or timed-out job in its latest attempt, as a run that stops its own jobs at a failure ends; a run cancelled with no failed job is not told; a run that finishes is told once when it ends, whatever its conclusion; a run that succeeds is told once when it ends with the conclusion success, and a run that ends any other way is never told, so a wait on it, such as a step's (`docs/required-actions.md`), stays down through a failed run.

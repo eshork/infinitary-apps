@@ -974,7 +974,7 @@ export class GitHubForge implements Forge {
         if (caught instanceof ForgeError && caught.failure === "not-found") break;
         // So does a read GitHub failed, such as its server error: the merge it took may still
         // land, so it is never sent again at this version (#1941). A sign-in or a spent
-        // allowance keeps its own kind, so the caller still waits for it.
+        // rate limit refusal keeps its own kind, so the caller still waits for it.
         if (
           caught instanceof ForgeError &&
           caught.failure === "transient" &&

@@ -15,7 +15,7 @@ export type JobLog = { job: WorkflowJob; text: string };
  * Finished jobs' logs, kept packed in the home's memory so that each is
  * downloaded once however many pages and tasks read it (`docs/forge.md`,
  * "Workflow logs and artifacts"). A host counts every download against the
- * sign-in's hourly allowance, and a finished job's log never changes.
+ * sign-in's hourly rate limit, and a finished job's log never changes.
  *
  * The caller's key names the sign-in, the project and the job: what one
  * sign-in may read is never answered to another.

@@ -421,7 +421,7 @@ export class ChangeChecks {
         };
       }
       round?.refused(forge, caught);
-      // A spent allowance is a wait until the host's reset (INF-2149).
+      // A rate limit refusal waits until the host resets the limit (INF-2149).
       const retryAt = allowanceResetOf(caught);
       return {
         kind: "failed",

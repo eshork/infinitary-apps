@@ -5,9 +5,9 @@ import { createHash } from "node:crypto";
  * "Conditional reads"). GitHub tags each answer with an `ETag`; a read sent
  * again with `If-None-Match` is answered `304 Not Modified` when nothing
  * changed, and GitHub does not count a signed-in 304 against the hourly
- * allowance. The wrapper keeps each JSON GET's tag and answer, sends the tag
+ * rate limit. The wrapper keeps each JSON GET's tag and answer, sends the tag
  * on the next read of the same address by the same sign-in, and replays the
- * kept answer on a 304 with that 304's fresh headers (the allowance left
+ * kept answer on a 304 with that 304's fresh headers (the remaining request count
  * among them), so every caller reads an ordinary 200 and how often anything
  * is read does not change.
  *
@@ -96,7 +96,7 @@ function keyOf(input: RequestInfo | URL, init?: RequestInit): string | undefined
   const headers = new Headers(init?.headers);
   if (headers.has("range") || headers.has("if-none-match") || headers.has("if-modified-since"))
     return undefined;
-  // GitHub spares the allowance only for a signed-in 304; a signed download address needs none.
+  // A signed-in 304 and a signed download URL don't count against GitHub's rate limit.
   const authorization = headers.get("authorization");
   if (!authorization) return undefined;
   const signIn = createHash("sha256").update(authorization).digest("base64url");

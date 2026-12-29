@@ -721,10 +721,10 @@ export function parseApiRequest(
 /**
  * GitHub's next page, spelled on the project's own path when it continues a
  * read of the project's own listing. GitHub names that page by the
- * repository's number (`/repositories/{id}/...`), which `parseApiRequest`
+ * repository id (`/repositories/{id}/...`), which `parseApiRequest`
  * never routes as the project's own, so an unsafe data reader, which reads
  * only its own project, would be refused the page it was handed. The link
- * answers a read of the project's own path, so its number is the project's;
+ * comes from the project's own listing;
  * it maps only when it names the same listing (`rest`), and every other
  * link is handed back as GitHub gave it.
  */

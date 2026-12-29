@@ -367,8 +367,8 @@ it("hears a 304 and GraphQL, and keeps each hour's highest count per limit in th
   );
 });
 
-it("tells a project's two counts apart on next pages that name it by number", async () => {
-  // INF-18690: GitHub's next page is /repositories/{number}/..., one shape for runs and another for pulls.
+it("tells a project's two counts apart on next pages that use its repository id", async () => {
+  // INF-18690: GitHub's next page is /repositories/{id}/..., one shape for runs and another for pulls.
   const counts = { runs: count(4600, 50), pulls: count(0, 60), graphql: count(0, 60) };
   const { read } = await home("github", github(counts));
   await read("task-1", "/repositories/7701/pulls");
