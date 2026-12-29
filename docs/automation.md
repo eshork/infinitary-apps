@@ -144,6 +144,12 @@ a scheduled turn with no news in it that carries the work standing still ("The s
   or let it wait and say why ("A row's answer" below).
   A beat gives no new permission.
   The guide names no cause and no way out, and neither does the app.
+- Running work that one thing outside the captain's and the crew's hands has blocked for over 24 hours gets one note to the captain before its row waits:
+  what blocks it,
+  for how long,
+  and the ways around it with their cost.
+  The guide alone holds this rule, so with the runbook off nothing says it.
+  The count starts at the first failure in the task's record, not at `standing_for`, which a retry longer than 5 minutes starts again.
 
 ### The standstill clock
 
