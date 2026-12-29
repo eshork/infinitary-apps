@@ -677,6 +677,13 @@ export const VOICE_MOVE_PLACES = ["aside", "held-back"] as const;
 export type VoiceMovePlace = (typeof VOICE_MOVE_PLACES)[number];
 
 /**
+ * What became of the phrase a section was shown with: lit in it, not found
+ * there, or in it on a page that cannot light words, as an old Android's.
+ */
+export const SECTION_WORDS_SHOWN = ["lit", "missing", "unlit"] as const;
+export type SectionWordsShown = (typeof SECTION_WORDS_SHOWN)[number];
+
+/**
  * What a window's run of a voice move came to: it ran, with the card in
  * front once it had and where that card came from, or the window refused it
  * in its own words.
@@ -688,8 +695,7 @@ export const callMovedSchema = z.discriminatedUnion("ran", [
     from: z.enum(VOICE_MOVE_PLACES).optional(),
     view: voiceViewSchema.optional(),
     column: voiceViewSchema.optional(),
-    /** Whether the phrase a section was shown with was lit in it, or was not found there. */
-    words: z.enum(["lit", "missing"]).optional(),
+    words: z.enum(SECTION_WORDS_SHOWN).optional(),
   }),
   z.strictObject({ ran: z.literal(false), refusal: z.string().min(1).max(300) }),
 ]);

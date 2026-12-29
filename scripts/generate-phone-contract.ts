@@ -225,19 +225,21 @@ try {
   // The phone tells where it plays the voice only to a home that lists this one.
   const callOutputChange = "call-output";
   const callVoiceCardIdsChange = "call-voice-card-ids";
+  // The phone lists it, so its call's voice brings a section of the card in front into view.
+  const callVoiceSectionsChange = "call-voice-sections";
   // The phone lists it, so its call's voice comes between the parts of a long frame.
   const callBetweenPartsChange = "call-between-parts";
   // The phone lists it, so its home sends each exchange of the call as a turn, which the phone draws as the window does.
   const callTurnsChange = "call-turns";
   for (const change of [callVoiceMovesChange, callVoiceHeldPressesChange, callOutputChange, callVoiceCardIdsChange,
-    callBetweenPartsChange, callTurnsChange])
+    callVoiceSectionsChange, callBetweenPartsChange, callTurnsChange])
     if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${change}.md`))) throw new Error(`No contract change ${change}`);
   const voiceMoves = await runner.import<typeof import("../src/shared/voiceMoves.ts")>(join(REPO_ROOT, "src/shared/voiceMoves.ts"));
   // The voice's English refusals: a word for each, and a function's sample words for its one argument. A refusal
   // that also names whose turn holds the card is the window's alone; a phone answers such a card with waitsOnItsAuthor.
   const sampleWords = "{words}";
-  // The home refuses the desktop-only switch before a move can reach the phone.
-  const { noViewSwitch, sayWhichView, ...sharedRefusals } = voiceMoves.VOICE_MOVE_REFUSALS;
+  // The home refuses the desktop-only switch before a move can reach the phone, and only the Mac has a card overlay.
+  const { noViewSwitch, sayWhichView, noSectionsHere, ...sharedRefusals } = voiceMoves.VOICE_MOVE_REFUSALS;
   const moveRefusals = Object.entries({ ...sharedRefusals, ...voiceMoves.PHONE_VOICE_MOVE_REFUSALS })
     .flatMap(([name, words]) => (typeof words === "string" ? [{ name, words, takes: false }] : words.length === 1 ? [{ name, words: (words as (one: string) => string)(sampleWords), takes: true }] : []));
   const swiftRefusals = `\n/// What the phone answers a call's voice when a move moves nothing, served to the voice and so in English (src/shared/voiceMoves.ts).\npublic enum PhoneVoiceMoveRefusal {\n${moveRefusals.map(({ name, words, takes }) =>
@@ -450,6 +452,7 @@ public enum PhoneContract {
     public static let callVoiceMoves = ${JSON.stringify(callVoiceMovesChange)}
     public static let callVoiceHeldPresses = ${JSON.stringify(callVoiceHeldPressesChange)}
     public static let callVoiceCardIds = ${JSON.stringify(callVoiceCardIdsChange)}
+    public static let callVoiceSections = ${JSON.stringify(callVoiceSectionsChange)}
     public static let callOutput = ${JSON.stringify(callOutputChange)}
     public static let callBetweenParts = ${JSON.stringify(callBetweenPartsChange)}
     public static let callTurns = ${JSON.stringify(callTurnsChange)}
@@ -751,7 +754,7 @@ public enum PhoneContract {
     ktConst("connectionPort", CONNECTION_PORT),
     ...Object.entries({
       callsOffered: callsOfferedChange, liveVoiceSources: liveVoiceSourcesChange, callVoiceMoves: callVoiceMovesChange,
-      callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callBetweenParts: callBetweenPartsChange, callTurns: callTurnsChange, callTurnsKept: CALL_TURNS_KEPT, callLive, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
+      callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callVoiceSections: callVoiceSectionsChange, callBetweenParts: callBetweenPartsChange, callTurns: callTurnsChange, callTurnsKept: CALL_TURNS_KEPT, callLive, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
       takeBackMessage: takeBackChange, ownThemesWorked: ownThemesChange, themeLooks: themeLooksChange, crewGrouping: crewGroupingChange, crewGroupingNone: crewGroupingNoneChange,
       automationSeveralTimes: automationSeveralTimesChange, automationPreviewRule: automationPreviewRuleChange,
       communityLists: communityListsChange,

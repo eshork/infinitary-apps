@@ -23,6 +23,7 @@ describe("the phone files every part owns", () => {
     ];
     expect(chosen(paths).sort()).toEqual([
       "big-home",
+      "call",
       "cards-swipe",
       "fold",
       "google",

@@ -99559,7 +99559,8 @@
                     "type": "string",
                     "enum": [
                       "lit",
-                      "missing"
+                      "missing",
+                      "unlit"
                     ]
                   }
                 },

@@ -533,7 +533,8 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // Parts whose journeys press or read another feature's views by their identifiers
   // (scripts/phone-owner-witnesses.ts): a finished recording and a message's removal, a computer's address, a note
   // over the keyboard, the crew scene and its first mate, Settings' computer, Google, push and Tailscale rows, a
-  // task's record, and the Tasks list, its search and a minimized card.
+  // task's record, the Tasks list, its search and a minimized card, and Settings' Close, which goes with the sheet once a
+  // call's voice moves the card under it.
   { parts: ["task-files", "talk-compose"], files: ["ios/Infinitary/InfinitaryApp/CardMediaView.swift"] },
   { parts: ["move-reach"], files: ["ios/Infinitary/InfinitaryApp/PhoneAddressSheet.swift"] },
   { parts: ["join-read", "talk-drafts", "cards-media", "talk-compose"], files: ["ios/Infinitary/InfinitaryApp/PhoneCallViews.swift"] },
@@ -548,7 +549,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   { parts: ["join-read", "sample"], files: ["ios/Infinitary/InfinitaryApp/PhoneTailscaleSection.swift"] },
   { parts: ["join-activity", "cards-merge", "panels", "rest", "big-home"], files: ["ios/Infinitary/InfinitaryApp/PhoneTaskRecord.swift"] },
   { parts: ["join-read", "join-activity", "cards-merge", "cards-media", "project-filter", "sample", "panels", "fold", "sent-rows", "rest",
-    "big-home"], files: ["ios/Infinitary/InfinitaryApp/PhoneTasks.swift"] },
+    "big-home", "call"], files: ["ios/Infinitary/InfinitaryApp/PhoneTasks.swift"] },
   // The rest part's crew summary checks each fact row against the desktop's words: PhoneTaskFacts words the rows, and
   // PhoneWork words the lines a task carries as saved facts, such as a waiting task's status. The summary's identifiers
   // live in PhoneCrewSummary.swift, so the witness check (scripts/phone-owner-witnesses.ts) cannot find these two.
@@ -556,6 +557,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneTaskFacts.swift",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneWork.swift",
   ] },
+  { parts: ["call"], files: ["ios/Infinitary/InfinitaryApp/PhoneSettingsSheet.swift"] },
 ];
 export const PART_OWNERS: Record<string, readonly string[]> = Object.fromEntries(
   ALL.map((part) => [part, GROUPS.filter((group) => group.parts.includes(part)).flatMap((group) => group.files)]),
