@@ -324,7 +324,7 @@ What differs is decided by the system, never by the person's choice of desktop: 
   The app's icon stays in the desktop's top bar while Infinitary runs: the app icon's mark (`assets/app-icon.svg`) without its rounded body, and pressing it opens the window again.
   Its menu holds Open Infinitary and Quit Infinitary, in that order; opening Infinitary again from the desktop's app list also opens the window.
 - **Settings:** Start at login stays, with the same words, and writes the desktop's autostart entry.
-  Show in dock and Window wash are absent: Linux has no Dock, and the window is the opaque void (`--bg-0`), so nothing washes over a desktop behind it.
+  Show in dock, Show in menu bar and Window wash are absent: Linux has no Dock, its top bar's icon stays whenever Infinitary runs, and the window is the opaque void (`--bg-0`), so nothing washes over a desktop behind it.
 - **The system's settings:** a line that sends the person to their settings names the desktop's, never macOS's.
   The Reduced motion panel ends "To change it, turn animations back on in your desktop's accessibility settings."
   The microphone line ends "Turn it on in your desktop's privacy settings."

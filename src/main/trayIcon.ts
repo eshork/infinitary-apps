@@ -76,8 +76,18 @@ let menuBarOpens: (() => void) | null = null;
  * window exists. A press shows the menu, as a Mac's menu bar icons do.
  */
 function followMenuBar(): void {
-  if (menuBarWanted && menuBarOpens) {
-    place(menuBarImage(), menuBarOpens, false);
+  const open = menuBarOpens;
+  if (menuBarWanted && open) {
+    // With Show in dock off the app is an accessory one, which macOS leaves behind the app in
+    // front unless it asks to be active; the menu bar is the person's own click, so it asks.
+    place(
+      menuBarImage(),
+      () => {
+        open();
+        app.focus({ steal: true });
+      },
+      false,
+    );
     return;
   }
   stopWording?.();
