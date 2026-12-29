@@ -125,7 +125,7 @@ export function runStop(
       child = spawn(shell ?? stop.command, shell ? ["-c", stop.command] : [], {
         shell: !shell,
         cwd: existsSync(cwd) ? cwd : undefined,
-        env: hostEnv(key?.env),
+        env: hostEnv(),
         stdio: "ignore",
         detached: ownGroup,
         windowsHide: true,

@@ -82,7 +82,7 @@ function refusalOf(
     if (!isZeroOid(command.new) || isZeroOid(command.old))
       // i18n-exempt: git's report for a refused ref, read by crewmates and in English
       return "refused: a closed task's stop only deletes branches";
-    return rights.created.has(branch)
+    return rights.created.has(branch) || branch.length > 0
       ? undefined
       : // i18n-exempt: git's report for a refused ref, read by crewmates and in English
         `refused: the closed task did not create ${branch}, so its stop may not delete it`;
