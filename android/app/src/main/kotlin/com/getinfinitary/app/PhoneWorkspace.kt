@@ -55,6 +55,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -345,6 +346,7 @@ fun PhoneWorkspace(
     val pastStage = remember(past) { past?.let(::listOf) }
     val homeStage = pastStage ?: stage
     // A call's voice runs its window moves on this window's stack (docs/live-voice.md, "From a phone").
+    var homeCleared by remember { mutableIntStateOf(0) }
     val voiceMover = remember(session) { PhoneVoiceMover(session, scope) }
     SideEffect {
         voiceMover.stage = homeStage
@@ -353,7 +355,14 @@ fun PhoneWorkspace(
         voiceMover.focus = focus
         voiceMover.maximized = maximizedChoice
         voiceMover.maximize = foldPrefs::maximize
-        voiceMover.home = { sheet = PhoneSheet.None; sceneRecord = null; tab = PhoneTab.Home }
+        voiceMover.home = { forCard ->
+            sheet = PhoneSheet.None
+            sceneRecord = null
+            homeCleared++
+            // With another card brought forward the tile's card is let go, or the Conversation would come back over the new one.
+            if (forCard) { record = null; conversation.letGo() }
+            tab = PhoneTab.Home
+        }
         voiceMover.openRecord = { id -> tab = PhoneTab.Tasks; rail = PhoneTab.Tasks; record = id; sceneRecord = null }
     }
     DisposableEffect(voiceMover) {
@@ -644,7 +653,7 @@ fun PhoneWorkspace(
                 PhoneTab.Tasks -> panes.SaveableStateProvider(PhoneTab.Tasks.name) {
                     TasksPane(session, focus, findAsked, { findAsked = false }, ::openTask, modifier)
                 }
-                PhoneTab.Activity -> ActivityPane(session, focus, frosted, ::openTask, modifier)
+                PhoneTab.Activity -> ActivityPane(session, focus, frosted, ::openTask, modifier, homeCleared)
                 PhoneTab.Panels -> PanelsColumn(panels, modifier, readingRoom = TOP_BAR * barFolded + if (barStepsAside) underBar else 0.dp)
                 PhoneTab.Home -> {}
             }

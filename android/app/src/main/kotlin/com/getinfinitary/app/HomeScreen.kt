@@ -144,6 +144,9 @@ import com.getinfinitary.kit.PhoneSwipeOutcome
 import com.getinfinitary.kit.PhoneShown
 import com.getinfinitary.kit.PhoneTheirs
 import com.getinfinitary.kit.PhoneTyping
+import com.getinfinitary.kit.PhoneVoiceMoveRefusal
+import com.getinfinitary.kit.PhoneVoiceMoved
+import com.getinfinitary.kit.PhoneVoiceMoves
 import com.getinfinitary.kit.secretsHome
 import com.getinfinitary.kit.flag
 import com.getinfinitary.kit.get
@@ -154,10 +157,12 @@ import com.getinfinitary.app.scene.CharacterReactions
 import com.getinfinitary.app.scene.CrewSceneHost
 import com.getinfinitary.app.scene.CrewStage
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -565,6 +570,11 @@ internal fun NewCards(count: Int, onPress: () -> Unit) {
     }
 }
 
+/** How long a section the voice asked for waits for its card's body to draw, then for the card to grow round its opened folds. */
+private const val SECTION_DRAW_MS = 2_000L
+private const val SECTION_GROW_MS = 1_000L
+private const val SECTION_POLL_MS = 16L
+
 /**
  * One card: the Mac's raised surface with its bar, then its title, its body in a sandboxed WebView, its thread's latest
  * line, the reply row and its choices; the latest line turns it over to its thread on the back ([CardBack]). A choice, a
@@ -656,11 +666,6 @@ internal fun CardPage(
     PhoneMotion.Scroll(scroll)
     val callArmed by session.call.shown.collectPart { it.armed }
     val voiceScroll = rememberCoroutineScope()
-    // A call's voice scrolls the shown card most of a screen, as the Mac's scroll keys do (docs/live-voice.md, "From a phone").
-    CardScrollKeys.Register(shown) { way ->
-        val to = (scroll.value + way * scroll.viewportSize * 0.8f).toInt().coerceIn(0, scroll.maxValue)
-        (to != scroll.value).also { if (it) voiceScroll.launch { scroll.animateScrollTo(to) } }
-    }
     // Where the body starts in the scroller's content, in pixels, as last placed.
     val bodyTop = remember { floatArrayOf(0f) }
     // Where the body's place, the body or what holds its place, starts and ends in the scroller's content, in pixels.
@@ -804,6 +809,34 @@ internal fun CardPage(
         turned = back
     }
     CardTurnKeys.Register(shown && hasBack) { turnOver(!showsBack) }
+    // A section the voice asked for comes to the top of the card's face, its folds open (docs/live-voice/sections.md). The
+    // refusal is asked again after each wait, so a card or a version that came meanwhile never scrolls.
+    val showSection: ShowsSection = show@{ move, refusal ->
+        val section = move.section ?: return@show PhoneVoiceMoved.Refused(PhoneVoiceMoveRefusal.sayWhichSection)
+        turnOver(false)
+        fun drawn(): CardBody? = drawnBody.get()?.takeIf { it.answersSections && it.isShown && it.version == section.version && scroll.viewportSize > 0 }
+        withTimeoutOrNull(SECTION_DRAW_MS) { while (refusal() == null && drawn() == null) delay(SECTION_POLL_MS) }
+        refusal()?.let { return@show PhoneVoiceMoved.Refused(it) }
+        val body = drawn() ?: return@show PhoneVoiceMoved.Refused(PhoneVoiceMoveRefusal.cardStillDrawing)
+        val gap = PhoneTheme.space4.value.toDouble()
+        val place = body.section(section, move.words, sight = (scroll.viewportSize / density - 2 * gap).coerceAtLeast(0.0))
+        if (place !is CardBody.SectionShown.Shown) return@show PhoneVoiceMoved.Refused(
+            refusal() ?: if (place == CardBody.SectionShown.Overtaken) PhoneVoiceMoveRefusal.sectionCardChanged else PhoneVoiceMoves.sectionNotDrawn(section),
+        )
+        // A fold that opened makes the body taller, and a scroll before the card has grown would stop at its old end.
+        withTimeoutOrNull(SECTION_GROW_MS) {
+            while (bodySpan.second - bodySpan.first + 1 < (place.height * density).toInt()) delay(SECTION_POLL_MS)
+        }
+        (refusal() ?: PhoneVoiceMoveRefusal.cardStillDrawing.takeIf { scroll.viewportSize == 0 })?.let { body.unlight(); return@show PhoneVoiceMoved.Refused(it) }
+        val to = (bodyTop[0] + (place.top - gap) * density).toInt().coerceIn(0, scroll.maxValue)
+        if (to != scroll.value) voiceScroll.launch { scroll.animateScrollTo(to) }
+        PhoneVoiceMoved.Ran(section.cardId, words = place.words)
+    }
+    // A call's voice scrolls the shown card most of a screen, as the Mac's scroll keys do (docs/live-voice.md, "From a phone").
+    CardScrollKeys.Register(shown, showSection) { way ->
+        val to = (scroll.value + way * scroll.viewportSize * 0.8f).toInt().coerceIn(0, scroll.maxValue)
+        (to != scroll.value).also { if (it) { drawnBody.get()?.unlight(); voiceScroll.launch { scroll.animateScrollTo(to) } } }
+    }
     // A sent note's press on the back shows its part in the body, so the card turns to its face first, as the iPhone's
     // `revealNote` does.
     val revealNote: suspend (JsonElement) -> CardBody.NoteReveal = { note -> turnOver(false); notes.reveal(note) }
@@ -1150,7 +1183,12 @@ internal fun CardPage(
     // INF-2568, the captain: "scrolling a card should dismiss the keyboard if keyboard is up". Only a finger's drag starts
     // this; the scroller following the caret never does.
     LaunchedEffect(scroll, keyboardNow, keyboardDown) {
-        scroll.interactionSource.interactions.collect { if (it is DragInteraction.Start && keyboardNow()) keyboardDown() }
+        scroll.interactionSource.interactions.collect {
+            if (it !is DragInteraction.Start) return@collect
+            if (keyboardNow()) keyboardDown()
+            // A phrase the voice lit in a section goes with the person's own scroll.
+            drawnBody.get()?.unlight()
+        }
     }
     // The captain's full-screen cards: the shown card on the bottom row's Home feeds the chrome's rule its scroll, and
     // while the chrome is hidden its words run the end zone further, over which its bottom edge rises with the row.

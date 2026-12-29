@@ -446,7 +446,17 @@ and the call reads and behaves as the iPhone's (`docs/live-voice.md`,
 the app asks for the microphone at the first call,
 and ends a call when it leaves the screen,
 but not when Android makes the window again for a turn on its side.
-During a call the voice moves through Home's cards and opens a card's record tabs as the person's own chevrons, minus, card turn and tabs do, and lights the button it waits on the person's yes for (`PhoneVoiceMoves.kt`, `CardChoices` in `HomeScreen.kt`; `docs/live-voice.md`, "From a phone").
+During a call the voice moves through Home's cards and opens a card's record tabs as the person's own chevrons,
+minus,
+card turn and tabs do,
+brings a section of the card in front to its top (`docs/live-voice/sections.md`,
+"On a phone";
+the phone has no command search,
+so Go to a section stays on the computer and a finger's scroll is the way by hand),
+and lights the button it waits on the person's yes for (`PhoneVoiceMoves.kt`,
+`CardChoices` in `HomeScreen.kt`;
+`docs/live-voice.md`,
+"From a phone").
 On a phone on its side the call's row stands beside the words rather than under them.
 A paste, from the box's menu, Ctrl+V or the keyboard's own clipboard, adds each copied picture that carries no words as one more photo, weighed by the same budget, and pastes the rest as words, as the iPhone's box does; a picture dropped on the box or sent by the keyboard joins the photos the same way, and a computer that lets the phone only read takes words alone.
 The words and photos stay while Tasks or Activity is shown and when Android makes the window again, for a turn on its side, a new appearance or a new language: the words and an Edit's mark in its saved state and the photos retained in memory (`MessageDraft`), since a photo can pass what saved state holds, so only the process ending lets them go.
@@ -478,7 +488,16 @@ While a task's record shows beside Home on a wide window, the message names that
 On a computer that lets the phone only read, the box sends plain words to a home that hears messages while reading, and stays closed otherwise.
 Pressing the rounds opens the Conversation sheet: Everything reads the computer's pages of 30 rounds oldest first, with day and time marks, and Cards lists the cards waiting on the captain and those they answered.
 A card's tile opens it on Home as the iPhone's does (`docs/ios.md`, "Talk and tasks"; `ConversationKept.openOnHome`): one on the stage comes forward and one put aside comes back first, while one no longer live, answered or ended, is read again with `inf:cards:past` and stands alone as a past card; one the computer no longer keeps opens nothing.
-The sheet steps away while the card shows, and once Home showed it and shows it no more, as when it is hidden, put aside, answered or swiped past, the Conversation comes back on the view it was left on; leaving Home for another tab lets it go, and a press on the rounds opens it afresh on Everything.
+The sheet steps away while the card shows,
+and once Home showed it and shows it no more,
+as when it is hidden,
+put aside,
+answered or swiped past,
+the Conversation comes back on the view it was left on;
+leaving Home for another tab,
+or a call's voice bringing a card forward,
+lets it go,
+and a press on the rounds opens it afresh on Everything.
 While it is open it reads its newest page again each time the session reads a newest page for the message area unlike the one it held (`PhoneSession.conversationRevision`, the iPhone's `conversationRevision`), so a card answered meanwhile shows there.
 A computer from before the Conversation answers no read, so the last turn stands in and the sheet says so.
 The pictures and files the captain sent show under their words in the Conversation, a card's thread and a steer (`SentRows`, `docs/composer.md`, "Pictures you sent" and "Files you sent"): each picture is read small with `inf:pictures:sent` once its row draws, and again each time contact comes back In reach (`PhoneSession.follow`) for a picture whose read failed; a read a reconnect cuts off is asked again on the next reach, as a card's own files are, even when the reach line never left In reach; a press opens the picture viewer titled Pictures you sent, which reads each picture in full only while it is open and pages the pictures read when it opened, so one read later joins the next time it opens; a copy that is gone draws a dashed tile that says so once the viewer closes, and a paste is a row named Pasted text with its size, never its words.

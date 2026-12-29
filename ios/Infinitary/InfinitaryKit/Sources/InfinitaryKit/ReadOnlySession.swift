@@ -1067,7 +1067,7 @@ import Observation
                         PhoneContract.cardLabelFacts, PhoneContract.pastCardFiles, PhoneContract.crewmateTranscriptTails,
                         PhoneContract.homeMoveReachPhone,
                         PhoneContract.liveVoiceSources, PhoneContract.callVoiceMoves, PhoneContract.callVoiceHeldPresses,
-                        PhoneContract.callVoiceCardIds,
+                        PhoneContract.callVoiceCardIds, PhoneContract.callVoiceSections,
                         PhoneContract.callBetweenParts, PhoneContract.callTurns]]
         if let epoch { hello["cursor"] = ["epoch": epoch, "seq": sequence] }
         // Its own version, as Settings shows it, which the computer's Devices lists.

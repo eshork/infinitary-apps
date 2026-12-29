@@ -91,7 +91,7 @@ export type CallListener = {
   viewSwitch?: boolean;
   /** It brings a go-to's card forward by the id the move names (`call-voice-card-ids`). */
   ids?: boolean;
-  /** It brings a section of its card into view (`call-voice-sections`); a phone does not. */
+  /** It brings a section of its card into view (`call-voice-sections`). */
   sections?: boolean;
   /** It lights a held button while it waits for the captain's yes, and opens a hand-off's browser (`call-voice-held-presses`). */
   held?: boolean;
@@ -256,9 +256,9 @@ function canArm(call: Call): boolean {
   return call.listener.held === true && call.opened?.namesTurns === true;
 }
 
-/** Whether the listener's window brings sections into view, whatever its voice can do. */
+/** Whether the listener's window or phone brings sections into view, whatever its voice can do. */
 const showsSections = (listener: CallListener): boolean =>
-  listener.moves === true && listener.sections === true && listener.phone !== true;
+  listener.moves === true && listener.sections === true;
 
 type Refusal = Extract<VoiceCardActResult, { refused: string }>;
 

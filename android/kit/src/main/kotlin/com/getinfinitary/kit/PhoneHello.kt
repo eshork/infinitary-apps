@@ -14,6 +14,8 @@ internal object PhoneHello {
         // The call's voice moves this phone's cards, lights a button it waits on the captain's yes for and names a
         // go-to's card by its id.
         PhoneContract.callVoiceMoves, PhoneContract.callVoiceHeldPresses, PhoneContract.callVoiceCardIds,
+        // The call's voice brings a section of the card in front into view, and is given that card by section.
+        PhoneContract.callVoiceSections,
         // The call's voice comes between the parts of a long board or card list, never behind all of it.
         PhoneContract.callBetweenParts,
         // A call's exchanges come whole, each under one key, and each piece of speech names its reply.
