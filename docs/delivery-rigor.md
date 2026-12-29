@@ -1852,7 +1852,13 @@ The task timeline records each source and the merge card's private Live validati
 A stale approval refuses through the ordinary unavailable-choice path, shows its card, removes the unusable actions and asks the builder for a fresh request and revised question.
 
 A diagnostic is an effect that gathers the evidence an open review finding asks for, such as a check run showing that a repaired test fails against a deliberately broken copy (INF-8125).
-Its request names that finding's id in `diagnosticFor`; the host refuses one whose finding is not a finding that blocks in the review of this version and its current evidence, and one that is also a prerequisite publication.
+Its request names that finding's id in `diagnosticFor`;
+the host refuses one whose finding is not a finding that blocks in the newest review of this version,
+whatever plan revision or evidence that review read,
+and one that is also a prerequisite publication.
+So a builder may record the diagnostic before or after a plan revision the same review asked for (INF-19971);
+each refusal names its reason,
+such as no review of this version yet or a review that cleared the finding.
 A review with code findings that still holds that finding clears the diagnostic when it names it in `effects`; under code findings no other effect counts as cleared (`validationEffectClearance`).
 Clearing a diagnostic clears neither its finding nor the code: code clearance, accepted proof, publication and the merge read the review's code verdict as before, and the diagnostic still needs the captain's exact click or a named yes that still stands.
 
