@@ -329,9 +329,8 @@ export function waitChainWords(
 }
 
 /**
- * When a wait was recorded or an automation's run fired, in the person's
- * local time: the time of day, with the date in front when it was not
- * today. Never when work stopped.
+ * When a wait was recorded, in the person's local time: the time of day,
+ * with the date in front when it was not today. Never when work stopped.
  */
 export function waitRecordedTime(at: number, now: number): string {
   const date = new Date(at);

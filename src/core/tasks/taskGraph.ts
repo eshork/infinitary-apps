@@ -454,18 +454,15 @@ export class TaskGraph {
    * own title. `servedTaskTitle` reads it.
    */
   titleOrigins(id: string): TaskRecord[] {
-    return this.startAgainLine(id).flatMap((record) => this.discoveredOrigins(record.id));
-  }
-
-  /** This task, then each dropped one Start again made it from, newest first. */
-  startAgainLine(id: string): TaskRecord[] {
-    const line = new Map<string, TaskRecord>();
+    const origins: TaskRecord[] = [];
+    const seen = new Set<string>();
     let current = this.writer.store.get(id);
-    while (current && !line.has(current.id)) {
-      line.set(current.id, current);
+    while (current && !seen.has(current.id)) {
+      seen.add(current.id);
+      origins.push(...this.discoveredOrigins(current.id));
       current = this.startedAgainFrom(current);
     }
-    return [...line.values()];
+    return origins;
   }
 
   /**
