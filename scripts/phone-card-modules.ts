@@ -51,6 +51,8 @@ const CARD_CODE_FILES: ReadonlySet<string> = new Set([
   "cardLibraryRead.ts", "cardLinkInput.ts", "cardNoteTargets.ts", "cardNotes.ts", "cardParts.ts", "cardPictures.ts", "cardSectionName.ts",
   "cardStanding.ts", "codeNames.ts", "linkify.ts", "refusalList.ts", "settleFacts.ts", "taskKeys.ts", "tradeoffChart.ts",
   "welcome.ts", "wordingMarks.ts", "writtenCodes.ts",
+  // Finding one of a card's sections, and a phrase in it, to bring it into view.
+  "cardBodySections.ts", "cardFind.ts", "cardSectionView.ts", "cardWords.ts", "searchText.ts", "textCut.ts",
   // The app parts and looks a page draws.
   "appParts.generated.json", "appParts.ts", "browserFrames.ts", "colorThemes.ts", "csp.ts", "designTokens.ts", "durationWords.ts",
   "keyFormats.ts", "keyboardOffer.ts", "scrollBars.ts", "themeLook.ts",
