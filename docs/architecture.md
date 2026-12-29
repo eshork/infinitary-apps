@@ -1682,7 +1682,15 @@ A unit that needs one takes it from its composer rather than reading the host it
 - Window controls: a Mac's inset buttons under `hiddenInset`, centred on the top bar's line (`src/shared/macWindowButtons.ts`), or a window with no system frame or menu bar whose top bar draws Minimize, Maximize or Restore and Close window at its right (`src/main/windowControls.ts`, the host channels `inf:window:control` and `inf:window:state`).
   Such a desktop sets no application menu, so no window carries Electron's default menu or its keys; the window takes Ctrl+Q and Ctrl+W itself (`followWindowCommands`).
 - Closing: a Mac keeps Infinitary in its Dock; another desktop keeps it working with its icon in the top bar (`src/main/trayIcon.ts`, its mark rendered by `scripts/render-tray-icon.mjs`).
-  Pressing the top bar's icon, a second launch or a notification's click opens the window again, shown and focused, even one that is there but hidden (`bringWindowForward`, `src/main/runCommand.ts`); a development run quits on either desktop, except one `pnpm dev`'s starter started, which keeps working as the installed app does (`docs/alpha.md`, "Updates from source").
+  Pressing the top bar's icon,
+  a second launch or a notification's click opens the window again,
+  shown and focused,
+  even one that is there but hidden (`bringWindowForward`,
+  `src/main/runCommand.ts`);
+  a development run quits on either desktop,
+  except one `pnpm dev`'s starter started,
+  which keeps working as the installed app does (`docs/alpha.md`,
+  "Updates from source").
   A Mac shows the same mark in its menu bar,
   as a template image the system tints for a light or dark bar,
   only while Show in menu bar is on,
