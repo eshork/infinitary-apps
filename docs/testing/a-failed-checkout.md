@@ -44,6 +44,7 @@ A job's own time limit leaves room for the hung checkout, the whole wait, the se
 A fetch of `main` beside a checkout (`batch-checks.yml`) takes the same three steps.
 The step that checks a branch holds a requested version (`docs/public-ci.md`) has the time limit alone, since its request can be sent again.
 The wait's script is a YAML anchor in each workflow file (`&wait-for-token`), the same text in every file.
+`ci.yml`'s `job-order` job writes it out again, since `scripts/job-order-status.ts` reads an alias there as a change of the whole file.
 
 Nine workflows also set `GIT_HTTP_LOW_SPEED_LIMIT` and `GIT_HTTP_LOW_SPEED_TIME`,
 so git itself gives up on a download that averages under 1,000 bytes a second for a minute,

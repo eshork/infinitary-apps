@@ -65,11 +65,6 @@ describe("which versions run the stand-ins (scripts/job-order-status.ts)", () =>
         swapped(text, "run: node scripts/job-order-status.ts", "run: node scripts/none.ts"),
       runs: true,
     },
-    "a script another job shares with it": {
-      file: CI,
-      edit: (text: string) => swapped(text, 'pause="${CHECKOUT_PAUSE_SECONDS:-15}"', 'pause="5"'),
-      runs: true,
-    },
     "another part of ci.yml": {
       file: CI,
       edit: (text: string) =>

@@ -23,12 +23,7 @@ A skip makes `success()` false behind it as a failure does.
 
 The branch check's code checks ask for the stand-ins when the version changes what the check reads:
 one of the stand-ins, a script in `SCRIPTS` of `scripts/job-order-status.ts` (the generator, the checker and what they import), or `ci.yml`'s job order parts.
-Those parts are the step "Find job order changes" and its output,
-the `job-order-*` jobs,
-the `job-order` job,
-and each block a YAML alias in them names,
-such as the wait after a failed checkout;
-an edit elsewhere in `ci.yml` asks for none.
+Those parts are the step "Find job order changes" and its output, the `job-order-*` jobs and the `job-order` job; an edit elsewhere in `ci.yml` asks for none.
 A branch built on a batch's or practice version,
 as a held batch's repair is,
 asks for them too,
