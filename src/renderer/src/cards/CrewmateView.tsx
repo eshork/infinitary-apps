@@ -304,7 +304,6 @@ const Composer = memo(function Composer({
   const drop = useFileDrop(files);
   const preparing = (files?.pending.length ?? 0) > 0;
   const canSend =
-    !sending &&
     !preparing &&
     (text.length > 0 ||
       notes.length > 0 ||
@@ -322,7 +321,6 @@ const Composer = memo(function Composer({
     const pasted = held.replyPastes[pageNotes] ?? NO_PASTES;
     const keptFiles = held.replyFiles[pageNotes] ?? NO_FILES;
     if (
-      held.sendingReplies[pageNotes] ||
       (!text &&
         queued.length === 0 &&
         chosen.length === 0 &&
