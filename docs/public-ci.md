@@ -228,7 +228,8 @@ GitHub hands out any commit a pull request holds, another copy's included, at th
 - it reads the project's branches and tags as commits alone, with no file of any version, and fetches nothing more (`GIT_NO_LAZY_FETCH`);
 - it reads the name as `actions/checkout` does: a full commit id, a branch or tag by its full name, or a short name of a branch, else of a tag;
 - it passes when a branch holds that commit, whether as its newest version or an older one, and when the request names no version, so the request's own branch runs;
-- it refuses a commit only a pull request or a tag holds, any other full name such as `refs/pull/7/head`, and a name no branch or tag has, and the run checks nothing.
+- it refuses a commit only a pull request or a tag holds, any other full name such as `refs/pull/7/head`, and a name no branch or tag has, and the run checks nothing;
+- it fails after five minutes when GitHub leaves its fetch hanging, and the request is sent again.
 
 In `verify.yml` it is a step of the `request` job, which every other job needs, so no other job of a refused request starts.
 In the other three it runs before the checkout of each job that starts the run, every group of `source-journeys.yml` and the build of `windows.yml` and `linux-packages.yml`, and their later jobs need the build, so a refused version never reaches the clean Windows machine and no job checks it out.

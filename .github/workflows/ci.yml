@@ -110,11 +110,12 @@ concurrency:
   group: ci-${{ github.ref }}${{ inputs.edited_rounds && format('-rounds-{0}', inputs.edited_rounds) }}
   cancel-in-progress: true
 
-# A git fetch that stops receiving data never fails on its own, so the
-# checkout's tries never start and the job ends at its time limit. git gives
-# up when its downloads average under 1000 bytes a second for 60 seconds; a
-# healthy fetch from GitHub starts its pack within a second and moves
-# megabytes a second.
+# A git fetch that stops receiving data never fails on its own. git gives up
+# when its downloads average under 1000 bytes a second for 60 seconds, so the
+# checkout's own next try starts; a healthy fetch from GitHub starts its pack
+# within a second and moves megabytes a second. A connection still being set
+# up and a trickle over that rate pass this limit, so each checkout has a time
+# limit of its own too.
 env:
   GIT_HTTP_LOW_SPEED_LIMIT: 1000
   GIT_HTTP_LOW_SPEED_TIME: 60
@@ -158,12 +159,63 @@ jobs:
       job-order: ${{ steps.job-order.outputs.run }}
     steps:
       # A pull request's merge commit and its base parent, for the notes
-      # step, and a request's version and its parent.
+      # step, and a request's version and its parent. A checkout GitHub
+      # refuses or leaves hanging ends at its limit, waits until GitHub takes
+      # the job's token, then runs once more (docs/testing.md, "A checkout
+      # GitHub refuses or leaves hanging").
       - &pull-request-checkout
+        id: pull-request-checkout
         if: ${{ github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch' && !inputs.branch_check }}
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
+        continue-on-error: true
+        timeout-minutes: 5
+        with: &pull-request-checkout-with
           fetch-depth: 2
+      - &pull-request-checkout-wait
+        name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.pull-request-checkout.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: &wait-for-token |
+          # A checkout stopped at its time limit leaves its git running on Linux and
+          # a Mac, where the runner ends only the program it started. End that git
+          # first, or it writes into the folder the next checkout fills.
+          for pid in $(pgrep '^git' 2> /dev/null || true); do
+            folder="$({ readlink "/proc/$pid/cwd" || lsof -a -p "$pid" -d cwd -Fn | sed -n 's/^n//p'; } 2> /dev/null || true)"
+            if [[ "$folder/" == "$(cd "$GITHUB_WORKSPACE" && pwd -P)/"* ]]; then
+              echo "Ending git process $pid, which the stopped checkout left running"
+              kill "$pid" 2> /dev/null || true
+            fi
+          done
+          # Asks the address the checkout's fetch reads, with the job's token
+          # as the checkout sends it, every 15 seconds for up to 10 minutes,
+          # then lets the checkout try once more. A failure GitHub's token did
+          # not cause, such as a hung fetch or a missing commit, is tried again
+          # at once.
+          url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/info/refs?service=git-upload-pack"
+          patience="${CHECKOUT_PATIENCE_SECONDS:-600}"
+          pause="${CHECKOUT_PAUSE_SECONDS:-15}"
+          started=$SECONDS
+          while :; do
+            # The token reaches curl on its input, never on its command line.
+            answer="$(printf 'user = "x-access-token:%s"\n' "$TOKEN" |
+              curl --silent --location --output /dev/null --write-out '%{http_code}' \
+                --connect-timeout 30 --max-time 60 --config - --url "$url")" || true
+            if [[ "$answer" == 2?? ]]; then exit 0; fi
+            waited=$((SECONDS - started))
+            if ((waited >= patience)); then
+              echo "::warning title=GitHub still refuses the job's token::It answered $answer after ${waited}s; the checkout tries once more."
+              exit 0
+            fi
+            echo "GitHub answered $answer to the job's token after ${waited}s; asking again in ${pause}s"
+            sleep "$pause"
+          done
+      - &pull-request-checkout-again
+        name: Check out the pull request again
+        if: ${{ !cancelled() && steps.pull-request-checkout.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        timeout-minutes: 5
+        with: *pull-request-checkout-with
       # A pushed branch has no merge commit, so it fetches main's whole
       # history to find the commit it left main at, the batch branches the
       # change's base reads, the release tags the notes step reads, stable
@@ -179,11 +231,14 @@ jobs:
       # base step below downloads the older files later steps read, signed.
       # Each job of the branch check runs this same step.
       - &branch-checkout
+        id: checkout
         name: Check out the branch with main, the batches and the release tags
         if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' && inputs.branch_check }}
-        env:
+        continue-on-error: true
+        timeout-minutes: 5
+        env: &branch-checkout-env
           TOKEN: ${{ github.token }}
-        run: |
+        run: &branch-checkout-run |
           # A self-hosted machine may keep an earlier job's files here.
           shopt -s dotglob
           rm -rf -- ./*
@@ -209,6 +264,18 @@ jobs:
           # blobless fetch left behind, so it keeps the token for that read.
           git checkout -q --force -B "$GITHUB_REF_NAME" "$GITHUB_SHA"
           unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+      - &checkout-wait
+        name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - &branch-checkout-again
+        name: Check out again
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        timeout-minutes: 5
+        env: *branch-checkout-env
+        run: *branch-checkout-run
       # Where the change starts, for the notes and phone flag steps here, and
       # the paths, reader and critical-path steps of the other two jobs, which
       # each find it the same way: the base parent of a pull request's merge
@@ -365,9 +432,13 @@ jobs:
     # An outside contributor's pull request takes hosted Ubuntu before any variable.
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     steps:
-      # The code checks' two checkout steps, which say why.
+      # The code checks' two checkouts, which say why.
       - *pull-request-checkout
+      - *pull-request-checkout-wait
+      - *pull-request-checkout-again
       - *branch-checkout
+      - *checkout-wait
+      - *branch-checkout-again
       # The code checks' step, which says why.
       - name: Find the change's base
         id: base
@@ -450,9 +521,13 @@ jobs:
       matrix:
         group: [1, 2, 3]
     steps:
-      # The code checks' two checkout steps, which say why.
+      # The code checks' two checkouts, which say why.
       - *pull-request-checkout
+      - *pull-request-checkout-wait
+      - *pull-request-checkout-again
       - *branch-checkout
+      - *checkout-wait
+      - *branch-checkout-again
       # The code checks' step, which says why.
       - name: Find the change's base
         id: base
@@ -521,9 +596,13 @@ jobs:
       matrix:
         part: [2, 3, 4, 5, 6, 7, 8]
     steps:
-      # The code checks' two checkout steps, which say why.
+      # The code checks' two checkouts, which say why.
       - *pull-request-checkout
+      - *pull-request-checkout-wait
+      - *pull-request-checkout-again
       - *branch-checkout
+      - *checkout-wait
+      - *branch-checkout-again
       # The code checks' step, which says why.
       - name: Find the change's base
         id: base
@@ -593,9 +672,13 @@ jobs:
       matrix:
         include: ${{ fromJSON(needs.code-checks.outputs.reach-parts) }}
     steps:
-      # The code checks' two checkout steps, which say why.
+      # The code checks' two checkouts, which say why.
       - *pull-request-checkout
+      - *pull-request-checkout-wait
+      - *pull-request-checkout-again
       - *branch-checkout
+      - *checkout-wait
+      - *branch-checkout-again
       # The code checks' step, which says why.
       - name: Find the change's base
         id: base
@@ -767,12 +850,25 @@ jobs:
     name: ${{ format('{0} · Job order (Linux)', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request') }}
     # An outside contributor's pull request takes hosted Ubuntu before any variable.
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
-    timeout-minutes: 5
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
+      - id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        timeout-minutes: 5
+        with: &job-order-checkout
           persist-credentials: false
           sparse-checkout: scripts
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out again
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        timeout-minutes: 5
+        with: *job-order-checkout
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 24
@@ -828,11 +924,14 @@ jobs:
       # run's, whose scripts are copied out of the checkout so the version's
       # tests never see them, and the version itself.
       - &rounds-checkout
+        id: checkout
         name: Check out the version, with this run's scripts beside it
-        env:
+        continue-on-error: true
+        timeout-minutes: 5
+        env: &rounds-checkout-env
           TOKEN: ${{ github.token }}
           VERSION: ${{ inputs.edited_rounds }}
-        run: |
+        run: &rounds-checkout-run |
           if ! [[ "$VERSION" =~ ^[0-9a-f]{40}$ ]]; then
             echo "::error title=Not a full commit::edited_rounds takes the 40 characters of a pushed commit."
             exit 1
@@ -875,6 +974,13 @@ jobs:
           done
           unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
           echo "CHANGE_BASE=$base" >> "$GITHUB_ENV"
+      - *checkout-wait
+      - &rounds-checkout-again
+        name: Check out again
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        timeout-minutes: 5
+        env: *rounds-checkout-env
+        run: *rounds-checkout-run
       - name: Mark the version's rounds as running
         uses: actions/github-script@f28e40c7f34bde8b3046d885e986cb6290c5673b
         env:
@@ -918,6 +1024,8 @@ jobs:
         include: ${{ fromJSON(needs.edited-rounds-list.outputs.parts) }}
     steps:
       - *rounds-checkout
+      - *checkout-wait
+      - *rounds-checkout-again
       - uses: ./.github/actions/pnpm
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -980,9 +1088,13 @@ jobs:
     # An outside contributor's pull request takes hosted Ubuntu before any variable.
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     steps:
-      # The code checks' two checkout steps, which say why.
+      # The code checks' two checkouts, which say why.
       - *pull-request-checkout
+      - *pull-request-checkout-wait
+      - *pull-request-checkout-again
       - *branch-checkout
+      - *checkout-wait
+      - *branch-checkout-again
       # The code checks' step, which says why.
       - name: Find the change's base
         id: base
@@ -1123,9 +1235,13 @@ jobs:
       docs-site: ${{ steps.own-files.outputs.docs-site }}
       worker-environments: ${{ steps.own-files.outputs.worker-environments }}
     steps:
-      # The code checks' two checkout steps, which say why.
+      # The code checks' two checkouts, which say why.
       - *pull-request-checkout
+      - *pull-request-checkout-wait
+      - *pull-request-checkout-again
       - *branch-checkout
+      - *checkout-wait
+      - *branch-checkout-again
       # The code checks' step, which says why.
       - name: Find the change's base
         id: base
@@ -1391,7 +1507,19 @@ jobs:
         include: ${{ fromJSON('[{"tests":"Unit tests","projects":"--project pure --project unit --project unit-isolated","shard":1,"shards":3},{"tests":"Unit tests","projects":"--project pure --project unit --project unit-isolated","shard":2,"shards":3},{"tests":"Unit tests","projects":"--project pure --project unit --project unit-isolated","shard":3,"shards":3},{"tests":"Browser tests","projects":"--project browser","shard":1,"shards":2},{"tests":"Browser tests","projects":"--project browser","shard":2,"shards":2}]') }}
     runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').ci || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        timeout-minutes: 5
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out again
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        timeout-minutes: 5
       - uses: ./.github/actions/pnpm
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -1429,7 +1557,19 @@ jobs:
         shard: [1, 2, 3]
     runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').ci || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        timeout-minutes: 5
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out again
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        timeout-minutes: 5
       - uses: ./.github/actions/pnpm
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -1457,7 +1597,19 @@ jobs:
     name: Manual request · Environment checks (Linux)
     runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').ci || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - id: checkout
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        continue-on-error: true
+        timeout-minutes: 5
+      - name: Wait until GitHub takes the job's token
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        env:
+          TOKEN: ${{ github.token }}
+        run: *wait-for-token
+      - name: Check out again
+        if: ${{ !cancelled() && steps.checkout.outcome == 'failure' }}
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        timeout-minutes: 5
       - uses: ./.github/actions/pnpm
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
