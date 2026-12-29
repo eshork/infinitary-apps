@@ -53,6 +53,7 @@ jobs:
             scripts/ci-job-names.mjs
             scripts/failed-checks.mjs
             scripts/intake-labels.mjs
+            scripts/intake/discord-mark.mjs
             scripts/intake/draft-check.mjs
             scripts/intake/outside.mjs
             scripts/intake/turn-facts.mjs

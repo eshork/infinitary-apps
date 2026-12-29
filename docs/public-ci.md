@@ -284,6 +284,10 @@ GitHub sorts each new outside issue and pull request with no model, and a mainta
   Every disposition but the two that wait on the author takes `waiting on author` off too, and a pull request closes with no reason, which GitHub keeps for issues.
   The same mark from anyone else changes nothing, and a name off the list is no mark.
   When an item's own author comments while it is labeled `waiting on author`, the label comes off and `needs triage` goes on, so the next answer reads the reply.
+  An issue the crew filed for a person on Discord counts the comments that carry that person's words over as theirs,
+  here and for the timer below,
+  which mentions no account there (`docs/outside-intake.md`,
+  "Filed from Discord").
 - **The timer.**
   `waiting-on-author.yml` runs each day on hosted Ubuntu and reads only open items labeled `waiting on author` (`scripts/waiting-on-author.mjs`).
   An item starts waiting at the later of the label's newest addition and its author's newest comment, reopening or push.

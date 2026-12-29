@@ -7,7 +7,7 @@ name: triage-mark
 # from an account that cannot write changes nothing.
 #
 # It runs from this project's default branch on issue_comment, checks out
-# only its two scripts, never a pull request's code, reads the comment as
+# only its scripts, never a pull request's code, reads the comment as
 # data, uses no secret beyond its own token, and runs on GitHub's own
 # machines.
 
@@ -40,6 +40,7 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: |
+            scripts/intake/discord-mark.mjs
             scripts/triage-mark.mjs
             scripts/intake-labels.mjs
           sparse-checkout-cone-mode: false

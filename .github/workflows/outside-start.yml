@@ -70,6 +70,7 @@ jobs:
             scripts/ci-job-names.mjs
             scripts/failed-checks.mjs
             scripts/intake-labels.mjs
+            scripts/intake/discord-mark.mjs
             scripts/intake/sending.mjs
             scripts/intake/start-checks.mjs
             scripts/triage-mark.mjs
