@@ -1,0 +1,141 @@
+name: Relay replacement checks (temporary)
+# Reads this branch alone, holds no secret and reaches no provider: every
+# provider here is a stand-in. The branch goes once its run is read.
+on:
+  push:
+    branches: [tmp/relay-replacement-checks]
+permissions:
+  contents: read
+jobs:
+  units:
+    name: Unit tests ${{ matrix.set }} (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - set: drivers
+            files: tests/worker-environments src/renderer/src/settings/RunsIn.test.tsx tests/ci-job-names.test.ts tests/release-workflows-runners.test.ts tests/docs-site-languages.test.ts tests/limits.test.ts tests/release-notes.test.ts src/core/storage/cloudSpending.bounded.test.ts
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: b46e088841a01c3a02652a85afbfd3574ffd5d70
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: ./.github/actions/node-headers
+      - uses: ./.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      # shellcheck disable=SC2086 # one word per test file
+      - env:
+          FILES: ${{ matrix.files }}
+        run: pnpm test $FILES
+
+  kit:
+    name: Kit at the stand-in for ${{ matrix.provider }} (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { provider: e2b, template: base }
+          - { provider: boat, template: boat }
+          - { provider: agent37, template: agent37-base }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: b46e088841a01c3a02652a85afbfd3574ffd5d70
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: ./.github/actions/node-headers
+      - uses: ./.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      - run: docker pull --quiet docker.io/library/node:24-bookworm
+      - env:
+          PROVIDER: ${{ matrix.provider }}
+          TEMPLATE: ${{ matrix.template }}
+          E2B_API_KEY: stand-in-key
+          BOAT_API_KEY: stand-in-key
+          AGENT37_API_KEY: stand-in-key
+        run: |
+          node tests/worker-environments/cloudStandIn.ts docker "$RUNNER_TEMP/bin" > "$RUNNER_TEMP/address" &
+          for _ in $(seq 1 40); do [ -s "$RUNNER_TEMP/address" ] && break; sleep 0.5; done
+          WORKENV_CLOUD_ADDRESS="$(cat "$RUNNER_TEMP/address")"
+          export WORKENV_CLOUD_ADDRESS WORKENV_DRIVER_STATE="$RUNNER_TEMP/state" PATH="$RUNNER_TEMP/bin:$PATH"
+          node worker-environments/kit/run.ts --template "$TEMPLATE" --report "$RUNNER_TEMP/report.json" -- node "$GITHUB_WORKSPACE/worker-environments/drivers/cloud/main.ts" --provider "$PROVIDER"
+
+  kit-old-relay-pl:
+    name: Kit with the Perl relay from before (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { provider: e2b, template: base }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 20
+          ref: b46e088841a01c3a02652a85afbfd3574ffd5d70
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: ./.github/actions/node-headers
+      - uses: ./.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      - run: git show b905ba0caa78a59f9adade0d177bb5b5cf00052f:worker-environments/helpers/relay.pl > worker-environments/helpers/relay.pl
+      - run: docker pull --quiet docker.io/library/node:24-bookworm
+      - env:
+          PROVIDER: ${{ matrix.provider }}
+          TEMPLATE: ${{ matrix.template }}
+          E2B_API_KEY: stand-in-key
+          BOAT_API_KEY: stand-in-key
+          AGENT37_API_KEY: stand-in-key
+        run: |
+          node tests/worker-environments/cloudStandIn.ts docker "$RUNNER_TEMP/bin" > "$RUNNER_TEMP/address" &
+          for _ in $(seq 1 40); do [ -s "$RUNNER_TEMP/address" ] && break; sleep 0.5; done
+          WORKENV_CLOUD_ADDRESS="$(cat "$RUNNER_TEMP/address")"
+          export WORKENV_CLOUD_ADDRESS WORKENV_DRIVER_STATE="$RUNNER_TEMP/state" PATH="$RUNNER_TEMP/bin:$PATH"
+          node worker-environments/kit/run.ts --template "$TEMPLATE" --report "$RUNNER_TEMP/report.json" -- node "$GITHUB_WORKSPACE/worker-environments/drivers/cloud/main.ts" --provider "$PROVIDER"
+
+  kit-old-relay-sh:
+    name: Kit with the BusyBox relay from before (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 20
+          ref: b46e088841a01c3a02652a85afbfd3574ffd5d70
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: ./.github/actions/node-headers
+      - uses: ./.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      - run: git show b905ba0caa78a59f9adade0d177bb5b5cf00052f:worker-environments/helpers/relay.sh > worker-environments/helpers/relay.sh
+      - run: node worker-environments/kit/run.ts --report "$RUNNER_TEMP/report.json" -- node "$GITHUB_WORKSPACE/worker-environments/drivers/container/main.ts" --runtime docker
