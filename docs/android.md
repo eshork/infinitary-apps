@@ -157,7 +157,12 @@ Home is the row of cards:
 one card shown with its neighbours' edges beside it and a pager under it,
 which on a compact phone stands as a pill beside the message box (`docs/android/reading-nearly-full-screen.md`).
 A computer whose first mate has not had its first turn shows the stage greeting on the empty Home stage, read from `inf:app:first-run` (`PhoneFirstRun`, `StageGreeting.kt`), as the iPhone does (`docs/first-launch.md`, "The stage greeting"): a starter's press, or Enter once Tab reaches it, puts its words in front of anything typed in the message box and focuses it, sending nothing.
-Each card's body runs the generated card runtime in its own Android System WebView page, served from the app's assets with no network; the card shown keeps its page, and its neighbours keep theirs only on a phone whose memory class is 192 MB or more.
+Each card's body runs the generated card runtime in its own Android System WebView page,
+served from the app's assets with no network;
+the card shown keeps its page,
+and its neighbours,
+which in Swipe to decide's deck are the card underneath and the right arrow's,
+keep theirs only on a phone whose memory class is 192 MB or more.
 Those pages stay loaded while another tab shows on a compact window, as the iPhone keeps its card bodies, so each card comes back with what it drew (`CardBodyKeeper`); a page whose card leaves the stage or the row's window closes.
 A sideways swipe anywhere on the card pages the row, except one that starts on the body's own sideways controls, as on the iPhone (`docs/ios.md`, INF-3110): a document-start script in the body's frame reports the rectangles of sliders, canvases, draggable elements, elements whose `touch-action` keeps sideways panning or whose cursor grabs, and sideways scrollers, which the trusted page passes on in the view's pixels (`CardBody`).
 A drag that starts inside one of them and goes sideways stays the body's, so the control moves and the row stays; one that goes up or down still scrolls the card.
@@ -305,7 +310,16 @@ The app counts its windows' starts and stops (`PhoneOnScreen`), since Android ca
 #### Swipe to decide
 
 With **Swipe to decide** on under Settings, Appearance (off by default, saved on this device alone in `PhoneSwipeToDecide`, never sent to the computer), Home draws the cards as a deck, as the iPhone does (`docs/ios.md`, "Cards on the phone"): up to two card edges peek 8 dp apart under the shown card's foot at 97% scale, and the chevrons, the count's menu and Ctrl+Shift+] and [ change cards (`CardDeck.kt`).
-The kit holds the iPhone's typed parts in Kotlin (`PhoneSwipeToDecide.kt`): `PhoneSwipeDecision` resolves each side from the buttons the card offers, `PhoneSwipeHold` keeps a thrown choice for 4 seconds, `PhoneCardDeckOrder` picks the card that comes up after a throw, the card drawn under it, `PhoneSwipeFlights` cancels a throw that lands after Undo or a turn, and `PhoneSwipeWait` names why a card cannot take a press yet.
+The kit holds the iPhone's typed parts in Kotlin (`PhoneSwipeToDecide.kt`):
+`PhoneSwipeDecision` resolves each side from the buttons the card offers,
+`PhoneSwipeHold` keeps a thrown choice for 4 seconds,
+`PhoneCardDeckOrder` picks the card that comes up after a throw,
+the card drawn under it,
+a new card first,
+one this phone has not shown at rest,
+and else the next one in the stack,
+`PhoneSwipeFlights` cancels a throw that lands after Undo or a turn,
+and `PhoneSwipeWait` names why a card cannot take a press yet.
 A sideways throw on the shown card leans it up to 8 degrees about its foot and decides past 40% of the card's width (160 dp at most) or after a flick of 800 dp a second with 10% travel; the bookmark tab behind the card names the choice on the edge the card moves away from.
 Toward the main choice presses the card's default or a note's one button; the other way puts a note aside, presses a lone other choice that is not a danger one, or opens a menu of the other choices, danger ones first in red, the card's no last, whose rows wake 300 ms after the throw.
 A throw alone never presses a danger choice, one that must happen on the computer, a Secrets approval, save or bring, or a default with a required question unanswered: on the main side the card moves 30% as far as the finger, its reason shows in a pill at the deck's top and the card returns, stepping to the unanswered question; on the other side the menu opens.
@@ -327,7 +341,14 @@ The card follows the finger in a right-to-left language: it moves by its physica
 A drag that starts inside Android's edge Back gesture strip on either side stays the system's (`WindowInsets.systemGestures`), so a throw never takes Back.
 With animations removed in the system's settings the card stays put and darkens while a chip names the choice or the reason, and each change is a cut.
 While the deck moves it asks the display for the rate the crew scene's level allows (`View.requestedFrameRate` on Android 15 and later, "The crew scene"), at most 30 a second on the still level, and the Undo ring redraws no faster.
-`PhoneSwipeToDecideTest` checks the resolver on real card shapes with bounded checks of both safety rules, `PhoneCardDeckOrderTest` a bounded check of the deck's order and of cancelled flights, `CardDeckTest` the switch and a throw held, taken back and sent in light, dark and Arabic, and the `cards-swipe` part (`CardsSwipeJourney`) the iPhone journey's steps on a phone and the tablet.
+`PhoneSwipeToDecideTest` checks the resolver on real card shapes with bounded checks of both safety rules,
+`PhoneCardDeckOrderTest` a bounded check of the deck's order,
+new cards first,
+and of cancelled flights,
+`CardDeckTest` the switch and a throw held,
+taken back and sent in light,
+dark and Arabic,
+and the `cards-swipe` part (`CardsSwipeJourney`) the iPhone journey's steps on a phone and the tablet.
 
 ### Tasks, Activity and the record
 

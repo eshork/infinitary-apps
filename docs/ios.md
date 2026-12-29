@@ -292,8 +292,12 @@ A change to either phone app keeps these rules, and Android keeps the same ones 
   loads the next card's body behind its edge,
   then builds that card's pane one part at a time, two frames apart (`PhoneCardDesk.built`),
   in the shape the last card took, since a pane that changes its shape builds its choices again.
-  The card after that one loads its body last,
+  The card after that one, counted from the card that comes up, loads its body next,
   since a throw onto a card whose body has not drawn is refused and quick throws come sooner than one loads.
+  The right arrow's card, when it is none of the two underneath,
+  loads its body last of all, behind their edges.
+  A card read or new elsewhere can change which card is underneath with the stack as it was,
+  and the resting deck then prepares again.
   A swipe that comes sooner builds the pane at its touch.
 - **Land without handing the pane anything new.**
   Each card's own desk says whether it is on top (`PhoneCardStands`),
@@ -333,6 +337,13 @@ that no card change is applied while a card moves,
 and that the computer closes the cards that were swiped and no other,
 with a card arriving mid-swipe,
 quick swipes in a row and Undo.
+On a stack of new and read cards it checks that the card prepared at rest is the new one that comes up,
+twice in a row and after a card was read elsewhere,
+that no touch or landing makes a pane or a web view there,
+and that the right arrow's card is loaded before it is pressed,
+so such a swipe makes a second web view, the arrow's, at rest.
+It checks too that a new card arriving at rest ahead of the loaded ones leaves no web view for the next landing to make,
+and that a card whose sighting the computer refused does not come up again.
 `PhonePushHoldTests` runs every order of up to six steps through the hold.
 `PhoneFrameTests` checks that parts are joined off the main thread,
 that a pushed card's words are worked out once and none on the main thread,
@@ -447,7 +458,24 @@ Option-Shift-Command-] shows the next new card, as `cards.next-new` does on the 
 "N new" shows each new card besides the shown one once, in the stack's order, and goes away once it has shown them all, whether or not their sightings reached the computer, rather than going round again; before it goes, it comes back once to each card it passed before that card's body drew while shown at rest, in reach or not; a card update that arrives later is new to it again (INF-7399).
 Under Reduce Motion the row stays still: the shown card dims as the finger moves and a chevron brightens at the side it heads to, and a page turn fades the new row in over `--dur-fade`.
 With **Swipe to decide** on under Settings → Appearance (INF-9611's approved plan, off by default, saved on this device alone in `PhoneSwipeToDecide`, never sent to the computer), Home draws the cards as a deck: up to two peeking card edges show 8 points apart above the shown card at 97% scale, and the chevrons, the count's menu and Shift-Command-[ and ] change cards.
-The deck has one order (`PhoneCardDeckOrder`, INF-11143): the cards drawn under the shown card are the ones after it in stack order, going round past the last, less the card held for Undo and the cards whose choice went to be sent, and when the shown card leaves by a throw, a menu pick, a tapped button, putting it aside or closing on the computer, the card drawn under it comes up; an unread card elsewhere waits for "N new", as the count and chevrons go (the captain's answer to INF-11143's next-card question).
+The deck has one order (`PhoneCardDeckOrder`,
+INF-11143):
+the cards drawn under the shown card are the new ones,
+in stack order from the top,
+then,
+once nothing new is left,
+the ones after it,
+going round past the last,
+less the card held for Undo and the cards whose choice went to be sent,
+and when the shown card leaves by a throw,
+a menu pick,
+a tapped button,
+putting it aside or closing on the computer,
+the card drawn under it comes up,
+so a decision brings up a new card while any waits (INF-20538),
+and a card that drew here at rest is no longer new to this order,
+whether or not the computer took its sighting;
+the count and chevrons keep the stack's order.
 From the touch that starts a drag until the deck rests again, a finger, a throw in flight or the parked menu holds the deck: the cards underneath stay the ones drawn at the touch, nothing changes the shown card, and a card asked for meanwhile, a marked arrival, "N new", a notification's or notice's tap, the first mate pointing at a card or a Tasks row, waits and flies in over the card that came up once the deck rests, that card staying drawn under it until it lands.
 The card drawn underneath is a real pane once the resting deck has built it,
 or from the touch when that comes sooner ("What may run on the main thread"),
@@ -510,7 +538,9 @@ Under Reduce Motion the card stays still and darkens while a side pill chip carr
 real card fixtures and bounded checks for both safety rules,
 `PhoneCardDeckOrderTests` a bounded check,
 over stacks of 1 to 7 cards,
+every set of new cards,
 each shown card and an earlier throw held on any other card or none,
+that no read card comes up while a new one waits,
 that the card that comes up after a throw is the card drawn underneath,
 never a held or leaving card,
 and stays shown when the earlier send,
@@ -530,7 +560,8 @@ popover menu,
 red menu,
 required question and note,
 then the card that comes up after the last card,
-past an unread card elsewhere and after two throws within the hold,
+a new card elsewhere coming up before a read neighbour,
+and after two throws within the hold,
 a diagram opened during the hold staying open past its end,
 a tapped choice,
 a card arriving while a throw's menu is parked,
