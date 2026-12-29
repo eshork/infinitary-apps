@@ -179,7 +179,11 @@ export type ApiRoute = {
   path: string;
   /** Path under the project, no query: `actions/runs/9/rerun-failed-jobs`; empty when the path names no project. */
   rest: string;
-  /** The host's id for the repository, when the path names it so: GitHub's `/repositories/{id}/...`, GitLab's `/projects/{id}/...`. Never `own`. */
+  /**
+   * The host's id for the repository, when the path names it so: GitHub's
+   * `/repositories/{id}/...`, GitLab's `/projects/{id}/...`, where a call with
+   * no project of its own takes the project's path too. Never `own`.
+   */
   repositoryId?: string;
   /** A rerun of a workflow run or job: an accepted request gets a check reading. */
   rerun: boolean;
