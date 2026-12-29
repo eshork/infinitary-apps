@@ -17,7 +17,9 @@ import {
   postBasics,
   readFindings,
 } from "../scripts/intake/basics-post.mjs";
+import { writeDiscordMark } from "../scripts/intake/discord-mark.mjs";
 import { SETTING_FILE } from "../scripts/intake/sending.mjs";
+import { FROM_DISCORD } from "../scripts/intake-labels.mjs";
 import { applyMark } from "../scripts/triage-mark.mjs";
 import { tick } from "../scripts/waiting-on-author.mjs";
 import { loadYamlFile, workflowValue } from "./helpers/releaseWorkflows";
@@ -27,6 +29,7 @@ import {
   BOT,
   CREWMATE_LINE,
   commentUrl,
+  FILER,
   MAINTAINER,
   NUMBER,
   TurnWorld,
@@ -316,6 +319,41 @@ describe("the silence timer", () => {
     expect(await silence(world, 1)).toMatchObject({ reminded: [NUMBER] });
     expect(byGitHub(world).at(-1)).toContain("has been a draft with no news from you for 14 days");
     expect(await silence(world, 14)).toMatchObject({ closed: [NUMBER] });
+  });
+
+  // INF-20737's approved plan, part 3: a Discord person's issue waits on them like any other, and no
+  // comment mentions the maintainer's account that filed it.
+  it("links the request on an issue filed from Discord, and counts only the words carried over as its author's", async () => {
+    const markOf = (thread: string, message: string) =>
+      writeDiscordMark({ thread, message, matter: 1 });
+    const thread = "1452000000000000001";
+    const world = new TurnWorld("issue");
+    world.author = FILER;
+    world.body = `The board stays empty.\n\n${markOf(thread, thread)}`;
+    world.labels.add(FROM_DISCORD);
+    await says(world, FILER, mark("needs-info"));
+    const request = world.comments.at(-1)!;
+    // Neither the crew's own next words nor another thread's are an answer.
+    await says(world, FILER, "The crew is still looking.");
+    await says(
+      world,
+      FILER,
+      `Mine too.\n\n${markOf("1452000000000000002", "1452000000000000003")}`,
+    );
+    expect(await silence(world, 14)).toMatchObject({ reminded: [NUMBER], passed: [] });
+    expect(byGitHub(world).at(-1)).toContain(`[this request](${commentUrl(request.id)})`);
+
+    world.tick(13 * DAY);
+    const answer = `It happens after every update.\n\n${markOf(thread, "1452000000000000004")}`;
+    expect(await says(world, FILER, answer)).toBe("author replied");
+    expect(await silence(world, 28)).toMatchObject({ reminded: [], closed: [] });
+
+    await says(world, FILER, mark("needs-info"));
+    expect(await silence(world, 14)).toMatchObject({ reminded: [NUMBER] });
+    expect(await silence(world, 14)).toMatchObject({ closed: [NUMBER] });
+    expect(byGitHub(world).at(-1)).toContain("write in the Discord thread");
+    expect(byGitHub(world)).toHaveLength(3);
+    expect(byGitHub(world).join("\n")).not.toContain("@");
   });
 
   it("gives a version that passed its review back to the maintainers instead of closing it over a conflict", async () => {

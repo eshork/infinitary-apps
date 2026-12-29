@@ -1145,12 +1145,12 @@ describe("what a local round lists beside GitHub's side", () => {
     ];
     save("open-1", others);
     save("comments-1", [says(1802, 1, 40)]);
-    saveEmpty(dir, ["closed-1", "pulls-1"]);
+    saveEmpty(dir, ["closed-1", "closed-timer-1", "pulls-1"]);
     saveNoPushes(dir);
     saveNoIndexes(dir);
     saveNoneInFlight(dir);
     save(`permission-${FILING_ACCOUNT}`, { permission: "admin" });
-    expect(files()).toEqual(["All 10 GitHub reads are saved."]);
+    expect(files()).toEqual(["All 11 GitHub reads are saved."]);
     expect(run("batches").stdout).toContain("Batch 1: 1801");
 
     save("open-1", [...others, ...[1804, 1805, 1806].map((n) => filed(n, ["from-discord"]))]);
@@ -1188,7 +1188,7 @@ describe("what a local round lists beside GitHub's side", () => {
     expect(files()).toEqual(["discordcomment-3"]);
     save("discordcomment-3", relay);
     save("discordcomment-2", { body: "Which version?" });
-    expect(files()).toEqual(["All 16 GitHub reads are saved."]);
+    expect(files()).toEqual(["All 17 GitHub reads are saved."]);
     // 1802 and 1806 stay the maintainer's own, and 1805 waits on nobody here.
     expect(run("batches").stdout).toContain("Batch 1: 1801, 1804");
   });
@@ -1393,7 +1393,7 @@ describe("items a round owed nothing, against where main is now", () => {
       }),
     );
     writeFileSync(join(dir, "pulls-1"), printedRead("/pulls", ["number"], heads));
-    saveEmpty(dir, ["closed-1", "comments-1"]);
+    saveEmpty(dir, ["closed-1", "closed-timer-1", "comments-1"]);
     saveNoneInFlight(dir);
     // Its accepted reply is still a draft, and its review waits for that.
     writeFileSync(

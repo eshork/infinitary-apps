@@ -6,6 +6,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { FILING_ACCOUNT } from "../../scripts/intake/discord-mark.mjs";
 import { readMethodTemplates } from "../../scripts/intake/draft-check.mjs";
 import { REQUIRED } from "../../scripts/intake-labels.mjs";
 
@@ -16,6 +17,8 @@ const PROJECT = { owner: "infinitary-labs", repo: "infinitary-apps" };
 export const NUMBER = 50;
 export const AUTHOR = { login: "octo-contributor", id: 98765432, type: "User" };
 export const MAINTAINER = { login: "infinitary-maintainer", id: 1001, type: "User" };
+/** The maintainer's account the crew files Discord posts under. */
+export const FILER = { login: FILING_ACCOUNT, id: 1002, type: "User" };
 export const BOT = { login: "github-actions[bot]", id: 41898282, type: "Bot" };
 export const CREWMATE_LINE = readMethodTemplates().crewmateLine;
 
@@ -82,6 +85,9 @@ export class TurnWorld {
   readonly edits: Edit[] = [];
   /** Whether its author marks it as a draft, which its timeline dates. */
   draft = false;
+  /** Whose account opened it, and its description. */
+  author = AUTHOR;
+  body = "";
   state: "open" | "closed" = "open";
   /** Whoever closed it last. */
   closedBy: User | null = null;
@@ -160,7 +166,8 @@ export class TurnWorld {
     return {
       number: NUMBER,
       state: this.state,
-      user: AUTHOR,
+      user: this.author,
+      body: this.body,
       labels: [...this.labels].map((name) => ({ name })),
       ...(this.kind === "pull" ? { pull_request: { url: "pulls/50" }, draft: this.draft } : {}),
     };
@@ -182,8 +189,9 @@ export class TurnWorld {
       closed: this.state === "closed",
       number: NUMBER,
       createdAt: new Date(START).toISOString(),
-      authorAssociation: "NONE",
-      author: actor(AUTHOR),
+      authorAssociation: this.author === FILER ? "MEMBER" : "NONE",
+      author: actor(this.author),
+      body: this.body,
       ...newestEdit(this.edits),
       labels: { nodes: [...this.labels].map((name) => ({ name })) },
       comments: {
@@ -321,7 +329,9 @@ export class TurnWorld {
             data: { content: readFileSync(join(root, path)).toString("base64") },
           }),
           getCollaboratorPermissionLevel: async ({ username }: { username: string }) => ({
-            data: { permission: username === MAINTAINER.login ? "admin" : "read" },
+            data: {
+              permission: [MAINTAINER.login, FILER.login].includes(username) ? "admin" : "read",
+            },
           }),
           listCommitStatusesForRef: async ({ ref }: Params) => ({
             data: REQUIRED.map((context, at) => ({
@@ -332,7 +342,9 @@ export class TurnWorld {
         },
         pulls: {
           get: async () => ({ data: this.pull() }),
-          list: async () => ({ data: this.state === "open" ? [this.pull()] : [] }),
+          list: async () => ({
+            data: this.kind === "pull" && this.state === "open" ? [this.pull()] : [],
+          }),
         },
         actions: {
           listWorkflowRunsForRepo: async ({ head_sha }: { head_sha: string }) => ({
