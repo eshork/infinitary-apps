@@ -59,6 +59,7 @@ const TASK_LIST_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/
 const KEYBOARD_PROBE = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/KeyboardJourney.kt";
 const CARD_BODY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/CardBodyJourney.kt";
 const TALK_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/TalkJourney.kt";
+const SETTINGS_JOURNEY = "android/app/src/androidTest/kotlin/com/getinfinitary/app/journeys/SettingsJourney.kt";
 /**
  * The computer's own Settings script (scripts/generate-phone-settings.ts), mostly desktop code the bundle pulls in. The
  * Settings sheet runs it to build the computer's pages whenever it opens on a joined computer in reach, so every part
@@ -173,7 +174,9 @@ export const ANDROID_PARTS = [
   // The computer's own Settings pages (docs/android.md, "Settings pages in the computer's words"): Intelligence,
   // Automation, Usage, Projects and Runbooks in the words the computer's own script gives, with the changes the phone
   // may make, the script's two engines and a restart after the sandbox dies.
-  { name: "settings-pages", test: "com.getinfinitary.app.journeys.SettingsPagesJourney", iphone: "settings-pages", settings: true, owns: [TALK_JOURNEY, SETTINGS_SCRIPT], devices: ["tablet"], why: "the pages and their choices lay out at the tablet's width beside the wide layout's sidebar, and its keyboard reaches every row" },
+  { name: "settings-pages", test: "com.getinfinitary.app.journeys.SettingsPagesJourney", iphone: "settings-pages", settings: true, owns: [TALK_JOURNEY, SETTINGS_JOURNEY, SETTINGS_SCRIPT], devices: ["tablet"], why: "the pages and their choices lay out at the tablet's width beside the wide layout's sidebar, and its keyboard reaches every row" },
+  // Settings' Community (docs/android/community.md): Find, Added and Mine on the same home's public list and made runbooks.
+  { name: "settings-community", test: "com.getinfinitary.app.journeys.SettingsCommunityJourney", iphone: "settings-community", settings: true, owns: [TALK_JOURNEY, SETTINGS_JOURNEY, SETTINGS_SCRIPT], devices: ["tablet"], why: "the switch and each row's buttons lay out at the tablet's width beside the wide layout's sidebar" },
   // The iPhone's Secrets and take over parts (docs/android.md, "Secrets approvals"): the emulator's screen lock PIN
   // answers the system's question where the simulator's Face ID does. The iPhone checks approvals in its rest part;
   // here they have a part of their own.

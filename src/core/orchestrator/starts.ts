@@ -1259,6 +1259,11 @@ export class CrewStarts {
     return this.startsBehind.startingBehind(taskId);
   }
 
+  /** Every start running behind an answer now: the quit waits for them (`startsBehind.ts`). */
+  runningBehind(): Iterable<Promise<void>> {
+    return this.startsBehind.running();
+  }
+
   /** Resolves once a start of the task has run (`startsBehind.ts`). */
   nextStart(taskId: string): Promise<void> {
     return this.startsBehind.nextStart(taskId);

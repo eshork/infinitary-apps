@@ -11,8 +11,8 @@ const family = (name: string) => ALL.filter((part) => part.split("-")[0] === nam
 // The parts whose journeys open Settings and read what it draws (scripts/phone-owner-witnesses.ts finds the rest of a
 // page's readers); Settings opens on a press, so its sheet is no part's launch path.
 const SETTINGS = [
-  "join-read", "join-activity", "join-away", "talk-drafts", "cards-swipe", "google", "settings-pages", "languages",
-  "sample", "panels", "fold", "take-over", "move-reach", "push", "homes", "tailscale", "talk-compose", "rest", "big-home",
+  "join-read", "join-activity", "join-away", "talk-drafts", "cards-swipe", "google", "settings-pages",
+  "settings-community", "languages", "sample", "panels", "fold", "take-over", "move-reach", "push", "homes", "tailscale", "talk-compose", "rest", "big-home",
 ];
 const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
   // The launch path: what every part builds, signs, starts and draws from launch through joining to Home's first card,
@@ -445,7 +445,7 @@ const GROUPS: { parts: readonly string[]; files: readonly string[] }[] = [
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneSettingsPlace.swift",
   ] },
   // INF-3563: the Settings list reads its five computer rows in the join-read part too, so what answers them is
-  // both parts'; each page's own drawing is the settings part's.
+  // both parts'; each page's own drawing is the settings parts'.
   { parts: [...family("settings"), "join-read"], files: [
     "ios/Infinitary/InfinitaryApp/SettingsWords.generated.js",
     "ios/Infinitary/InfinitaryKit/Sources/InfinitaryKit/PhoneCommunity.swift",

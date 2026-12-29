@@ -1728,9 +1728,9 @@ export class CrewSupervisor {
   /**
    * The quit: every crewmate is let go of, a running turn cut, and nothing
    * more starts. The returned promise waits, at most `QUIT_SETTLE_MS`, for
-   * the cut turns to settle so their usage is kept, and for a ready sweep
-   * already running and moves already in flight to end, so their writes
-   * land before the database closes.
+   * the cut turns to settle so their usage is kept, and for a ready sweep, a
+   * start behind an answer and moves already in flight to end, so their
+   * writes land before the database closes.
    */
   disposeAll(): Promise<void> {
     this.disposed = true;
@@ -1772,13 +1772,15 @@ export class CrewSupervisor {
 
   /**
    * Resolves once every session let go of mid-turn is gone and every ready
-   * sweep and computer move has ended, or `boundMs`, when given, has passed. A failed
-   * operation is its caller's to hear, never the quit's.
+   * sweep, start behind an answer and computer move has ended, or `boundMs`,
+   * when given, has passed. A failed operation is its caller's to hear,
+   * never the quit's.
    */
   private settled(boundMs?: number): Promise<void> {
     const pending = [
       ...this.sessions.releases(),
       ...this.watch.sweeps(),
+      ...this.starts.runningBehind(),
       ...this.moves.operations(),
     ];
     if (pending.length === 0) return Promise.resolve();

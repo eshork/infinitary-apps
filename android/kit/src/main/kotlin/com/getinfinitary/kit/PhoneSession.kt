@@ -312,10 +312,11 @@ class PhoneSession(
     var homePreviewsRule = false; private set
 
     /**
-     * Whether the computer reads the public list of shared runbooks and panels and adds from it (`community-lists`);
-     * Community asks an older one for neither.
+     * Whether the computer searches the public list of shared runbooks and panels (`community-find`), and whether it says
+     * how the person's own stand in it (`community-tabs`); Community asks an older one for neither.
      */
-    var homeSharesLists = false; private set
+    var homeFindsShared = false; private set
+    var homeKeepsOwn = false; private set
 
     /**
      * A sign-in page the computer would open for its view, heard live, and a sign-in there that stopped waiting, heard
@@ -942,7 +943,8 @@ class PhoneSession(
         _homeTakesChoiceAttachments.value = PhoneContract.choiceAttachments in changes
         _homeWorksOwnThemes.value = PhoneContract.ownThemesWorked in changes
         homePreviewsRule = PhoneContract.automationPreviewRule in changes
-        homeSharesLists = PhoneContract.communityLists in changes
+        homeFindsShared = PhoneContract.communityFind in changes
+        homeKeepsOwn = PhoneContract.communityTabs in changes
         panels.welcomed(changes, folded, reload = catchUp == "reload", full = _access.value == "full")
         homeTakesSignInReturn = folded || PhoneGoogleWords.signInReturn in changes
         update.welcomed(frame["protocolVersion"].text, changes)

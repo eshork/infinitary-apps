@@ -369,6 +369,7 @@ describe("the Duo and iPad passes of a branch request", () => {
       "panels",
       "rest",
       "sample",
+      "settings-community",
       "settings-pages",
       "talk-compose",
     ]);

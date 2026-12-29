@@ -200,9 +200,10 @@ import Observation
     /// Whether the computer counts a saved interval rule's preview from that rule's own next run when the phone names
     /// the rule beside its schedule (`automation-preview-rule`); a computer without it refuses the rule's id.
     public private(set) var homePreviewsRule = false
-    /// Whether the computer reads the public list of shared runbooks and panels and adds from it (`community-lists`);
-    /// Community asks an older one for neither.
-    public private(set) var homeSharesLists = false
+    /// Whether the computer searches the public list of shared runbooks and panels (`community-find`), and whether it says
+    /// how the person's own stand in it (`community-tabs`); Community asks an older one for neither.
+    public private(set) var homeFindsShared = false
+    public private(set) var homeKeepsOwn = false
     /// The Mac's stage rule: a new card waits for its author's close-out, but a replied-under card stays.
     /// A minimized card leaves the phone's stack and count too (INF-944 item 3).
     /// Worked out when the cards change (`settleHome`), not at each reading: one redraw of Home reads it many times.
@@ -1259,7 +1260,8 @@ import Observation
             if !homeSaysCalls { homeOffersCalls = false }
             homeGroupsCrew = homeChanges.contains(PhoneContract.crewGrouping)
             homePreviewsRule = homeChanges.contains(PhoneContract.automationPreviewRule)
-            homeSharesLists = homeChanges.contains(PhoneContract.communityLists)
+            homeFindsShared = homeChanges.contains(PhoneContract.communityFind)
+            homeKeepsOwn = homeChanges.contains(PhoneContract.communityTabs)
             if !homeGroupsCrew { crewGrouping = nil }
             homeWorksOutOwnThemes = homeChanges.contains(PhoneContract.ownThemesWorked)
             homeTakesPushes = homeChanges.contains(PhoneContract.phonePush)

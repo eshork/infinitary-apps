@@ -2090,25 +2090,28 @@ projects and runbooks (`tests/helpers/phoneSettings.ts`).
 
 ## Community
 
-Community is the last row under First mate: the runbooks and panels people share, then GitHub, Discord and X (`docs/personal-panels.md`, "In Community").
-Its rows and words come from the same script as the pages above (`communityPage`, `phonePages.ts`), which reads them from the computer's own word owner, `communityWords.ts`.
-The page answers each part whole and on its own: one section for each kind, a notice and the links, so a view may place them anywhere (`PhoneSharedSection`, `PhoneCommunityLinks`).
-`PhoneCommunity` (the kit) holds it:
-it asks for the list only once the page opens,
-since that ask reaches the public list on GitHub from the computer,
-and reads the computer's kept copy again when what it holds changes.
-A row says the item's name, author, version and one line, with Add, or Added, or that the organization blocks it.
-Add sends `inf:settings:listings:add`, and the computer raises the consent card every add raises; Settings closes on that card on Home, unless the person left the page first.
-An add the computer refuses says why on its row.
-An item's files,
-licence,
-repository and report stay in a computer's window,
-and so do Update and Remove for a panel the person added,
-since the phone's Settings has no Panels page;
-the first mate does both when asked.
-A computer older than `community-lists` in its welcome is asked for neither the list nor an add, and the page says to update it.
-Out of reach the rows last read stay under a line that says why nothing can be added, and a phone the computer lets only read shows them with Add off; neither sends an add (`PhoneCommunityTests`).
+Community is the last row under First mate, with a switch at the top: Find, Added and Mine, as on the computer (`docs/personal-panels.md`, "In Community").
+Its rows and words come from the same script as the pages above (`phoneCommunityPage.ts`), which reads them from the words the desktop tabs share (`communityWords.ts`).
+`PhoneCommunity` (the kit) holds what each side last read, the words searched for and what each press answered; the view only draws the page and passes presses on.
+
+- **Find** asks the computer's one search (`inf:settings:listings:find`), 20 rows an ask, one kind at a time once a kind is picked.
+  It asks only once the side opens, since the first ask reaches the public list on GitHub from the computer.
+  Add sends `inf:settings:listings:add`, and the computer raises the consent card every add raises.
+- **Added** lists what the person added, with Update, Turn back on for one that was stopped, and Remove, which asks first.
+- **Mine** lists what the person made and how it is shared (`docs/listing-share.md`, "Mine"), with Share, Share new version and Take back.
+  Each starts the same task as on the computer, whose card asks before anything is public.
+  The side is read again as the board's work changes while it shows.
+
+A press that raises a card closes Settings on that card on Home, unless the person left the page first.
+A press the computer refuses says why on its row.
+An item's files, license, repository and report stay in a computer's window.
+
+A computer without `community-find` in its welcome is never asked for Find, nor one without `community-tabs` for Added and Mine; each side then says to update that computer in place of its rows.
+Out of reach the rows last read stay under a line that says why nothing can be changed,
+and a phone the computer lets only read shows them with every press off;
+neither sends one (`PhoneCommunityTests`).
 The links are fixed addresses the phone opens in its own browser, so they need no computer and show on the sample too.
+The settings-community part of the phone check drives the page on the same home as the settings-pages part.
 The GitHub row reads the star (`inf:star:get`) and a press there records nothing, as What's new's ask on a phone records nothing (`docs/release-notes.md`, "The star ask").
 
 ## Installing on a phone
@@ -2506,6 +2509,9 @@ Intelligence,
 Runbooks,
 Usage and Automation,
 INF-3563),
+`settings-community` (Settings' Community with Find,
+Added and Mine,
+INF-19239),
 `panels` (the Panels tab from a fixture panel on the test home's real core,
 then that panel's title-row buttons,
 its cards on Home and its taps that open a task,

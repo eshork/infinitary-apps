@@ -722,8 +722,8 @@ so a reader who continues after the list was read again misses and repeats nothi
 A key typed is answered from the list as last read; opening the page, Try again and a closed share task ask for the newest first, and the first mate's read when the kept one is a day old.
 Nothing counts or keeps what is searched for.
 
-A window from before this search, and the phone apps' page, still get the whole list over `inf:settings:listings:get`.
-The phone finds in the rows it holds and lists them by name (`sharedItems`, `communityWords.ts`).
+The phone apps ask the same search (`docs/ios.md`, "Community").
+Windows and phone apps from before it still get the whole list over `inf:settings:listings:get`.
 
 ### In Community
 
@@ -788,9 +788,9 @@ A first mate's computer from before item pages answers a runbook's files and a p
 the page shows those, and the version, license and repository its row knew.
 
 The iPhone,
-iPad and Android apps have the same page without an item's details;
-their Runbooks page updates and removes an added runbook,
-and an added panel's Update and Remove stay in a window (`docs/ios.md`,
+iPad and Android apps have Find,
+Added and Mine on one page,
+without an item's details (`docs/ios.md`,
 "Community").
 
 ### What an item holds
