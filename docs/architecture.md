@@ -1682,13 +1682,13 @@ A unit that needs one takes it from its composer rather than reading the host it
 - Window controls: a Mac's inset buttons under `hiddenInset`, centred on the top bar's line (`src/shared/macWindowButtons.ts`), or a window with no system frame or menu bar whose top bar draws Minimize, Maximize or Restore and Close window at its right (`src/main/windowControls.ts`, the host channels `inf:window:control` and `inf:window:state`).
   Such a desktop sets no application menu, so no window carries Electron's default menu or its keys; the window takes Ctrl+Q and Ctrl+W itself (`followWindowCommands`).
 - Closing: a Mac keeps Infinitary in its Dock; another desktop keeps it working with its icon in the top bar (`src/main/trayIcon.ts`, its mark rendered by `scripts/render-tray-icon.mjs`).
+  Pressing the top bar's icon, a second launch or a notification's click opens the window again, shown and focused, even one that is there but hidden (`bringWindowForward`, `src/main/runCommand.ts`); a development run quits on either desktop, except one `pnpm dev`'s starter started, which keeps working as the installed app does (`docs/alpha.md`, "Updates from source").
   A Mac shows the same mark in its menu bar,
   as a template image the system tints for a light or dark bar,
   only while Show in menu bar is on,
   off by default as D-17 keeps the tray off;
   pressing it opens its menu,
-  Open Infinitary and Quit Infinitary (`docs/saved-data/menu-bar-icon.md`).
-  Pressing that icon, a second launch or a notification's click opens the window again, shown and focused, even one that is there but hidden (`bringWindowForward`, `src/main/runCommand.ts`); a development run quits on either desktop, except one `pnpm dev`'s starter started, which keeps working as the installed app does (`docs/alpha.md`, "Updates from source").
+  whose Open Infinitary opens the window the same way and Quit Infinitary quits (`docs/saved-data/menu-bar-icon.md`).
 - Showing a new window: it is made hidden and shows once its page first painted, so it never opens blank; where Chromium draws on Wayland, a compositor sends no frame to a window not yet shown, so it shows once its page finished loading instead (`src/main/showWhenReady.ts`).
 - Notifications: a click on a card's notification brings the window forward with that card at the front, on every desktop (`docs/view.md`, "Notifications").
   On Windows the app names itself to the system with its app id (`appIdOf`, `src/shared/codeNames.ts`), the one the installer gives its Start menu shortcut, which Windows needs to show the app's notifications as its own.
@@ -1700,7 +1700,7 @@ A unit that needs one takes it from its composer rather than reading the host it
 - Certificates: every TLS connection of the app's own process that names no certificate list of its own trusts this computer's list as Node read it at start, Node's bundled list included (`trustComputerRootsInBackground`, `src/core/trustedRoots.ts`), on every desktop.
   The app, its windowless run and the work mode read the system list on a thread of their own, since a Mac checks each keychain certificate in turn, and each awaits it before its first request; the commands that answer and end read nothing.
   The platform fetch behind the ChatGPT sign-in, the allowance readers and every project host's requests reaches a company proxy or server this computer trusts; a custom API keeps its own list (`docs/custom-api.md`), and a root the computer trusts only after the app started counts once it starts again.
-- Settings: Show in dock only with a Dock, and Window wash only over a translucent window.
+- Settings: Show in dock and Show in menu bar only with a Dock, and Window wash only over a translucent window.
 - Dictation: right ⌥ by default on a Mac, right Ctrl elsewhere, where right Alt types accented letters.
 - Stopping a helper: on a Mac, Electron's `utilityProcess.kill()` waits on the main thread for the helper to exit, up to 2 seconds before its SIGKILL and then until the exit, so a helper stuck in a read freezes the whole app.
   Every utility process the main process forks is stopped through `stopsWithoutWaiting` (`src/main/host/stopWithoutWaiting.ts`) instead, on every desktop: SIGTERM at once and SIGKILL 2 seconds later if it is still running, from a timer, while Electron still reports its exit.

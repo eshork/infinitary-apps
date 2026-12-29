@@ -276,7 +276,7 @@ What is left to a command's own first mate is its window's absence:
   Every page such a first mate would open in a browser goes to each computer that controls it as the push `inf:app:open-page` (`startCore`'s `startedByCommand`, `src/core/index.ts`), since nobody sits at its computer; `docs/view.md`, "Pages it would open", says what the view does with it.
   Google's sign-in page goes as `inf:app:sign-in-page` instead, so that computer can pass the browser's return back (`docs/view.md`, "A sign-in that returns to the first mate's computer").
 - **General.**
-  General changes the command's Start at login and the first mate's panels switch, including after safe mode, without a window there; Show in Dock stays off that view.
+  General changes the command's Start at login and the first mate's panels switch, including after safe mode, without a window there; Show in Dock and Show in menu bar stay off that view.
   Runbooks lists and reads files in the controlling window without asking the command to open a folder on its desktop.
   Dictation uses the microphone, model, switch and key of the computer showing the window.
 - **First launch.**

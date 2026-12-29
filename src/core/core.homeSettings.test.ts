@@ -117,6 +117,7 @@ describe("a paired window controls the first mate's settings after a safe-mode b
           expect(await core.dispatch("inf:presence:get", [])).toEqual({
             startAtLogin: next,
             showInDock: dock,
+            showInMenuBar: false,
           });
         }
       }

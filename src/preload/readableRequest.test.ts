@@ -77,7 +77,7 @@ const settingsCases = [
   ["inf:settings:firstmate-account:set", "Could not change Firstmate's account"],
   ["inf:settings:dictation:set", "Could not save dictation"],
   ["inf:settings:notifications:set", "Could not save notifications"],
-  ["inf:presence:set", "Could not save start-at-login and dock settings"],
+  ["inf:presence:set", "Could not save start-at-login, dock and menu bar settings"],
   ["inf:models:slots:set", "Could not save model slots"],
   ["inf:models:slots:reset", "Could not reset model slots"],
   ["inf:settings:decisions:set", "Could not save the decision model"],

@@ -353,6 +353,8 @@ The artwork source is `packaging/build/dmg-background.svg`, with literal colors 
   Do not depend on the system mask to shape the legacy icon.
   Android's adaptive icon keeps the same proportions with the tile filling the 72 dp a mask shows, so the mark stays whole in every launcher's shape; a themed icon is the mark alone in the launcher's one color, its two rings and dots alike.
   No logo was provided; this mark derives from the character itself.
+- **Menu bar icon:** a Mac shows the app icon's mark without its body in its menu bar only while Show in menu bar (Settings → General, under Show in dock) is on, which it is not by default.
+  It is an 18 pt template image that macOS tints for a light or dark bar, and pressing it opens its menu, Open Infinitary and Quit Infinitary, as the Linux top bar's icon's menu reads.
 - The first mate and crewmate structures are canvas-rendered, never SVG icons.
 - **No logo exists** (none provided; none invented).
   Wordmark = "Infinitary" in Space Grotesk 500.

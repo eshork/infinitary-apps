@@ -258,8 +258,8 @@ export const REQUEST_COPY = {
     prefix: "Could not save notifications: ",
   },
   "inf:presence:set": {
-    fallback: "Could not save start-at-login and dock settings. Please try again.",
-    prefix: "Could not save start-at-login and dock settings: ",
+    fallback: "Could not save start-at-login, dock and menu bar settings. Please try again.",
+    prefix: "Could not save start-at-login, dock and menu bar settings: ",
   },
   "inf:models:slots:set": {
     fallback: "Could not save model slots. Please try again.",
