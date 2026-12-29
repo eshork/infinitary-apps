@@ -142,9 +142,7 @@ jobs:
   # Each of the four skips a batch pull request: the exact pull requests
   # whose checks batch-pull-request.yml starts, a batch branch of this
   # repository itself into the default branch, which the swept batch checks
-  # whole. Each starts on its own, with no `needs`, so none waits for another;
-  # only reached-tests-wide-parts waits, for the code checks' count of the
-  # parts past the ones that start at once.
+  # whole. A branch push starts parts 1–4 without waiting for the list.
   code-checks:
     if: ${{ !inputs.edited_rounds && !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'infinitary-batch/') && github.event.pull_request.head.repo.full_name == github.repository && github.base_ref == github.event.repository.default_branch) }}
     name: ${{ github.event_name == 'pull_request' && 'Pull request · Code checks (Linux)' || github.event_name == 'push' && 'Branch push · Code checks (Linux)' || 'Manual request · Code checks (Linux)' }}
@@ -152,7 +150,7 @@ jobs:
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     outputs:
       # The parts of the tests a change reaches past REACH_PARTS_AT_ONCE,
-      # which reached-tests-wide-parts runs; empty when they take no more.
+      # for pull requests and for branches whose journeys list could not count them.
       reach-parts: ${{ steps.reach-parts.outputs.later }}
       # 'true' when the job order stand-ins must run on this version.
       job-order: ${{ steps.job-order.outputs.run }}
@@ -304,11 +302,9 @@ jobs:
       # (scripts/unit-repeats.ts, REACH_PART_FLOOR), and enough that each holds
       # at most 900 (REACH_PART_SECONDS), so a wide change's reader step ends
       # inside its limit on a slow machine as on a quick one (INF-5493).
-      # reached-tests and reached-tests-parts run
-      # the first four at once; this step names any past them, which
-      # reached-tests-wide-parts starts when this job ends. A few seconds,
-      # before the typecheck, so a typecheck or lint failure still lets every
-      # part run.
+      # Only pull requests and branches without a readable journeys list
+      # use this count. Count before typecheck so its failure cannot hide
+      # a selected wide part.
       - name: Count the parts of the tests a change reaches
         id: reach-parts
         if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && steps.base.outputs.batch == '' }}
@@ -417,30 +413,17 @@ jobs:
       # several Vitest runs one after another, each with fresh workers, so an
       # in-memory worker's memory stays inside this runner's (INF-4163).
       # A selection holding more measured time than one part runs here only
-      # its first part, and reached-tests-parts and reached-tests-wide-parts run
-      # the others (INF-5493).
+      # its first part; the other reader machines divide the rest (INF-5493).
       - name: Unit, integration and browser tests that read a changed file
         if: ${{ steps.base.outputs.batch == '' }}
         run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part 1 --end-history --run
         timeout-minutes: 60
 
-  # The browser layer (docs/testing.md, "The browser layer"): every browser
-  # file, in three groups on three machines, when the version touches the
-  # renderer or its browser tests; otherwise reached-tests runs the browser
-  # files that read a changed file. It starts beside the other jobs on every
-  # change, so the browser tests no longer wait for the tests a change
-  # reaches on one machine (INF-7808's velocity review, the captain's pick
-  # "Run every browser test in its own job, beside the branch check's other
-  # jobs"); a change that does not touch them stops each group after its
-  # paths step. One job took a median 8.4 minutes and ended 11 of 28 checks
-  # that ran it, so the files split three ways by their measured times
-  # (tests/helpers/timeBalancedSequencer.ts), each group about four minutes
-  # with its minute of setup (INF-9365's velocity review, the
-  # captain's pick "Split the browser tests into three jobs beside the
-  # others"). A requested sweep runs them in unit-tests, and the swept batch
-  # on every approved change.
+  # The browser layer stays in three independently required groups. A pull
+  # request has no journeys list, so it starts them before choosing paths.
   browser-tests:
-    if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'infinitary-batch/') && github.event.pull_request.head.repo.full_name == github.repository && github.base_ref == github.event.repository.default_branch) }}
+    needs: journeys-list
+    if: ${{ !cancelled() && (github.event_name != 'workflow_dispatch' || inputs.branch_check) && !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'infinitary-batch/') && github.event.pull_request.head.repo.full_name == github.repository && github.base_ref == github.event.repository.default_branch) && (github.event_name == 'pull_request' || needs.journeys-list.outputs.reader-parts == '' || needs.journeys-list.outputs.browser != 'false') }}
     name: ${{ format('{0} · Browser tests (Linux; group {1}/{2})', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request', matrix.group, strategy.job-total) }}
     # An outside contributor's pull request takes hosted Ubuntu before any variable.
     runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
@@ -497,19 +480,9 @@ jobs:
           GROUPS: ${{ strategy.job-total }}
         timeout-minutes: 30
 
-  # The parts past the first of the tests a change reaches, one machine per
-  # part (INF-5493): a change to the shared orchestrator and forge files
-  # reached 334 files, which one machine ran in about 20 minutes and, on a
-  # slower one, not inside the step's 30. Parts 2 to 8
-  # (scripts/unit-repeats.ts, REACH_PARTS_AT_ONCE) start beside the first,
-  # with no `needs` (INF-8593's velocity review, the captain's pick "Start
-  # later test parts together with part 1", and INF-10719's, "start
-  # branch-check parts 5 to 8 with 2 to 4"): each finds the change's base,
-  # installs and counts the parts itself, and ends there when the version
-  # needs fewer, about a minute, as a change whose tests hold under 240
-  # measured seconds does (REACH_PART_FLOOR). It skips with
-  # reached-tests, and on a branch built on a batch's version stops after
-  # its base step.
+  # Start parts 2–4 beside part 1. Pull requests still start parts 5–8
+  # here because they do not run journeys-list. Each machine checks whether
+  # its part exists before installing Chromium and running tests.
   reached-tests-parts:
     if: ${{ (github.event_name != 'workflow_dispatch' || inputs.branch_check) && !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'infinitary-batch/') && github.event.pull_request.head.repo.full_name == github.repository && github.base_ref == github.event.repository.default_branch) }}
     name: ${{ format('{0} · Tests a change reaches (Linux; part {1})', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request', matrix.part) }}
@@ -519,7 +492,7 @@ jobs:
       # Every part runs, so one push shows each failing reader.
       fail-fast: false
       matrix:
-        part: [2, 3, 4, 5, 6, 7, 8]
+        part: ${{ fromJSON(github.event_name == 'pull_request' && '[2,3,4,5,6,7,8]' || '[2,3,4]') }}
     steps:
       # The code checks' two checkout steps, which say why.
       - *pull-request-checkout
@@ -576,23 +549,18 @@ jobs:
         run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --end-history --run
         timeout-minutes: 60
 
-  # The parts past REACH_PARTS_AT_ONCE of the tests a change reaches, when
-  # the code checks counted more (INF-5493), one machine per part. Each runs
-  # the part its matrix names, failing if it counts the parts otherwise. It
-  # skips with the code checks, on a request that names no branch_check, on
-  # a branch built on a batch's version and on a change whose tests the
-  # parts above hold, which is nearly all.
-  reached-tests-wide-parts:
-    needs: code-checks
-    if: ${{ !cancelled() && needs.code-checks.outputs.reach-parts != '' }}
-    name: ${{ format('{0} · Tests a change reaches (Linux; part {1}/{2})', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request', matrix.part, matrix.parts) }}
-    # An outside contributor's pull request takes hosted Ubuntu before any variable.
-    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+  # Parts 5 and up normally start here. An absent list starts 5–8 and
+  # leaves any overflow to the same independent count that pull requests use.
+  reached-tests-later-parts:
+    needs: journeys-list
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch' && inputs.branch_check) && (needs.journeys-list.outputs.reader-parts != '[]' || needs.journeys-list.outputs.browser == '') }}
+    name: ${{ format('{0} · Tests a change reaches (Linux; part {1})', github.event_name == 'push' && 'Branch push' || 'Manual request', matrix.part > 8 && format('{0}/{1}', matrix.part, matrix.parts) || matrix.part) }}
+    runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.code-checks.outputs.reach-parts) }}
-    steps:
+        include: ${{ fromJSON(needs.journeys-list.outputs.browser != '' && needs.journeys-list.outputs.reader-parts || '[{"part":5,"spec":"5?"},{"part":6,"spec":"6?"},{"part":7,"spec":"7?"},{"part":8,"spec":"8?"}]') }}
+    steps: &selected-reader-steps
       # The code checks' two checkout steps, which say why.
       - *pull-request-checkout
       - *branch-checkout
@@ -635,9 +603,23 @@ jobs:
       - name: Unit, integration and browser tests that read a changed file
         if: ${{ steps.base.outputs.batch == '' }}
         env:
-          PART: ${{ matrix.part }}/${{ matrix.parts }}
+          PART: ${{ matrix.spec || format('{0}/{1}', matrix.part, matrix.parts) }}
         run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --part "$PART" --end-history --run
         timeout-minutes: 60
+
+  # Pull requests keep the code checks' wide matrix. On a branch with no
+  # list use that count too, or run the whole tail if neither count made it
+  # out (a known empty count is distinct from a missing one).
+  reached-tests-wide-parts:
+    needs: [code-checks, journeys-list]
+    if: ${{ !cancelled() && (github.event_name == 'pull_request' && needs.code-checks.outputs.reach-parts != '' && needs.code-checks.outputs.reach-parts != '[]' || (github.event_name == 'push' || github.event_name == 'workflow_dispatch' && inputs.branch_check) && (needs.journeys-list.outputs.reader-parts == '' || needs.journeys-list.outputs.browser == '') && needs.code-checks.outputs.reach-parts != '[]') }}
+    name: ${{ format('{0} · Tests a change reaches (Linux; part {1})', github.event_name == 'pull_request' && 'Pull request' || github.event_name == 'push' && 'Branch push' || 'Manual request', matrix.parts && format('{0}/{1}', matrix.part, matrix.parts) || '9 and later') }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'ubuntu-24.04' || fromJSON(vars.LINUX_QUEUES || '{}').typecheck || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.code-checks.outputs.reach-parts || '[{"part":9,"spec":"9+"}]') }}
+    steps: *selected-reader-steps
 
   # The job order stand-ins (docs/testing/job-order.md):
   # GitHub decides which jobs of release.yml and batch-checks.yml start, from
@@ -1114,6 +1096,10 @@ jobs:
       # earlier pass holds.
       packages: ${{ steps.packages.outputs.packages }}
       packages-head: ${{ steps.packages.outputs.packages-head }}
+      # An absent selection is not an empty selection. Batch-based branches
+      # explicitly defer these tests to the batch, as their steps already do.
+      reader-parts: ${{ steps.base.outputs.batch != '' && '[]' || steps.windows-tests.outputs.reader-parts }}
+      browser: ${{ steps.base.outputs.batch != '' && 'false' || steps.windows-tests.outputs.browser }}
       # The Windows-only test files the change reaches, which windows-tests
       # runs; empty when it reaches none.
       windows-tests: ${{ steps.windows-tests.outputs.tests }}
@@ -1170,13 +1156,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: node scripts/journey-status.ts branch --base "$CHANGE_BASE"
-      # The selected test files windows.yml's tests job runs, whose Windows
-      # cases skip on Linux, for windows-tests. Here, in the short job, so
-      # the Windows machine starts without waiting for the code checks.
+      # Count the deferred Linux parts in the same selection pass as the
+      # Windows list, rather than scan the test graph twice.
       - name: Windows-only tests the change reaches
         id: windows-tests
         if: ${{ steps.base.outputs.batch == '' }}
-        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --windows
+        run: node scripts/unit-repeats.ts --reach --base "$CHANGE_BASE" --windows --branch-parts
       # journeys.yml's own chooser's steps, on the list above, with the inputs
       # the `journeys` job's call passes it.
       - id: place
@@ -1301,7 +1286,7 @@ jobs:
   # (scripts/linux-package-status.ts), last like hold-for-journeys, so the
   # check watch wakes a waiting crewmate once.
   hold-for-packages:
-    needs: [code-checks, journeys-list, reached-tests, reached-tests-parts, reached-tests-wide-parts, browser-tests, build, journeys, windows-tests]
+    needs: [code-checks, journeys-list, reached-tests, reached-tests-parts, reached-tests-later-parts, reached-tests-wide-parts, browser-tests, build, journeys, windows-tests]
     if: ${{ !cancelled() && needs.journeys-list.outputs.packages != '' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     name: ${{ github.event_name == 'push' && 'Branch push · Hold for the Linux packages the change requests' || 'Manual request · Hold for the Linux packages the change requests' }}
     runs-on: ${{ fromJSON(vars.LINUX_QUEUES || '{}').light_gate || vars.LINUX_RUNNER || 'ubuntu-24.04' }}
@@ -1344,7 +1329,7 @@ jobs:
   # doesn't wait for a machine only to read that; without that word it reads
   # the status again first, so a covering request's success stays.
   hold-for-journeys:
-    needs: [code-checks, journeys-list, reached-tests, reached-tests-parts, reached-tests-wide-parts, browser-tests, build, journeys, windows-tests]
+    needs: [code-checks, journeys-list, reached-tests, reached-tests-parts, reached-tests-later-parts, reached-tests-wide-parts, browser-tests, build, journeys, windows-tests]
     if: ${{ !cancelled() && needs.journeys-list.outputs.journeys != '' && needs.journeys.outputs.proved != 'true' && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
     name: ${{ github.event_name == 'push' && 'Branch push · Hold for the journeys the change requests' || 'Manual request · Hold for the journeys the change requests' }}
     # Two API calls with no checkout, as journeys.yml's mark job.

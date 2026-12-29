@@ -560,9 +560,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   `tests/helpers/shardTimings.json` for a unit file and `tests/helpers/reachTimings.json` for an integration,
   browser or probe file,
   and a file neither measured weighs a typical one (`docs/test-cohorts.md`).
-  `reached-tests` runs the first part and `reached-tests-parts` parts 2 to `REACH_PARTS_AT_ONCE` (8), each on its own machine, all starting at once beside the branch check's other jobs; each later part's machine counts the parts itself right after its install and ends there when the change needs fewer, which takes about a minute (INF-8593's velocity review, the captain's pick "Start later test parts together with part 1"; INF-10719's, "start branch-check parts 5 to 8 with 2 to 4").
-  Only a selection of more than four parts of `REACH_PART_SECONDS` takes parts 5 to 8.
-  The code checks job counts the parts too, right after its install, and `reached-tests-wide-parts` runs each part past the eighth on its own machine once the code checks end; a machine that counts the parts otherwise than the code checks fails.
+  Parts 1 to 4 start at once; the [branch-check runner schedule](testing/branch-check-runner-schedule.md) says which later parts start and when.
   An in-memory worker (`pure`, `unit`, `isolate: false`) keeps what each file it ran leaves behind until its run ends, so one run of a wide selection can use most of the memory of the check's runner, which has 7.9 GB and no swap.
   For the same reason the in-memory cohorts start no more workers than the runner's memory holds, as well as no more than its cores (`docs/test-cohorts.md`).
   An integration worker holds the programs its file starts as well, the quick check's among them, so the `integration` cohort also starts no more workers than the runner's memory holds: two on the 2-core, 8 GB Linux places, where four left as little as 278 MiB free and a SIGKILL, most likely from the kernel's out-of-memory killer, ended Vitest's own process (INF-5632).
@@ -596,7 +594,7 @@ Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.
   and runs the eslint adherence lint on a plain request;
   `reached-tests` runs the tests a change reaches,
   `reached-tests-parts` parts 2 to 4 of a wide change's,
-  and `reached-tests-wide-parts` any past those;
+  and the later-parts jobs any past those ("What a pull request runs");
   `browser-tests` runs every browser test in three groups when the change touches the renderer or its browser tests;
   `build` runs the build and,
   on pull requests,
@@ -2021,16 +2019,11 @@ It checks that the client runs its tier's hooks in a crewmate's session, so a ho
 ## What a pull request runs
 
 A change's version runs one check, `ci.yml`'s branch check (INF-2915's plan, the captain's direction B with the light profile): each push of a task's branch starts it, and so does a pull request ("A pushed branch").
-The check is three jobs that start together and run side by side, each from its own install, so the longest of them sets the check's time instead of their sum (INF-5577's review, the captain's pick "Split the branch check into three jobs that run side by side"): `code-checks` runs the release notes check, the size headroom ("The size check's warning line"), the phone contract flag, the typecheck and `pnpm check`, and checks the Tailscale helper when its paths change; `reached-tests` runs the tests a change reaches; `build` runs the build and the critical path.
-A fourth, `browser-tests`, starts beside them and runs every browser test when the change touches the renderer or its browser tests, so they no longer wait behind the tests a change reaches on one machine; otherwise it stops after its paths step, within about a minute (INF-7808's velocity review, the captain's pick "Run every browser test in its own job, beside the branch check's other jobs").
-On a pushed branch it runs as three groups on machines of their own,
-each about a third of the browser files' measured time (`tests/helpers/timeBalancedSequencer.ts`),
-since one job took a median 8.4 minutes and ended 11 of the 28 sampled checks it ran in (INF-9365's velocity review,
-the captain's pick "Split the browser tests into three jobs beside the others");
-the sweep uses the same balance across two groups.
-A change whose tests fill more than one part runs its later parts a machine each ("Notes", INF-5493): `reached-tests-parts` starts parts 2 to 4 beside the other jobs on every change, and each ends after its install when the change needs fewer, as a change whose tests hold under 240 measured seconds does; `reached-tests-wide-parts` runs any part past the fourth once `code-checks` has counted them.
+`code-checks`, `reached-tests` and `build` start together from separate installs (INF-5577); they run the code checks below, the tests a change reaches, and the build and critical path, respectively.
+The [branch-check runner schedule](testing/branch-check-runner-schedule.md) covers the three browser groups and the later reached-test parts.
 On a pushed branch, `windows-tests` runs the Windows-only tests the change reaches, the files `windows.yml`'s `tests` job runs, one entry each in `.github/windows-tests/` (`scripts/windows-paths.ts`, `windowsOnlyTests`), since their Windows cases skip on Linux: `journeys-list` lists them (`node scripts/unit-repeats.ts --reach --windows`) and the job calls `windows.yml` with `tests`, which runs only those files on the Windows the batch runs them on and builds no installer; a change that reaches none skips it (INF-16142's fix 3: a change broke `src/core/policy/readPolicy.registry.integration.test.ts`, passed its branch check with every Windows case skipped, and held its batch 34.6 minutes).
-All four run on GitHub's hosted `ubuntu-24.04`, since `LINUX_QUEUES` names no `typecheck` queue ("Each Linux job's kind", INF-6330's plan); an outside contributor's pull request takes hosted Ubuntu whatever the variables say (`docs/public-ci.md`, "Outside contributors").
+With no `typecheck` queue ("Each Linux job's kind", INF-6330), those Linux jobs use hosted `ubuntu-24.04`.
+Outside pull requests always use hosted Ubuntu (`docs/public-ci.md`, "Outside contributors").
 Its steps keep what caught problems on pull requests and leave the rest to the swept batch, which runs everything on each approved change before it reaches `main` ("The swept batch").
 Every version runs the release notes check,
 the size headroom,
@@ -3073,7 +3066,7 @@ The fresh-start sweep runs alone only the later tests of a file that shares one 
 | `gate` | `journeys.yml`'s `choose-journeys`, and `phone.yml`'s `request` on a request (the phone release's call names hosted `ubuntu-24.04`), the two choosers a Mac job waits on (INF-5387's plan, piece 1) | `LINUX_RUNNER` with `-gate` |
 | `checks` | `verify.yml`'s `linux-checks` lane and its Linux test groups (`linux-tests`) | `LINUX_RUNNER` |
 | `journeys` | `source-journeys.yml`'s `source-desktop`, the app journeys a request, an alpha or the swept batch runs on Linux, unless the caller asks for hosted or a request's part or a full sweep's group holds a journey whose far computer is this one: a queue whose places are the PC's Linux places first and then each compute Mac's arm64 Linux guest, which takes the job only while no PC place can | `LINUX_RUNNER` |
-| `typecheck` | `ci.yml`'s `code-checks`, `reached-tests`, `reached-tests-parts`, `reached-tests-wide-parts`, `browser-tests` and `build`, the branch check, and its `edited-rounds-list` and `edited-rounds`; the project's own home names no queue for it, so it runs on hosted Ubuntu like the other Linux jobs: on hosted four-processor Ubuntu its steps take about as long as on the project's own Linux places (INF-6330's plan) | `LINUX_RUNNER` |
+| `typecheck` | `ci.yml`'s `code-checks`, `reached-tests`, `reached-tests-parts`, `reached-tests-later-parts`, `reached-tests-wide-parts`, `browser-tests` and `build`, the branch check, and its `edited-rounds-list` and `edited-rounds`; the project's own home names no queue for it, so it runs on hosted Ubuntu like the other Linux jobs: on hosted four-processor Ubuntu its steps take about as long as on the project's own Linux places (INF-6330's plan) | `LINUX_RUNNER` |
 
 ### Each Mac job's kind and size
 
