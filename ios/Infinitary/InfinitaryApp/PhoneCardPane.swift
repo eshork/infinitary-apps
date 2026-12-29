@@ -666,7 +666,7 @@ struct PhoneCardPane: View {
                         if typingOverflows { Color.clear.frame(height: PhoneTyping.margin).allowsHitTesting(false) }
                     }
                     .coordinateSpace(.named(Self.contentSpace))
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { labLog("content \($0) foot=\(footHeight) body=\(host.height) facts=\(factsHost?.height ?? -1)"); contentHeight = $0 }
                 }
                 .frame(maxHeight: contentHeight > 0 ? contentHeight : nil)
                 // The room comes from the scroller's own height: as a new card's pager took its row, `ScrollGeometry` gave

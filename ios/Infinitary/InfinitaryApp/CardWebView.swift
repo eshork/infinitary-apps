@@ -323,6 +323,7 @@ import SwiftUI
     /// The device's Text Size: a body not yet mounted takes it with its mount, and a shown one redraws at it in place.
     func updateTextScale(_ scale: Double) {
         guard scale != textScale else { return }
+        labLog("scale \(part) \(textScale) -> \(scale) trait=\(view?.traitCollection.preferredContentSizeCategory.rawValue ?? "") window=\(view?.window?.traitCollection.preferredContentSizeCategory.rawValue ?? "none")")
         textScale = scale
         view?.callAsyncJavaScript("window.phoneCard?.textScale(value)", arguments: ["value": scale], in: nil, in: .page, completionHandler: nil)
     }
@@ -522,6 +523,7 @@ import SwiftUI
         case "drawn":
             let drawnHeight = max(48, min(100_000, payload["height"].numeric ?? 48))
             bodyHeight = drawnHeight
+            labLog("drawn \(part) h=\(drawnHeight) scale=\(textScale) w=\(view?.bounds.width ?? -1) zoom=\(view?.scrollView.zoomScale ?? -1) trait=\(view?.traitCollection.preferredContentSizeCategory.rawValue ?? "")")
             if heightLag > 0 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + heightLag) { [weak self] in self?.height = drawnHeight }
             } else { height = drawnHeight }
