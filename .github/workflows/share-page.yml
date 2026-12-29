@@ -26,7 +26,6 @@ on:
       - "tests/browser/frameFocusPage.ts"
       - "src/shared/i18n/*.ts"
       - "src/shared/i18n/messages/*/card.json"
-      - "src/shared/i18n/messages/*/command.json"
       - "src/shared/i18n/messages/*/share.json"
       - "scripts/generate-messages.ts"
       - "src/shared/linkify.ts"
