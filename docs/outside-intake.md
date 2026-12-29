@@ -1637,6 +1637,9 @@ Just before each start it reads GitHub again and starts the version only while a
 
 A version it may not start yet waits for a later look, which needs nothing from anyone.
 A new push needs a new review and a new pass.
+When room opens, the version whose review passed it first starts first, whatever its pull request number.
+One that may not start even then, such as one whose author has another version running, holds back no other.
+Passing the same version again keeps its place; a pass after a later triage mark other than `accepted`, or on a new version, joins the end of the line.
 
 **A version that changes `.github/`** starts on the maintainer's click on the review's run card ("The review").
 
