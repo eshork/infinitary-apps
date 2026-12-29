@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { changedPaths, PROBE_FILES } from "./affected-probes.ts";
+import { catalogPatch } from "./catalog-reach.ts";
 import { choosingTurnFolder, takeChoosingTurn } from "./choosing-turn.ts";
 import {
   mayAskLine,
@@ -126,9 +127,10 @@ export function selectLocalUnits(
   changed: readonly string[],
   root = ROOT,
   lockfilePatch = "",
+  catalogDiff = "",
 ): LocalPick {
   const edited = selectRepeats(changed, (file) => existsSync(join(root, file)));
-  const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch);
+  const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch, undefined, catalogDiff);
   const once = readers.filter((file) => MAC_LISTED.has(file));
   const repeat = edited.repeat.filter((file) => linuxCannotProve(file, root) !== undefined);
   return {
@@ -179,6 +181,7 @@ export function selectLinuxReach(
   changed: readonly string[],
   root = ROOT,
   lockfilePatch = "",
+  catalogDiff = "",
 ): LinuxReach {
   // The paths step's own verdict on the same change (scripts/pr-paths.ts).
   // This list leaves out a rename's old path, which that step reads too, so
@@ -187,7 +190,7 @@ export function selectLinuxReach(
   const reach: LinuxReach = { run: [], repeat: [], elsewhere: [], windows: [] };
   const windowsListed = windowsOnly(root);
   const edited = new Set(selectRepeats(changed, (file) => existsSync(join(root, file))).repeat);
-  const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch);
+  const readers = directUnitReach(changed, unitFiles(root), root, lockfilePatch, undefined, catalogDiff);
   for (const file of [...new Set([...edited, ...readers])].toSorted()) {
     if (windowsListed.has(file)) reach.windows.push(file);
     // Linux runs every file, a Mac-listed one's portable cases included
@@ -782,9 +785,10 @@ async function main(): Promise<void> {
         { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
       )
     : "";
+  const catalogDiff = catalogPatch(changed, [`${base}...${comparedHead}`], root);
   const owed = args.includes("--owed");
   if (owed || args.includes("--reach")) {
-    const whole = selectLinuxReach(changed, root, lockfilePatch);
+    const whole = selectLinuxReach(changed, root, lockfilePatch, catalogDiff);
     const reach = owed ? owedRounds(whole) : whole;
     const { run, repeat, elsewhere, windows } = reach;
     const branchParts = args.includes("--branch-parts");
@@ -909,7 +913,7 @@ async function main(): Promise<void> {
     args.includes("--run") && !ownHoldPayload() && mayAskLine() && process.execve
       ? await takeChoosingTurn(choosingTurnFolder(ROOT))
       : undefined;
-  const whole = selectLocalUnits(changed, ROOT, lockfilePatch);
+  const whole = selectLocalUnits(changed, ROOT, lockfilePatch, catalogDiff);
   const shard = args.includes("--shard") ? value("--shard", "") : undefined;
   const workers = args.includes("--workers") ? value("--workers", "") : undefined;
   // The tree as the run starts: an edit made while it runs differs from it, so the next run runs what that edit reaches.
@@ -977,7 +981,9 @@ function sinceKeptPass(
           whole,
           kept,
           since,
-          (paths) => directUnitReach(paths, unitFiles(ROOT), ROOT),
+          (paths) => directUnitReach(
+            paths, unitFiles(ROOT), ROOT, "", undefined, catalogPatch(paths, [kept.tree, tree], ROOT),
+          ),
           wholeRunFiles(ROOT),
         );
   if (narrowed.kind === "whole")

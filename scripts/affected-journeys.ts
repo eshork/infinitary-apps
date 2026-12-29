@@ -202,15 +202,39 @@ const HOST_CARD_PATHS = [
 export const FALLBACKS: readonly { paths: readonly string[]; specs: readonly string[]; request?: true }[] = [
   {
     // The Dec 21 audit (INF-16338): faults the swept batch caught in journeys no import
-    // reaches from these files. Outside intake's work items (INF-14355).
+    // reaches from these files. Outside intake files work items (INF-14355) and
+    // sets their merge autonomy (INF-16585, Dec 28 audit).
     paths: ["src/core/orchestrator/intake.ts"],
-    specs: ["outside-work-items.spec.ts"],
+    specs: ["outside-work-items.spec.ts", "autonomy.spec.ts"],
     request: true,
   },
   {
-    // The crew camera journeys read the saved preferences as the app applies them (INF-14939).
+    // The app applies these saved preferences in the crew camera (INF-14939)
+    // and in browser and Google account sign-ins (INF-16015, Dec 28 audit).
     paths: ["src/shared/preferences.ts"],
-    specs: ["crew-camera-keys.spec.ts", "crew-camera-cursor.spec.ts"],
+    specs: [
+      "crew-camera-keys.spec.ts",
+      "crew-camera-cursor.spec.ts",
+      "task-browser-sign-ins.spec.ts",
+      "integrations-google-accounts.spec.ts",
+    ],
+    request: true,
+  },
+  {
+    // The launch helper is over the importer cap; these two journeys exercise the
+    // setup that broke in INF-16587 (Dec 28 audit).
+    paths: ["tests/e2e/launch.ts"],
+    specs: ["task-browser-booking.spec.ts", "tailscale.spec.ts"],
+    request: true,
+  },
+  {
+    paths: ["src/renderer/src/settings/UpdateChannelRow.tsx"],
+    specs: ["update-channels.spec.ts"],
+    request: true,
+  },
+  {
+    paths: ["src/renderer/src/cards/cardReadingPlace.ts"],
+    specs: ["card-reading-place.spec.ts"],
     request: true,
   },
   {
