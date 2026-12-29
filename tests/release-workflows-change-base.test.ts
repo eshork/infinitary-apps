@@ -659,6 +659,44 @@ describe("the change's base (ci.yml)", () => {
     expect(await changeBase()).toMatchObject({ env: `CHANGE_BASE=${left}`, output: "" });
   });
 
+  // The weekly CI audit's approved base-downloads option: a ref advertised by
+  // the remote is not evidence of ancestry, and asking Git must stay local.
+  it("checks advertised practice versions locally in a blobless checkout", async () => {
+    const repo = scratch();
+    const { git, commit, changeBase, dir } = repo;
+    const left = commit("docs/testing.md", "where the branch left main\n");
+    const first = practiceOn(repo, left, ["docs/checks.md"]);
+    const second = practiceOn(repo, left, ["docs/release.md"], "refs/infinitary/practice/other");
+    for (const setting of ["uploadpack.allowFilter", "uploadpack.allowAnySHA1InWant"])
+      git("--git-dir", join(dir, "origin.git"), "config", setting, "true");
+    const host = await startGitHttpHost(() => true);
+    onTestFinished(() => host.close());
+    host.setRoot(dir);
+    const api = await standIn({ runs: [] });
+
+    const cases = [
+      { branch: "ordinary", parent: left, output: "" },
+      { branch: "first-rebuild", parent: first, output: `batch=${first}` },
+      { branch: "second-rebuild", parent: second, output: `batch=${second}` },
+    ];
+    for (const { branch, parent, output } of cases) {
+      git("checkout", "-q", "-b", `inf/${branch}`, parent);
+      commit("docs/branch-check.md");
+      const before = host.seen.length;
+      const result = await changeBase(api, "push", "20", {
+        origin: `${host.origin}/origin.git`,
+        serverUrl: host.origin,
+      });
+      expect(result, branch).toMatchObject({ env: `CHANGE_BASE=${parent}`, output });
+      const wanted = host.seen
+        .slice(before)
+        .flatMap(({ body }) =>
+          Array.from(body.toString().matchAll(/want ([0-9a-f]+)/g), ([, sha]) => sha),
+        );
+      expect(wanted, branch).toEqual([]);
+    }
+  });
+
   /** A ci.yml run GitHub recorded for a push of a branch of this repository at the commit given. */
   const pushRun = (sha: string, branch: string): Run => ({
     id: nextRun++,
