@@ -222,156 +222,56 @@ async function underway(
   return view;
 }
 
-const SIDE = process.env.INFINITARY_PICTURE_SIDE ?? "after";
-const problems: string[] = [];
-const file = (name: string) => test.info().outputPath(`${name}-${SIDE}.png`);
-/** The view as it stands 0.6 s after a press, with the link carrying nothing. */
-async function shoot(page: Page, name: string, region?: ReturnType<typeof pin>): Promise<void> {
-  await page.waitForTimeout(600);
-  if (!region) return void (await windowShot(page, file(name)));
-  try {
-    await regionShot(region, file(name));
-  } catch (error) {
-    problems.push(`${name}: ${String(error).split("\n")[0]}`);
-    await windowShot(page, file(name));
-  }
-}
-async function view1(two: Awaited<ReturnType<typeof harbour>>, name: string, run: () => Promise<void>) {
-  try {
-    await run();
-  } catch (error) {
-    problems.push(`${name}: ${String(error).slice(0, 400)}`);
-    await windowShot(two.page, file(`${name}-stopped`)).catch(() => {});
-  } finally {
-    two.link.release();
-    await two.page.waitForTimeout(2500);
-  }
-}
-const panel = (page: Page) => page.locator('[data-side-panel="now"]');
-const size = { width: 1280, height: 860 };
 
-test("pictures of the talk", async () => {
-  test.setTimeout(400_000);
-  const two = await harbour([held("survey", "Survey the reef")]);
-  const { page, link } = two;
-  const prompt = promptInput(page);
-  const strip = page.locator("[data-last-turn]");
-  await resizeWindow(two.view.app, page, size);
-  try {
-    await view1(two, "message-sent", async () => {
+for (const [at, wait] of [0, 0, 0, 1500, 1500, 4000].entries()) {
+  test(`probe ${at} after ${wait} ms`, async () => {
+    test.setTimeout(240_000);
+    const two = await harbour([]);
+    const { page, link } = two;
+    const prompt = promptInput(page);
+    try {
       await prompt.fill("Good morning");
       await prompt.press("Enter");
       await expect(mateBubble(page)).toHaveAttribute("data-state", "reply", { timeout: 30_000 });
+      await page.waitForTimeout(wait);
       link.hold("to the home");
+      await page.evaluate(() => {
+        const log: string[] = [];
+        const ids = new WeakMap<Element, number>();
+        let count = 0;
+        const id = (el: Element) => {
+          if (!ids.has(el)) ids.set(el, ++count);
+          return ids.get(el);
+        };
+        const from = performance.now();
+        let last = "";
+        const look = () => {
+          const now = [...document.querySelectorAll("[data-last-turn] [data-round]")]
+            .map((slot) => {
+              const said = slot.querySelector<HTMLElement>(".row.mate .said");
+              const style = said && getComputedStyle(said);
+              const line = slot.querySelector("[data-last-turn-bubble=firstmate]");
+              return `${slot.getAttribute("data-round")}#${id(slot)} ${line?.getAttribute("data-state")} said#${said ? id(said) : "-"} ${style ? Number(style.opacity).toFixed(2) : "-"} leaving=${said?.hasAttribute("data-leaving")} "${said?.textContent}"`;
+            })
+            .join(" | ");
+          if (now !== last) log.push(`${(performance.now() - from).toFixed(0)} ${now}`);
+          last = now;
+          if (performance.now() - from < 5000) requestAnimationFrame(look);
+        };
+        look();
+        (window as unknown as { probe: string[] }).probe = log;
+      });
       await prompt.fill(WORDS);
       await prompt.press("Enter");
-      await shoot(page, "message-sent");
-    });
-    await expect.poll(async () => (await heard(two.home)).you).toBe(WORDS);
-    await expect(mateBubble(page)).toHaveAttribute("data-state", "reply", { timeout: 30_000 });
-    await view1(two, "message-taken-back", async () => {
-      link.hold("to the home");
-      await yourBubble(page).hover();
-      await revert(page).click();
-      await shoot(page, "message-taken-back", strip);
-    });
-    const crew = await underway(two, "survey");
-    await view1(two, "model-switch", async () => {
-      await showInfo(page);
-      await openPick(page);
-      link.hold("to the home");
-      await menuItem(page, `model:medium:${PICK.key}`).click();
-      await shoot(page, "model-switch");
-    });
-    await view1(two, "crew-line", async () => {
-      await pressKey(recordTab(page, "crewmate"), "Enter");
-      link.hold("to the home");
-      await focusOn(crewComposer(crew));
-      await typeInto(crewComposer(crew), WORDS);
-      await page.keyboard.press("Enter");
-      await shoot(page, "crew-line", crew);
-    });
-    await view1(two, "crew-stop", async () => {
-      link.hold("to the home");
-      await crew.locator("[data-crew-stop]").click();
-      await shoot(page, "crew-stop", crew);
-    });
-  } finally {
-    await two.close();
-  }
-  throw new Error(`Pictures kept. Problems: ${JSON.stringify(problems)}`);
-});
-
-test("pictures of the tasks", async () => {
-  test.setTimeout(500_000);
-  problems.length = 0;
-  const two = await harbour([
-    planned("start", "Chart the harbour"),
-    planned("pin", "Survey the reef"),
-    waiting("move", "Sound the channel"),
-    idle("close", "Fold the chart"),
-    planned("drop", "Coil the lines"),
-    { id: "resume", title: "Mend the sails", status: "interrupted" },
-    planned("away", "Paint the buoy"),
-  ]);
-  const { page, link, key } = two;
-  await resizeWindow(two.view.app, page, size);
-  const board = () => boardEntry(page);
-  try {
-    await openGroup(page, "backlog");
-    await view1(two, "row-pin-start", async () => {
-      link.hold("to the home");
-      await pressInPanel(pin(page, "pin"));
-      await pressKey(start(page, "start"), "Enter");
-      await shoot(page, "row-pin-start", panel(page));
-    });
-    await view1(two, "record-pin-tag", async () => {
-      await openRecord(page, key("move"), "move");
-      await openTags(page);
-      link.hold("to the home");
-      await pressKey(tagItem(page), "Enter");
-      await page.keyboard.press("Escape");
-      await recordPin(page).click();
-      await shoot(page, "record-pin-tag");
-    });
-    await view1(two, "record-continue", async () => {
-      await openRecord(page, key("resume"), "resume");
-      link.hold("to the home");
-      await recordBarButton(page, "next").click();
-      await shoot(page, "record-continue");
-    });
-    await view1(two, "close-as-done", async () => {
-      await openRecord(page, key("close"), "close");
-      await recordCard(page).locator("[data-record-close-done]").click();
-      link.hold("to the home");
-      await pressKey(recordCard(page).locator("[data-record-close-done-confirm]"), "Enter");
-      await shoot(page, "close-as-done");
-    });
-    await view1(two, "drop-task", async () => {
-      await openRecord(page, key("drop"), "drop");
-      await recordBarButton(page, "end").click();
-      link.hold("to the home");
-      await recordBarButton(page, "next").click();
-      await shoot(page, "drop-task");
-    });
-    await view1(two, "board-drag", async () => {
-      await openBoard(two.view.app, page);
-      await pressInBoard(boardViewTab(page, "board"));
-      await expect(boardTile(page, key("move"))).toHaveAttribute("data-board-lane", "backlog");
-      link.hold("to the home");
-      await dragTile(page, key("move"), "queued");
-      await shoot(page, "board-drag");
-    });
-    void board;
-    await view1(two, "row-refused", async () => {
-      await two.without(async () => {
-        await outOfReach(page);
-        await pressInPanel(pin(page, "away"));
-        await shoot(page, "row-refused", panel(page));
-      });
-    });
-  } finally {
-    await two.close();
-  }
-  throw new Error(`Pictures kept. Problems: ${JSON.stringify(problems)}`);
-});
+      await page.waitForTimeout(600);
+      await windowShot(page, test.info().outputPath("at-600.png"));
+      await page.waitForTimeout(4600);
+      await windowShot(page, test.info().outputPath("at-5000.png"));
+      const log = await page.evaluate(() => (window as unknown as { probe: string[] }).probe);
+      console.log(`PROBE wait=${wait}\n${log.map((line) => `PROBE ${line}`).join("\n")}`);
+    } finally {
+      await two.close();
+    }
+    throw new Error("Probe kept");
+  });
+}
