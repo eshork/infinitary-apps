@@ -1,0 +1,236 @@
+name: Cloud settings pictures and checks (temporary)
+# Reads this branch alone, holds no secret and reaches no provider: every
+# provider here is a stand-in. The branch goes once its run is read.
+on:
+  push:
+    branches: [tmp/cloud-settings-pictures]
+permissions:
+  contents: read
+jobs:
+  settings-journey:
+    name: Settings journey, three rounds (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d020d871d2c0266c350b26d18c6fab5955cbff62
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: ./.github/actions/node-headers
+      - uses: ./.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      - uses: ./.github/actions/linux-desktop
+      - run: pnpm build
+      - env:
+          SCREEN: 2560x1600x24
+        run: scripts/on-screen.sh pnpm exec playwright test tests/e2e/cloud-sandboxes.spec.ts tests/e2e/runs-in.spec.ts --no-deps --retries=0 --repeat-each=3 --reporter=list
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: settings-journey
+          path: |
+            test-results
+          if-no-files-found: warn
+          retention-days: 7
+
+  task-journey:
+    name: Cloud task journey on ${{ matrix.runtime }}, three rounds (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        runtime: [docker, podman]
+    env:
+      INFINITARY_CONTAINER_RUNTIME: ${{ matrix.runtime }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d020d871d2c0266c350b26d18c6fab5955cbff62
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: ./.github/actions/node-headers
+      - uses: ./.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      - uses: ./.github/actions/linux-desktop
+      - uses: ./.github/actions/demo-encoder
+      - run: '"$INFINITARY_CONTAINER_RUNTIME" pull docker.io/library/node:24-bookworm'
+      - run: pnpm build
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: .diag
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: /tests/containers/cloud-task.spec.ts
+      - run: mv .diag/tests/containers/cloud-task.spec.ts tests/containers/ && rm -r .diag
+      - run: |
+          Xvfb :99 -screen 0 1920x1200x24 -ac -displayfd 1 > "$RUNNER_TEMP/xvfb-display" &
+          export DISPLAY=:99
+          for _ in $(seq 1 20); do [ -s "$RUNNER_TEMP/xvfb-display" ] && break; sleep 0.5; done
+          pnpm exec playwright test -c playwright.containers.config.ts tests/containers/cloud-task.spec.ts --retries=0 --repeat-each=3
+      - if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: task-journey-${{ matrix.runtime }}
+          path: |
+            test-results/containers
+          if-no-files-found: warn
+          retention-days: 7
+
+  units:
+    name: Unit tests ${{ matrix.set }} (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - set: app
+            files: src/core/environments src/core/routing/router.test.ts src/core/quota/homeQuota.test.ts src/shared/ipc.test.ts src/shared/repos.test.ts src/shared/secrets.test.ts src/core/standIns.test.ts src/core/orchestrator/taskPlacement.test.ts src/core/connection src/core/integrations src/shared/i18n src/core/secrets
+          - set: drivers
+            files: tests/worker-environments src/renderer/src/settings/RunsIn.test.tsx tests/ci-job-names.test.ts tests/release-workflows-runners.test.ts tests/docs-site-languages.test.ts tests/limits.test.ts tests/release-notes.test.ts src/core/storage/cloudSpending.bounded.test.ts
+          - set: tasks
+            files: src/core/orchestrator/taskMoves.computer.test.ts src/core/orchestrator/taskMoves.test.ts src/core/orchestrator/crewSessions.contained.test.ts src/core/orchestrator/crewBrief.contained.integration.test.ts src/core/workspace/taskClone.integration.test.ts src/core/placed
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d020d871d2c0266c350b26d18c6fab5955cbff62
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: ./.github/actions/node-headers
+      - uses: ./.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      # shellcheck disable=SC2086 # one word per test file
+      - env:
+          FILES: ${{ matrix.files }}
+        run: pnpm test $FILES
+      # A move's order against a job's exit is a matter of timing.
+      - if: ${{ !cancelled() && matrix.set == 'tasks' }}
+        run: for round in $(seq 1 10); do echo "round $round"; pnpm test src/core/orchestrator/taskMoves.computer.test.ts || failed=1; done; exit "${failed:-0}"
+
+  code:
+    name: Types and lints (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d020d871d2c0266c350b26d18c6fab5955cbff62
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: ./.github/actions/node-headers
+      - uses: ./.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      - run: pnpm typecheck
+      - if: ${{ !cancelled() }}
+        run: pnpm check
+      - if: ${{ !cancelled() }}
+        run: pnpm lint:adherence
+
+  kit:
+    name: Kit at the stand-in for ${{ matrix.provider }} (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { provider: e2b, template: base }
+          - { provider: boat, template: boat }
+          - { provider: agent37, template: agent37-base }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d020d871d2c0266c350b26d18c6fab5955cbff62
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: ./.github/actions/node-headers
+      - uses: ./.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      - run: docker pull --quiet docker.io/library/node:24-bookworm
+      - env:
+          PROVIDER: ${{ matrix.provider }}
+          TEMPLATE: ${{ matrix.template }}
+          E2B_API_KEY: stand-in-key
+          BOAT_API_KEY: stand-in-key
+          AGENT37_API_KEY: stand-in-key
+        run: |
+          node tests/worker-environments/cloudStandIn.ts docker "$RUNNER_TEMP/bin" > "$RUNNER_TEMP/address" &
+          for _ in $(seq 1 40); do [ -s "$RUNNER_TEMP/address" ] && break; sleep 0.5; done
+          WORKENV_CLOUD_ADDRESS="$(cat "$RUNNER_TEMP/address")"
+          export WORKENV_CLOUD_ADDRESS WORKENV_DRIVER_STATE="$RUNNER_TEMP/state" PATH="$RUNNER_TEMP/bin:$PATH"
+          node worker-environments/kit/run.ts --template "$TEMPLATE" --report "$RUNNER_TEMP/report.json" -- node "$GITHUB_WORKSPACE/worker-environments/drivers/cloud/main.ts" --provider "$PROVIDER"
+
+  relay-kit:
+    name: Kit in a container with BusyBox (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: d020d871d2c0266c350b26d18c6fab5955cbff62
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: ./.github/actions/node-headers
+      - uses: ./.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      - run: node worker-environments/kit/run.ts --report "$RUNNER_TEMP/report.json" -- node "$GITHUB_WORKSPACE/worker-environments/drivers/container/main.ts" --runtime docker
+  disk-on-main:
+    name: The disk recheck test on untouched main (Linux)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: ./.github/actions/pnpm
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: ./.github/actions/node-headers
+      - uses: ./.github/actions/electron-download
+      - run: pnpm install --frozen-lockfile
+        env:
+          NPM_PACKAGE_CONFIG_NODE_GYP_NODEDIR: ${{ env.INFINITARY_NODE_HEADERS }}
+      - run: pnpm test src/core/orchestrator/taskMoves.test.ts src/core/workspace/taskClone.integration.test.ts src/core/placed
+      - if: ${{ !cancelled() }}
+        run: for round in 1 2 3 4 5; do pnpm test src/core/placed || failed=1; done; exit "${failed:-0}"
