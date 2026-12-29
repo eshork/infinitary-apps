@@ -241,7 +241,7 @@ export class CardService {
       cameFromAChange: (taskId) => host.tasks.capture.cameFromAChange(taskId),
       captainRepliedOn: (taskId, by) =>
         host.tasks.graph
-          .startAgainLine(taskId)
+          .startAgainLine(taskId).slice(0, 1)
           .some((task) => host.cardStore.captainRepliedOn(task.id, by)),
       validationCard: (task, cardId) =>
         task.delivery?.liveValidation?.permissions.some((item) => item.decision?.card === cardId) ??

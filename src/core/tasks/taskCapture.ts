@@ -488,10 +488,10 @@ export class TaskCapture {
       const reporter = this.reportOrigin(taskId);
       const from = [...(reporter ? [reporter] : []), ...this.foundOn(taskId)];
       const sameWork = new Set(this.workFrom(taskId, ["retry-of"]));
-      if (from.some((source) => (!sameWork.has(source) && this.ownChange(source)) || walk(source)))
+      if (from.some((source) => this.ownChange(source) || walk(source)))
         return true;
       const [task, dropped] = this.tasks.graph.startAgainLine(taskId);
-      if (dropped && walk(dropped.id)) return true;
+      
       return !!task?.shape?.program_part && !!task.parentId && walk(task.parentId);
     };
     return walk(id);
