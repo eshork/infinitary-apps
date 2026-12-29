@@ -71,7 +71,8 @@
     "sample": 36950,
     "move-reach": 60000,
     "push-doze": 60000,
-    "settings-pages": 247380,
+    "settings-pages": 256114,
+    "settings-community": 118263,
     "call": 94553,
     "big-home": 193320,
     "panels-folded": 146253
@@ -113,7 +114,8 @@
     "keyboard-pinned": 64835,
     "keys": 110000,
     "stylus": 64000,
-    "settings-pages": 271101,
+    "settings-pages": 312565,
+    "settings-community": 132434,
     "call": 86561,
     "big-home": 193353,
     "panels-folded": 196496

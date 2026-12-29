@@ -54,9 +54,12 @@ const requests = {
   runbookApply: "inf:settings:runbooks:apply",
   // An added runbook's Remove, Update and Turn back on, as its row on the computer has them (docs/personal-panels.md, "Updates and withdrawals").
   runbookRemove: "inf:settings:runbooks:remove", addedUpdate: "inf:settings:added:update", addedTurnOn: "inf:settings:added:turn-on",
-  // INF-17153's plan, part phone-community: the public list and its Add, and whether the person's star shows
-  // (docs/personal-panels.md, "In Community"). A phone never sends `inf:star:opened`, so its visits record nothing.
-  listings: "inf:settings:listings:get", listingAdd: "inf:settings:listings:add", star: "inf:star:get",
+  // INF-17153's and INF-19239's plans, parts phone-community and phone-community-tabs: Community's Find, Added and Mine
+  // with their presses, and whether the person's star shows (docs/ios.md, "Community"). A phone never sends
+  // `inf:star:opened`, so its visits record nothing.
+  listingFind: "inf:settings:listings:find", listingAdd: "inf:settings:listings:add", star: "inf:star:get",
+  listingsMine: "inf:settings:listings:mine", share: "inf:settings:share",
+  addedPanels: "inf:settings:added-panels:get", addedPanelRemove: "inf:settings:added-panels:remove",
   // INF-4012's direction 1: the computer's own update, read and started from the phone on any major (src/shared/homeUpdate.ts).
   homeUpdate: "inf:home-update:status", homeUpdateInstall: "inf:home-update:install", homeUpdateLater: "inf:home-update:later",
   // INF-14651's plan, part 2: Check for updates reads the computer's release source now (`home-update-check.md`).
@@ -106,9 +109,10 @@ const changes = Object.entries(requests).filter(([, channel]) => contract.reques
   .map(([name]) => `.${name}`).join(", ");
 const requestEnum = `\npublic enum PhoneRequest: String, Sendable {\n${requestCases}\n    public var changes: Bool {\n        switch self { case ${changes}: true; default: false }\n    }\n}\n`;
 const imageSchema = contract.requests[requests.converse].request.prefixItems[0].anyOf[1].properties;
+const listedWordsMax = contract.requests[requests.listingFind].request.prefixItems[0].properties.words.maxLength;
 // `images` is the riding count, what a box takes from a home that does not list `message-picture-sets`;
 // `messagePictures` is what one message takes in pictures together from a home that does (`PhonePictureBudget`).
-const phoneLimits = (images: number, messagePictures: number) => `\npublic enum PhoneLimits {\n    public static let images = ${images}\n    public static let messagePictures = ${messagePictures}\n    public static let imageBase64 = ${imageSchema.images.items.properties.data.maxLength}\n    public static let text = ${imageSchema.text.maxLength}\n    public static let steer = ${contract.requests[requests.steer].request.prefixItems[1].maxLength}\n    public static let reply = ${contract.requests["inf:cards:reply"].request.prefixItems[1].anyOf.find((part: { type: string }) => part.type === "object").properties.text.maxLength}\n}\n`;
+const phoneLimits = (images: number, messagePictures: number) => `\npublic enum PhoneLimits {\n    public static let images = ${images}\n    public static let messagePictures = ${messagePictures}\n    public static let imageBase64 = ${imageSchema.images.items.properties.data.maxLength}\n    public static let text = ${imageSchema.text.maxLength}\n    public static let steer = ${contract.requests[requests.steer].request.prefixItems[1].maxLength}\n    public static let reply = ${contract.requests["inf:cards:reply"].request.prefixItems[1].anyOf.find((part: { type: string }) => part.type === "object").properties.text.maxLength}\n    public static let listedWords = ${listedWordsMax}\n}\n`;
 const cardRequests = {
   act: "inf:cards:act", close: "inf:cards:close", seen: "inf:cards:seen", seenUpdate: "inf:cards:seen-update",
   thread: "inf:cards:thread", past: "inf:cards:past", reply: "inf:cards:reply",
@@ -266,9 +270,11 @@ try {
   // The phone names a rule's id beside its schedule in a preview only to a home that lists it.
   const automationPreviewRuleChange = "automation-preview-rule";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${automationPreviewRuleChange}.md`))) throw new Error(`No contract change ${automationPreviewRuleChange}`);
-  // The phone reads the shared runbooks and panels, and adds one, only through a home that lists it.
-  const communityListsChange = "community-lists";
-  if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${communityListsChange}.md`))) throw new Error(`No contract change ${communityListsChange}`);
+  // The phone finds shared runbooks and panels, and adds one, only through a home that lists the first; it reads what the
+  // person added and made, and changes either, only through one that lists the second.
+  const communityFindChange = "community-find", communityTabsChange = "community-tabs";
+  for (const change of [communityFindChange, communityTabsChange])
+    if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${change}.md`))) throw new Error(`No contract change ${change}`);
   // The phone lists it, so its home sends the rules a repository's own files declare, with Apply (docs/project-files.md).
   const projectFileRulesChange = "project-file-rules";
   if (!existsSync(join(REPO_ROOT, `src/shared/contract-changes/${projectFileRulesChange}.md`))) throw new Error(`No contract change ${projectFileRulesChange}`);
@@ -468,7 +474,8 @@ public enum PhoneContract {
     public static let crewGroupingNone = ${JSON.stringify(crewGroupingNoneChange)}
     public static let automationSeveralTimes = ${JSON.stringify(automationSeveralTimesChange)}
     public static let automationPreviewRule = ${JSON.stringify(automationPreviewRuleChange)}
-    public static let communityLists = ${JSON.stringify(communityListsChange)}
+    public static let communityFind = ${JSON.stringify(communityFindChange)}
+    public static let communityTabs = ${JSON.stringify(communityTabsChange)}
     public static let projectFileRules = ${JSON.stringify(projectFileRulesChange)}
     public static let integrationUseOn = ${JSON.stringify(integrationUseOnChange)}
     public static let sentPictures = ${JSON.stringify(sentPicturesChange)}
@@ -757,7 +764,7 @@ public enum PhoneContract {
       callVoiceHeldPresses: callVoiceHeldPressesChange, callOutput: callOutputChange, callVoiceCardIds: callVoiceCardIdsChange, callVoiceSections: callVoiceSectionsChange, callBetweenParts: callBetweenPartsChange, callTurns: callTurnsChange, callTurnsKept: CALL_TURNS_KEPT, callLive, callAudioInRate: CALL_AUDIO_IN_RATE, callAudioOutRate: CALL_AUDIO_OUT_RATE,
       takeBackMessage: takeBackChange, ownThemesWorked: ownThemesChange, themeLooks: themeLooksChange, crewGrouping: crewGroupingChange, crewGroupingNone: crewGroupingNoneChange,
       automationSeveralTimes: automationSeveralTimesChange, automationPreviewRule: automationPreviewRuleChange,
-      communityLists: communityListsChange,
+      communityFind: communityFindChange, communityTabs: communityTabsChange,
       projectFileRules: projectFileRulesChange, integrationUseOn: integrationUseOnChange,
       sentPictures: sentPicturesChange, sentFiles: sentFilesChange,
       pictureSets: pictureSetsChange, crewmateTabFiles: crewmateTabFilesChange,
@@ -802,6 +809,7 @@ public enum PhoneContract {
     ["imageBase64", imageSchema.images.items.properties.data.maxLength], ["text", imageSchema.text.maxLength],
     ["steer", contract.requests[requests.steer].request.prefixItems[1].maxLength],
     ["reply", contract.requests["inf:cards:reply"].request.prefixItems[1].anyOf.find((part: { type: string }) => part.type === "object").properties.text.maxLength],
+    ["listedWords", listedWordsMax],
   ].map(([name, value]) => ktConst(name as string, value as number)).join("\n")}\n}\n`;
   const ktGroupRows = Array.from({ length: groups.length / 8 }, (_, row) => "        " + groups.slice(row * 8, row * 8 + 8).map((group) => (group ? ktName(group) : "null")).join(", ")).join(",\n");
   const ktGroups = ktEnum("PhoneTaskGroup", NOW_GROUPS.map((group) => [group, group] as const), {

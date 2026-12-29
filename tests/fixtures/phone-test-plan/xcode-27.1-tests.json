@@ -155,6 +155,7 @@
   "InfinitaryUITests/PhoneJourney/testSecretBringFromPhone",
   "InfinitaryUITests/PhoneJourney/testSecretsApprovals",
   "InfinitaryUITests/PhoneJourney/testSentPicturesAndFiles",
+  "InfinitaryUITests/PhoneJourney/testSettingsCommunity",
   "InfinitaryUITests/PhoneJourney/testSettingsPages",
   "InfinitaryUITests/PhoneJourney/testSeveralComputers",
   "InfinitaryUITests/PhoneJourney/testTakeOverFromThePhone",
