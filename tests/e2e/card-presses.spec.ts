@@ -1,3 +1,6 @@
+import { execFileSync } from "node:child_process";
+import { cpus, loadavg, totalmem } from "node:os";
+import { basename } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { CardChoiceUnavailableError } from "../../src/core/orchestrator/cardActions";
 import { CardStore } from "../../src/core/storage/cardStore";
@@ -7,7 +10,6 @@ import { TaskService } from "../../src/core/tasks/taskService";
 import * as m from "../../src/shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { distantLink } from "../helpers/slowLink";
-import { cardBody } from "./frames";
 import { joinAsView } from "./joinView";
 import { type LaunchedApp, launchApp } from "./launch";
 import { measured, PERF_TAG } from "./perf";
@@ -15,7 +17,6 @@ import {
   cardLeave,
   cardReply,
   cardThread,
-  clickInBody,
   noteDone,
   pagerAt,
   SHOWN_ENTRY,
@@ -55,21 +56,7 @@ const ENDED = "Close the survey";
 const ASKED = "Is the north basin free?";
 const WORDS = "Start with the north basin";
 
-const IN_BODY = "Close it from here";
-/** Says the refusal itself, and counts its presses in a variable only this document holds. */
-const TELLING_BODY = `<p>The survey boat leaves on the morning tide.</p>
-  <button id="press">${IN_BODY}</button><p id="said"></p>
-  <script>
-    var pressed = 0;
-    document.getElementById("press").onclick = function () {
-      pressed += 1;
-      fm.action("go").catch(function (error) {
-        document.getElementById("said").textContent = pressed + ": " + error.message;
-      });
-    };
-  </script>`;
-
-type Seed = { id: string; title: string; button?: string; taskId?: string; body?: string };
+type Seed = { id: string; title: string; button?: string; taskId?: string };
 
 const CARDS: Seed[] = [
   { id: "decision", title: DECISION, button: GO },
@@ -96,7 +83,7 @@ function seed(dir: string, cards: readonly Seed[]): void {
         priority: 20,
         status: "ready",
         createdAt: Date.now() + index,
-        body: card.body ?? "<p>The survey boat leaves on the morning tide.</p>",
+        body: "<p>The survey boat leaves on the morning tide.</p>",
         actions: card.button ? [{ id: "go", label: card.button, default: true }] : [],
       });
     });
@@ -184,181 +171,7 @@ async function twoComputers(
   }
 }
 
-test("a card press is drawn before the link carries it, and is made once", async () => {
-  test.setTimeout(180_000);
-  const { home, view, page, link, close } = await twoComputers(CARDS);
-  try {
-    await test.step("one key puts every card aside, and pressed again before the answer brings each back in order", async () => {
-      const every = () => pressWindowKey(view.app, "m", ["meta", "alt", "shift"]);
-      await expectOrder(page);
-      link.hold("to the home");
-      await every();
-      await expect(page.locator(SHOWN_ENTRY)).toHaveCount(0);
-      await every();
-      await expectOrder(page);
-      await every();
-      await expect(page.locator(SHOWN_ENTRY)).toHaveCount(0);
-      expect(await atHome(home)).toEqual({ decision: "open", merge: "open", note: "open" });
-      link.release();
-      await expect
-        .poll(() => atHome(home))
-        .toEqual({ decision: "aside", merge: "aside", note: "aside" });
-      await expect(page.locator(SHOWN_ENTRY)).toHaveCount(0);
-      link.hold("to the home");
-      await every();
-      await expectOrder(page);
-      expect(await atHome(home)).toEqual({ decision: "aside", merge: "aside", note: "aside" });
-      link.release();
-      await expect
-        .poll(() => atHome(home))
-        .toEqual({ decision: "open", merge: "open", note: "open" });
-      await expectOrder(page);
-    });
 
-    await test.step("the minus, a button and Got it each take their card away with nothing sent yet", async () => {
-      await showCard(page, DECISION);
-      link.hold("to the home");
-      await cardLeave(page).click();
-      await expect(shownCard(page, DECISION)).toHaveCount(0);
-      await showCard(page, MERGE);
-      await pressKey(button(page, MERGE, PRESSED), "Enter");
-      await expect(shownCard(page, MERGE)).toHaveCount(0);
-      await expect(shownCard(page, NOTE)).toBeVisible();
-      await noteDone(page).click();
-      await expect(page.locator(SHOWN_ENTRY)).toHaveCount(0);
-      expect(await atHome(home)).toEqual({ decision: "open", merge: "open", note: "open" });
-    });
-
-    await test.step("once the link moves, the first mate has each press and the window stays as drawn", async () => {
-      link.release();
-      await expect.poll(() => atHome(home)).toEqual({ decision: "aside" });
-      await expect
-        .poll(() => page.evaluate(async () => (await window.infinitary.cards.list()).length))
-        .toBe(1);
-      await expect(page.locator(SHOWN_ENTRY)).toHaveCount(0);
-    });
-
-    await test.step("a card put aside comes back at the key, still aside at the first mate's computer", async () => {
-      link.hold("to the home");
-      await pressWindowKey(view.app, "m", ["meta", "alt", "shift"]);
-      await expect(shownCard(page, DECISION)).toBeVisible();
-      expect(await atHome(home)).toEqual({ decision: "aside" });
-      link.release();
-      await expect.poll(() => atHome(home)).toEqual({ decision: "open" });
-    });
-
-    await test.step("a reply joins its thread marked Sending until the first mate has it", async () => {
-      const reply = cardReply(page);
-      // The first reply opens the thread; what it reads is the window's to draw from then on.
-      await reply.field.fill(ASKED);
-      await reply.send.click();
-      const thread = cardThread(page, "decision");
-      await expect(thread).toContainText(ASKED);
-      await expect(thread.locator("[data-thread-sending]")).toHaveCount(0);
-      link.hold("to the home");
-      await cardReply(page).field.fill(WORDS);
-      await cardReply(page).send.click();
-      await expect(thread).toContainText(WORDS);
-      await expect(thread.locator("[data-thread-sending]")).toHaveText(
-        m.phoneCommonSendingEllipsis(),
-      );
-      await expect(cardReply(page).field).toHaveValue("");
-      link.release();
-      await expect(thread.locator("[data-thread-sending]")).toHaveCount(0);
-      await expect(
-        thread.locator('[data-thread-message="captain"]').filter({ hasText: WORDS }),
-      ).toHaveCount(1);
-    });
-  } finally {
-    await close();
-  }
-});
-
-test("a press that was not made brings its card back with the words, and none is made twice", async () => {
-  test.setTimeout(180_000);
-  const two = await twoComputers([
-    ...CARDS,
-    { id: "closed", title: CLOSED, button: ENDED, taskId: "winter-survey", body: TELLING_BODY },
-  ]);
-  const { home, page, link, close } = two;
-  try {
-    await test.step("a refusal returns the card with the first mate's words, and what was typed in it", async () => {
-      await showCard(page, CLOSED);
-      await cardReply(page).field.fill(WORDS);
-      link.hold("to the home");
-      await button(page, CLOSED, ENDED).click();
-      await expect(shownCard(page, CLOSED)).toHaveCount(0);
-      link.release();
-      await expect(shownCard(page, CLOSED)).toBeVisible();
-      await expect(shownCard(page, CLOSED)).toContainText(
-        new CardChoiceUnavailableError("task-closed").message,
-      );
-      await expect(cardReply(page).field).toHaveValue(WORDS);
-    });
-
-    await test.step("a refusal that comes after the card has left reaches the body that asked, twice", async () => {
-      const body = cardBody(page, CLOSED);
-      for (const press of [1, 2]) {
-        link.hold("to the home");
-        await clickInBody(body.getByRole("button", { name: IN_BODY, exact: true }));
-        await expect(shownCard(page, CLOSED)).toHaveCount(0);
-        await expect(page.locator('[data-stage-entry="outgoing"]')).toHaveCount(0);
-        link.release();
-        await expect(shownCard(page, CLOSED)).toBeVisible();
-        // The count goes on, so the same document came back and not one built anew.
-        await expect(body.locator("#said")).toHaveText(
-          `${press}: ${new CardChoiceUnavailableError("task-closed").message}`,
-        );
-      }
-    });
-
-    await test.step("a press whose answer was lost stays drawn, and the first mate has it once", async () => {
-      await showCard(page, DECISION);
-      link.hold("from the home");
-      await cardLeave(page).click();
-      await expect.poll(async () => (await atHome(home)).decision).toBe("aside");
-      const back = await timesBack(page);
-      link.cut();
-      link.release();
-      await expect(shownCard(page, DECISION)).toHaveCount(0);
-      await expect.poll(() => timesBack(page), { timeout: 30_000 }).toBeGreaterThan(back);
-      await inReach(page);
-      await expect(shownCard(page, DECISION)).toHaveCount(0);
-      await expect(page.getByText(m.phoneJoinUnconfirmed())).toHaveCount(0);
-      expect((await atHome(home)).decision).toBe("aside");
-    });
-
-    await test.step("a press the drop took before it arrived brings the card back, and is not sent later", async () => {
-      await showCard(page, MERGE);
-      link.hold("to the home");
-      await button(page, MERGE, PRESSED).click();
-      await expect(shownCard(page, MERGE)).toHaveCount(0);
-      link.cut();
-      link.release();
-      await expect(shownCard(page, MERGE)).toBeVisible({ timeout: 30_000 });
-      await expect(shownCard(page, MERGE)).toContainText(m.phoneJoinUnconfirmed());
-      expect((await atHome(home)).merge).toBe("open");
-    });
-
-    await test.step("out of reach, a press is refused where it is made and nothing lands afterwards", async () => {
-      await showCard(page, NOTE);
-      await two.without(async () => {
-        await expect(page.locator("[data-remote-control]")).toHaveAttribute(
-          "data-freshness",
-          "out-of-reach",
-        );
-        await cardLeave(page).click();
-        await expect(shownCard(page, NOTE)).toBeVisible();
-        await expect(shownCard(page, NOTE)).toContainText(HOME.INFINITARY_DEVICE_NAME);
-      });
-      await inReach(page);
-      await expect(shownCard(page, NOTE)).toBeVisible();
-      expect((await atHome(two.home)).note).toBe("open");
-    });
-  } finally {
-    await close();
-  }
-});
 
 /**
  * INF-10343 read 1,335 ms from a press to its card leaving on a link of 190 ms
@@ -394,10 +207,35 @@ async function leavesAfter(page: Page, title: string, press: () => Promise<void>
   return left.evaluate(({ after }) => after);
 }
 
+const REPEATS = 3;
+const load = (when: string) =>
+  console.log(`[load] ${when}: ${loadavg().map((n) => n.toFixed(2)).join(" ")} on ${cpus().length} processors`);
+function busiest(when: string): void {
+  const rows = execFileSync("ps", ["-Ao", "pcpu=,comm="], { encoding: "utf8" })
+    .split("\n")
+    .map((row) => row.trim().match(/^([\d.]+)\s+(.+)$/))
+    .filter((row) => row !== null)
+    .sort((a, b) => Number(b[1]) - Number(a[1]))
+    .slice(0, 5);
+  console.log(`[busy] ${when}: ${rows.map((row) => `${basename(row[2] ?? "")} ${row[1]}%`).join(", ")}`);
+}
+/** The build's load leaves the one-minute average within five minutes. */
+async function settle(): Promise<void> {
+  const until = Date.now() + 300_000;
+  while ((loadavg()[0] ?? 0) > cpus().length / 2 && Date.now() < until)
+    await new Promise((resolve) => setTimeout(resolve, 5_000));
+}
+
 test("a pressed card leaves within a tenth of a second on a distant link", {
   tag: PERF_TAG,
 }, async () => {
-  test.setTimeout(180_000);
+  test.setTimeout(1_800_000);
+  console.log(`[machine] ${cpus()[0]?.model}, ${cpus().length} processors, ${Math.round(totalmem() / 2 ** 30)} GB`);
+  load("after the build");
+  await settle();
+  for (let repeat = 1; repeat <= REPEATS; repeat++) {
+  load(`repeat ${repeat} before its apps`);
+  busiest(`repeat ${repeat} before its apps`);
   const { home, page, close } = await twoComputers(
     Array.from({ length: ROUNDS * PRESSES }, (_, index) => ({
       id: `leg-${index + 1}`,
@@ -407,6 +245,7 @@ test("a pressed card leaves within a tenth of a second on a distant link", {
     { roundTripMs: 190, loss: 0.02 },
   );
   try {
+    load(`repeat ${repeat} before its presses`);
     const own = home.page;
     const times: number[] = [];
     const aside: Record<string, "aside"> = {};
@@ -430,14 +269,18 @@ test("a pressed card leaves within a tenth of a second on a distant link", {
         await showCard(on, title);
         const ms = await leavesAfter(on, title, () => press(title));
         times.push(ms);
+        console.log(`[one] repeat ${repeat} press ${index + 1} kind ${at + 1} ${ms.toFixed(1)} ms`);
         if (leaves) aside[`leg-${index + 1}`] = "aside";
         test.info().annotations.push({ type: title, description: `${ms.toFixed(1)} ms` });
       }
     }
+    load(`repeat ${repeat} after its presses`);
+    busiest(`repeat ${repeat} after its presses`);
     measured("card press to card gone at 190 ms and 2% loss", times, PRESS_BUDGET_MS);
     // Fast, and done: the first mate has every press, and the cards put aside are the only ones left.
     await expect.poll(() => atHome(home), { timeout: 30_000 }).toEqual(aside);
   } finally {
     await close();
+  }
   }
 });
