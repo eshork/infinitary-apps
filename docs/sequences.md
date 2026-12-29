@@ -133,7 +133,7 @@ The host judges nothing: no dispatch rule reads a row's children.
   A card that asked a permission never goes, from any task, even when it is the only one answered (`docs/delivery-rigor.md`, "Whose choice a permission card's is").
   When a choice answered such a task,
   or more than one card did in any way,
-  the card the plan's own offer names (`requiredActionOffer.cardId`) goes alone when it is one of those,
+  the card the plan's own offer names for its parts or steps (`planCardOf`) goes alone when it is one of those,
   and otherwise each of them goes,
   newest first,
   each as its own file with its own thread,

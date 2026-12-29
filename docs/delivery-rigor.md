@@ -297,7 +297,8 @@ such as a consent before it uses something sensitive,
 is not that card,
 and its choice goes back to the crewmate (INF-1226);
 nor is a card that asks a permission,
-whatever it declares ("Whose choice a permission card's is" below),
+with or without that mark,
+unless it is marked `answering` or is the plan card ("Whose choice a permission card's is" below),
 or one handing the captain the task's browser,
 whose click hands it over while the task goes on (INF-1322).
 The captain's close control never ends work or selects a choice: putting a card aside or reading a marked saved answer sends no author wake.
@@ -624,7 +625,9 @@ or withdraws a wrong finding into what it settled without asking;
 where it disagrees it says why under the question;
 and a folded Advice section holds each point with what it did about it.
 A review's passing close keeps its running advice,
-as it keeps its card;
+as it keeps its card,
+and stops advice on a permission the reviewer asked for itself,
+whose card leaves with the review (`adviceCardUp`);
 with no reviewer left to answer,
 the card shows the advice unchanged in a block at the body's end,
 where a new option is chosen by writing it in.
@@ -884,6 +887,7 @@ The host never infers a stop from a wait on the captain and keeps no round count
    A fold titled Settled without asking you, with its count, lists the round's noticeable findings the reviewer settled itself.
    A fold titled The finding as recorded holds the seriousness, file, reviewed version and the finding's text from the review record.
    The captain's choice goes straight to the builder with the review history, with no first mate turn (`CardActions.act`), and a reply under the card goes to the reviewer, which answers from the change it read.
+   A permission the reviewer asked for itself is the exception: its choice goes back to the reviewer and its card leaves with the review ("Whose choice a permission card's is" below).
    The card outlives its review's passing close; a choice made after that close tells the builder to commit a chosen change, push it and follow its delivery for a new merge card and a new review, since no reviewer is left to read it.
    Once the review has closed, only the captain ends the card.
    The card stays up when a later round passes and the review closes, and holds the builder's task open past its merge, as any open question on it does (`reviewCard.ts`).
@@ -970,6 +974,9 @@ The question names the change's size against the plan and offers three ways, eac
 
 The app writes what was decided so far on a reviewed change into the reviewer's whole assignment, each entry decided since a conversation's last read into its next handoff (`docs/review-handoffs.md`), and into the first mate's findings wake (INF-993, the captain's direction B: "the app writes the history only"; `src/core/orchestrator/reviewHistory.ts`).
 It reads only typed facts the record already keeps, oldest first: each review round the host recorded, with its verdict, its head, the change's lines at that head (below) and the typed findings the reviewer reported for it, one line each (a record written before reviews were typed keeps its rounds with no findings); each answer the captain chose on a card on the builder's task, with the card's answers word for word and any notes or attachments sent with the choice; each answer the captain chose on a card of the task the builder is built on (its verified basis, which may be a plan or a reproduction), named as that task's and with the same submitted context; each answer the captain chose on a card of a task built on the builder, such as an investigation of its failed proof, named as that task's and with the same submitted context; each reply the captain typed under a crewmate's card on that task; and each live-validation request with its answer and, for an approved gap, whether that approval covers the latest run.
+It leaves out each answer on a card that asked a permission of the crewmate whose card it was,
+and each reply under one,
+since that crewmate heard it already and it decides nothing about the change ("Whose choice a permission card's is" below).
 The section is metadata, after no-mistakes' round history and settled questions: a later entry supersedes an earlier one, a declined finding is not re-reported unless the code introduces a new, materially different problem, and a settled question is not asked again in any wording.
 The host never decides which answer settles which finding; the reviewer and the first mate judge that.
 A conversation that starts or is summarized reads the whole history again with its assignment, and one that already read it is handed only the entries decided since (`docs/review-handoffs.md`), so the history survives the reviewer's conversation being summarized, and the first mate never retypes declined findings into a re-review steer.
@@ -1581,11 +1588,21 @@ On an independent review,
 whose card can ask only for the review's own stopped call,
 the choice reaches the reviewer instead of the builder,
 and the card leaves the stack with its review,
-since a closed review has nobody to use the yes.
-A builder working from the task as its basis is never handed the card (`CardService.answersForTask`), so it reads no yes to something it did not ask.
+since a closed review has nobody to use the yes (`outlivesReview` in `src/core/orchestrator/reviewCard.ts`).
+Left unanswered,
+it is a question its review's close took down (`docs/task-record.md`,
+"A question a close takes down").
+A builder working from the task as its basis is never handed the card (`CardService.answersForTask`),
+and no review history,
+its fix handoff's included,
+lists the choice or a reply under the card,
+so it reads no yes to something it did not ask.
+The answer's own event keeps that it answered a permission,
+since a later revision of the card can end the ask (`docs/saved-data/permission-answer-mark.md`).
+What the captain allowed still reaches a review through the builder's Already allowed list and its live-validation record.
 Two cards that carry a yes are still the answer:
 one its crewmate marked `answering`,
-and the plan card whose parts or steps the task's offer names,
+and the plan card whose parts or steps the task's offer names (`planCardOf`; an empty list names nothing),
 so approving a plan whose Build button also carries a yes closes the plan as before.
 
 ### Who reads a kept yes

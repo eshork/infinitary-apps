@@ -3,6 +3,7 @@ import type { Card, CardAnswer, ChoiceCarriedRecord } from "@shared/cards";
 import { said } from "@shared/i18n/said";
 import { type CardRowEnding, declaredChoice, readsNote } from "../storage/cardRowEnding";
 import type { CardResolution, DuplicateResult, ResolutionHead } from "../storage/cardStore";
+import { asksPermission } from "./automaticChoice";
 import type { CardEvidence } from "./cardEvidence";
 import type { CardServiceHost } from "./cardStackTypes";
 import type { AnswerClose } from "./keepsOpen";
@@ -132,6 +133,9 @@ export class CardResolutions {
       how,
       actor: by,
       ...(answers ? { answers } : {}),
+      ...(asksPermission(card.taskId ? tasks.get(card.taskId)?.delivery : undefined, card)
+        ? { permission: true as const }
+        : {}),
       ...(observation ? { observation } : {}),
       ...(carried ? { carried } : {}),
     };

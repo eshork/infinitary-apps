@@ -6,7 +6,7 @@ import { mergingClose } from "../storage/changeProjection";
 import { TaskService } from "../tasks/taskService";
 import { asksForAction } from "./integrationAsks";
 import { servedCardLine, withReaderDataReminder } from "./readerData";
-import { reviewedTaskOf } from "./reviewCard";
+import { outlivesReview, reviewedTaskOf } from "./reviewCard";
 
 /**
  * A question a task's close takes down before anyone answered it
@@ -73,8 +73,8 @@ export function questionsAtRisk(cards: AskingCards, taskId: string, tasks: Tasks
  * Keeps one Activity line for each question the close just took down. It
  * runs inside the close's own write, with the cards read before it: the
  * close strips the asks an approval card listed, which say whether it held
- * an action. A merge answers its merge card, and a reviewer's own question
- * still on the stack outlives a done close (`CardService.retireTaskCards`),
+ * an action. A merge answers its merge card, and a reviewer's question about
+ * the change, still on the stack, outlives a done close (`outlivesReview`),
  * so neither is lost; one put off is let go by any close.
  */
 export function keepLostQuestions(
@@ -91,7 +91,7 @@ export function keepLostQuestions(
       closed.status === "done" &&
       !putOff &&
       card.taskId === taskId &&
-      reviewedTaskOf(card, tasks)
+      outlivesReview(card, tasks)
     )
       continue;
     const lostQuestion = questionOf(card, tasks);

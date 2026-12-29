@@ -1221,6 +1221,7 @@ export class CardActions {
       // reaches its still-running session as a steering message. A host
       // card's choice with no effect only closes that card. The minus
       // instead keeps it pending.
+      this.stopAdvice(card);
       this.steerChoice(card.taskId, card, hand, choice, undefined, kept, undefined, stillAsks);
     } else tellFirstmate();
     return {};
@@ -1440,6 +1441,13 @@ export class CardActions {
     if (refused) throw refused;
   }
 
+  /** Stops the advice still running on a reviewer's card once it is answered, whoever the choice goes to. */
+  private stopAdvice(card: Card): void {
+    void new ReviewAdvices(this.core).answered(card).catch((caught: unknown) => {
+      console.warn("[crew] the advice on an answered review card did not stop:", caught);
+    });
+  }
+
   /**
    * The captain's choice on a reviewer's own Review finding card goes to the
    * builder the review reads, with the review history that now holds it;
@@ -1452,9 +1460,7 @@ export class CardActions {
     choice: WakeChoice,
     kept?: KeptCarried,
   ): void {
-    void new ReviewAdvices(this.core).answered(card).catch((caught: unknown) => {
-      console.warn("[crew] the advice on an answered finding card did not stop:", caught);
-    });
+    this.stopAdvice(card);
     const review = this.core.options.tasks.get(reviewId);
     const builder = review?.parentId ? this.core.options.tasks.get(review.parentId) : undefined;
     if (!builder || TaskService.isClosed(builder)) return;

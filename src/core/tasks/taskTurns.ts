@@ -958,6 +958,7 @@ export class TaskTurns {
         via: input.via,
         decision: input.decision,
         cardId: input.cardId,
+        ...(input.permission ? { permission: true } : {}),
         inboxId: input.inboxId,
         ...(input.panel ? { panel: input.panel } : {}),
         ...(input.words ? spanIn(text, input.text, input.words) : {}),

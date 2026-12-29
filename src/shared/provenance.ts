@@ -215,6 +215,11 @@ export const steerEventDataSchema = z.object({
   panel: z.string().optional(),
   /** The card whose declared action became this steer. */
   cardId: z.string().nullable(),
+  /**
+   * The captain's reply sat under a card that asks a permission of its own
+   * crewmate's (`asksPermission`), so its words are that crewmate's alone.
+   */
+  permission: z.literal(true).optional(),
   /** The durable inbox row carrying the message. */
   inboxId: z.number().nullable(),
   /**

@@ -36,7 +36,7 @@ import { type CardSearchInput, type CardSearchRow, searchCards } from "../storag
 import type { AgentPastCard, CardResolution, DuplicateResult } from "../storage/cardStore";
 import type { SeenMergeAct } from "../storage/taskRecords";
 import { endingAnswers } from "./answerTaskResponse";
-import { asksPermission } from "./automaticChoice";
+import { asksPermission, planCardOf } from "./automaticChoice";
 import { CardBroadcast } from "./cardBroadcast";
 import { CardEmits, cardEmitter, FIRSTMATE_CARD_PREFIX, type OwnCardWrite } from "./cardEmit";
 import { CardEvidence, type CardInteractionEvidence } from "./cardEvidence";
@@ -71,7 +71,7 @@ import {
 import type { AskingCards } from "./lostQuestions";
 import { PutOffs } from "./putOffs";
 import type { WakeCard } from "./reportWakes";
-import { asksAbout, reviewedTaskOf } from "./reviewCard";
+import { asksAbout, outlivesReview, reviewedTaskOf } from "./reviewCard";
 import { isRunCard, RunCards } from "./runCards";
 import { type OpenMergeAction, openMergeActionIn } from "./settleHost";
 import { StackOrder } from "./stackRanks";
@@ -463,7 +463,7 @@ export class CardService {
           ending.by,
           record.delivery,
         ),
-      record.delivery?.requiredActionOffer?.cardId,
+      planCardOf(record.delivery),
       permission,
     );
   }
@@ -1418,14 +1418,9 @@ export class CardService {
   retireTaskCards(taskId: string, reason: string, options: { keepNotes?: boolean } = {}): void {
     const ended = questionsEndedWith(this.host.tasks, taskId, () => this.snapshot());
     for (const [cardId, card] of [...this.cards]) {
-      // A reviewer's question outlives its review's close: it is the
-      // builder's to answer, and leaves when the builder does (INF-4338). A
-      // permission the reviewer asked for itself leaves with it, since a
-      // closed review has nobody to use the yes.
-      const asks = reviewedTaskOf(card, this.host.tasks);
-      if (card.taskId !== taskId && asks !== taskId) continue;
-      if (card.taskId === taskId && asks && options.keepNotes && !this.asksOwnPermission(card))
-        continue;
+      const { tasks } = this.host;
+      if (card.taskId !== taskId && reviewedTaskOf(card, tasks) !== taskId) continue;
+      if (card.taskId === taskId && options.keepNotes && outlivesReview(card, tasks)) continue;
       const crewNote = card.author !== "host" || card.answeredBy === "crewmate";
       if (options.keepNotes && crewNote && card.actions.length === 0) {
         // A crewmate's note, or the app's note of its automatic choice, outlives

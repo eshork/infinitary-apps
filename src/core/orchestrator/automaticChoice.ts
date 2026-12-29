@@ -51,6 +51,16 @@ export function cardConsents(
 }
 
 /**
+ * The card whose kept offer names the plan's parts or steps. A card that sent
+ * an empty list keeps an offer too, and it names nothing.
+ */
+export function planCardOf(delivery: TaskRecord["delivery"] | undefined): string | undefined {
+  const offer = delivery?.requiredActionOffer;
+  if (!offer?.actions.length && !offer?.chain?.parts.length) return undefined;
+  return offer.cardId;
+}
+
+/**
  * Whether the card asks a permission its own crewmate goes on from: its task
  * keeps a marked yes (`allows`) or a live check's approval
  * (`validation_request`) on it. The captain's choice on such a card, a no
@@ -66,7 +76,7 @@ export function asksPermission(
   delivery: TaskRecord["delivery"] | undefined,
   card: Pick<Card, "id" | "offerId" | "answering">,
 ): boolean {
-  if (card.answering || delivery?.requiredActionOffer?.cardId === card.id) return false;
+  if (card.answering || planCardOf(delivery) === card.id) return false;
   return (
     cardConsents(delivery, card.id).allowance ||
     Boolean(

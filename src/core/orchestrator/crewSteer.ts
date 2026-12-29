@@ -1488,6 +1488,12 @@ export class CrewSteer {
       filesAt < 0
         ? message
         : message.slice(0, filesAt) + message.slice(filesAt + 1 + (source.filesBlock?.length ?? 0));
+    const { cards } = this.core;
+    // A card its author ended keeps its reply field (INF-3071).
+    const under =
+      source.via === "thread" && source.cardId
+        ? (cards.get(source.cardId) ?? cards.ended.get(source.cardId))
+        : undefined;
     try {
       this.core.options.tasks.turns.recordSteer(taskId, {
         text,
@@ -1497,6 +1503,7 @@ export class CrewSteer {
         via: source.via,
         decision: source.decision,
         cardId: source.cardId,
+        ...(under && cards.asksOwnPermission(under) ? { permission: true } : {}),
         inboxId,
         ...(source.panel ? { panel: source.panel } : {}),
         ...(source.words ? { words: source.words } : {}),

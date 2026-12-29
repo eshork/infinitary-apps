@@ -2105,7 +2105,10 @@ Findings it settled itself are listed in a fold, and again on the builder's merg
 Its head names the review task, as every crewmate card's does, and the card's strip beside the buttons names the builder's change alone - its project, change, lines and care - with none of its states (`taskFactsPartOf`, `src/shared/cards.ts`).
 The checks, their causes and the review's own verdict bear on the merge, so they stay on the builder's merge card and never pull the eye from the card's question.
 The captain's choice goes to the builder the review reads, and a reply under the card goes to the reviewer.
-The question is the builder's: it outlives the review's passing close, keeps the builder's merge from closing the task while it stands, and leaves with the builder.
+A card that asks a permission for the reviewer's own stopped call carries the label too,
+but its choice goes back to the reviewer and it leaves with its review (`docs/delivery-rigor.md`,
+"Whose choice a permission card's is").
+Any other question is the builder's: it outlives the review's passing close, keeps the builder's merge from closing the task while it stands, and leaves with the builder.
 The host adds Advise beside its default,
 which asks another model whether each finding is right and which option to pick;
 the reviewer then revises this same card,

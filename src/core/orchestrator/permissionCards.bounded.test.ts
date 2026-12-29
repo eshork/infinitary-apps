@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { askFirstGate, PUBLISH_CALL } from "../../../tests/helpers/askFirstGate";
 import {
   endTurn,
   fakeCrewmate,
@@ -11,12 +12,11 @@ import {
 import { GUARD } from "../../../tests/helpers/planCards";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { EMIT_CARD_TOOL } from "../pi/cardTool";
-import { ActionGate } from "../policy/actionGateService";
-import { gateAction } from "../policy/actionKinds";
 import { actionKey } from "../policy/actionOrder";
 import { bindTool } from "../session/tools";
 import { FIRSTMATE_RECIPIENT } from "../storage/inboxStore";
 import { seedProject } from "../workspace/seedProject";
+import { reviewHistory } from "./reviewHistory";
 import { renderWake } from "./wakes";
 
 vi.mock("../utilityQos", async (importOriginal) =>
@@ -26,11 +26,12 @@ vi.mock("../utilityQos", async (importOriginal) =>
 /**
  * The rule, from outside request #3264: the captain's choice on a card that
  * asks a permission, a no included, goes back to the crewmate that asked and
- * to no one else. It never closes the task, never counts as its answer and is
- * never handed to a builder as one. Only a card that is the answer itself,
- * marked `answering` or offering the plan's parts, still answers the task
- * (docs/delivery-rigor.md, "What the captain already allowed": a yes given on
- * a plan reaches the parts its approval files).
+ * to no one else. It never closes the task, never counts as its answer, and
+ * no builder is handed it or reads it in the review history. Only a card that
+ * is the answer itself, marked `answering` or offering the plan's parts, still
+ * answers the task (docs/delivery-rigor.md, "What the captain already
+ * allowed": a yes given on a plan reaches the parts its approval files). An
+ * empty list of steps names nothing, so it makes no card the plan's.
  *
  * A bounded check: every permission below under everything its crewmate can
  * declare beside it, with either choice, on an answer task and on a change,
@@ -50,12 +51,6 @@ const CONSENT = {
   ],
 };
 const COVERS = "Publishing the test package once";
-const CALL = gateAction(
-  "claude",
-  "Bash",
-  { command: "npm publish --tag next --access public" },
-  undefined,
-);
 
 const PERMISSIONS = ["none", "a marked yes", "a stopped call", "a check approval"] as const;
 type Permission = (typeof PERMISSIONS)[number];
@@ -66,6 +61,12 @@ const SAYS = [
   { what: "asking", fields: { asking: true }, answers: false, continues: false },
   { what: "continues", fields: { continues: true }, answers: false, continues: true },
   { what: "answering", fields: { answering: true }, answers: true, continues: false },
+  {
+    what: "an empty list of steps",
+    fields: { required_actions: [] },
+    answers: false,
+    continues: false,
+  },
   {
     what: "the plan's parts",
     fields: { parts: [GUARD], required_actions: [] },
@@ -115,18 +116,9 @@ async function asked(
   await vi.waitFor(() => expect(crewmate.promptCalls).toHaveLength(1));
   const spec = h.specs[0];
   if (!spec) throw new Error("the crewmate did not start");
-  const gate = new ActionGate({
-    task: (id) => h.tasks.get(id),
-    approval: () => ({ mode: "ask" }),
-    grant: (id, key) => h.tasks.gateAllowances.find(id, key),
-    spendGrant: (id, card, key) => h.tasks.gateAllowances.spend(id, card, key),
-    transcript: () => [],
-    trusted: async () => [],
-    models: { allowsUse: () => false, decide: async () => ({}) },
-    record: (id, record, text) => h.tasks.noteActionVerdict(id, record, text),
-  });
+  const gate = askFirstGate(h.tasks);
   if (permission === "a stopped call")
-    expect(await gate.decide(taskId, "local", CALL)).toMatchObject({ run: false });
+    expect(await gate.decide(taskId, "local", PUBLISH_CALL)).toMatchObject({ run: false });
   if (permission === "a check approval") {
     const report = (validation: unknown) =>
       spec.onReport?.("The live check.", undefined, { validation } as never);
@@ -160,7 +152,7 @@ async function asked(
     ...declared,
     ...(permission === "a marked yes" ? { allows: { action: "yes", covers: COVERS } } : {}),
     ...(permission === "a stopped call"
-      ? { allows: { action: "yes", covers: COVERS, gate: actionKey(CALL) } }
+      ? { allows: { action: "yes", covers: COVERS, gate: actionKey(PUBLISH_CALL) } }
       : {}),
     ...(permission === "a check approval"
       ? { validation_request: { request: "ask", action: "yes" } }
@@ -175,6 +167,7 @@ async function asked(
   return {
     ...h,
     taskId,
+    cardId: card.id,
     crewmate,
     builder,
     gate,
@@ -206,8 +199,14 @@ describe("the captain's choice on a card that asks a permission (bounded check)"
             expect(chosen).toHaveLength(closes ? 0 : 1);
             const told = h.firstmateHeard().filter((heard) => heard.includes(choice.label));
             expect(told).toHaveLength(closes ? 1 : 0);
+            const record = h.tasks.get(h.taskId);
+            if (!record) throw new Error("the task is gone");
+            const read = reviewHistory(h.tasks, record).filter((entry) => entry.kind === "answer");
+            expect(read.map((entry) => entry.card)).toEqual(
+              permission === "none" || says.answers ? [h.cardId] : [],
+            );
             if (permission === "a stopped call")
-              expect(await h.gate.decide(h.taskId, "local", CALL)).toMatchObject({
+              expect(await h.gate.decide(h.taskId, "local", PUBLISH_CALL)).toMatchObject({
                 run: choice.id === "yes" && !closes,
               });
           });
