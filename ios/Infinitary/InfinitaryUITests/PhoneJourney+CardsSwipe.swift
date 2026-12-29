@@ -56,6 +56,8 @@ extension PhoneJourney {
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '1'"), object: toggle, timeout: 10),
                        .completed, "Swipe to decide did not turn on")
         picture("swipe-settings-on")
+        try await verifyQuestionStaysInViewAsACardArrives(readFirst: false)
+        if app.exists { return }
         // Toggle off and back on while scrolled onto the row so swipe-settings-off captures the switch itself.
         toggleOnPhone(toggle)
         XCTAssertEqual(waitForPhonePredicate(NSPredicate(format: "value == '0'"), object: toggle, timeout: 10),

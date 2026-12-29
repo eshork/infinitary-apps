@@ -309,6 +309,7 @@ struct PhoneCardPane: View {
         shapedAt.insert(measured)
         var moved = Transaction()
         moved.disablesAnimations = true
+        labLog("shape pins=\(pins) \(measured)")
         withTransaction(moved) { desk.pinsFrame = pins }
     }
 
@@ -552,6 +553,7 @@ struct PhoneCardPane: View {
 
     /// A card's scroller closes the keyboard as a person starts to scroll it, never as the scroller follows the caret.
     func scrolled(_ phase: ScrollPhase) {
+        labLog("phase \(phase) shown=\(shown)")
         #if targetEnvironment(simulator)
         if PhoneCardMotion.enabled { journeyMotion.scrolling = phase != .idle }
         #endif
@@ -579,6 +581,7 @@ struct PhoneCardPane: View {
         let place = kept.scroll(wordsTop: wordsTop)
         guard at.end - at.top >= place else { return }
         placeToKeep = nil
+        labLog("keepPlace \(place)")
         voicePosition.scrollTo(y: place + at.top)
     }
 
@@ -743,7 +746,7 @@ struct PhoneCardPane: View {
                     keepQuestion()
                 }
                 .onChange(of: messageContext.chromeEndRoom) { keepQuestion() }
-                .onChange(of: questionMoves) { if !pinsFrame { scroller.scrollTo(Self.contentEnd, anchor: .bottom) } }
+                .onChange(of: questionMoves) { labLog("question moves"); if !pinsFrame { scroller.scrollTo(Self.contentEnd, anchor: .bottom) } }
                 .onChange(of: replyGrew) {
                     if !pinsFrame { scroller.scrollTo(restsWithChoices ? Self.contentEnd : Self.replyRest, anchor: .bottom) }
                 }

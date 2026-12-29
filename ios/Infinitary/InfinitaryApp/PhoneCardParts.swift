@@ -765,6 +765,7 @@ struct PhonePaneClip: Shape {
     /// the hold ends, or is replaced by a later move.
     /// While the bar itself moves, `follows` is false: `edgeMoved` moves the words, and the hold only waits the move out.
     func hold(by: CGFloat, follows: Bool, for seconds: Double, done: @escaping () -> Void) {
+        labLog("hold by=\(by) follows=\(follows)")
         finish()
         guard let scroller, let top = top(of: scroller) else { done(); return }
         self.follows = follows
@@ -791,6 +792,7 @@ struct PhonePaneClip: Shape {
         let still = !scroller.isTracking && !scroller.isDecelerating
         let from = still ? kept.flatMap { CACurrentMediaTime() - $0.at < 0.3 ? $0.offset : nil } ?? scroller.contentOffset.y : scroller.contentOffset.y
         scroller.contentOffset.y = max(from + by, lowest)
+        labLog("edge by=\(by) still=\(still) from=\(from) kept=\(String(describing: kept)) y=\(scroller.contentOffset.y)")
         kept = (scroller.contentOffset.y, CACurrentMediaTime())
     }
     private var kept: (offset: CGFloat, at: CFTimeInterval)?
@@ -798,6 +800,7 @@ struct PhonePaneClip: Shape {
     private var glide: Glide?
     /// Carries the words `by` points on over `seconds`, beside any hold, until the reader's next touch (`endCarry`).
     func carry(by: CGFloat, for seconds: Double) {
+        labLog("carry by=\(by) from=\(scroller?.contentOffset.y ?? -1)")
         endCarry()
         glide = scroller.map { Glide($0, by: by, for: seconds) { [weak self] in self?.kept = nil } }
     }

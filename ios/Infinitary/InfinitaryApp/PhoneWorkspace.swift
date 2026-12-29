@@ -207,6 +207,7 @@ extension EnvironmentValues {
     /// Its speed is the move since the last reading over the time between them, so an upward flick shows the chrome.
     func chromeScrolled(offset: Double, travel: Double, zone: Double) {
         let now = CACurrentMediaTime()
+        labLog("at \(Int(offset))/\(Int(travel)) zone=\(Int(zone)) h=\(chromeHidden) room=\(chromeEndRoom) set=\(chromeSettling) rd=\(readerScrolls) kb=\(keyboardUp) row=\(besideRow)")
         defer { lastReading = (offset, now) }
         lastWords = .init(offset: offset, travel: travel, overflow: restOverflow, zone: zone, lift: topLift)
         guard besideRow, !keyboardUp, chromeSettling == 0 else { return }
@@ -234,6 +235,7 @@ extension EnvironmentValues {
     private(set) var endShift = PhoneTopShift()
     /// The reader's scroll came to rest.
     private func chromeRested() {
+        labLog("rested settling=\(chromeSettling) hidden=\(chromeHidden) ride=\(chromeRide) words=\(String(describing: lastWords))")
         guard besideRow, !keyboardUp, chromeSettling == 0, chromeHidden else { return }
         chrome { $0.rested() }
         guard !chromeHidden, let lastWords else { return }
@@ -308,6 +310,7 @@ extension EnvironmentValues {
         if barHidden != chromeBarHidden { barMovesUntil = CACurrentMediaTime() + chromeSeconds(hiding: hidden) + 0.3 }
         if hidden { chromeEndRoom = true }
         chromeMoves += 1
+        labLog("move hide=\(hidden) words=\(String(describing: lastWords)) row=\(rowHeight)")
         let move = chromeMoves, ends = CACurrentMediaTime() + chromeSeconds(hiding: hidden)
         withAnimation(chromeAnimation(hiding: hidden), completionCriteria: .removed) {
             chromeHidden = hidden; chromeBarHidden = barHidden; chromeRide = ride
@@ -323,6 +326,7 @@ extension EnvironmentValues {
     /// A move of the chrome ended, unless a later one took its place.
     private func chromeMoved(_ move: Int) {
         guard move == chromeMoves else { return }
+        labLog("moved hide=\(chromeHidden)")
         if !chromeHidden { chromeEndRoom = false }
         lineFollowsBar()
     }
