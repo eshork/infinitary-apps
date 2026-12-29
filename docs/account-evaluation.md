@@ -1818,14 +1818,14 @@ the app's,
 gains the command lines,
 and its tool list loses the bridged tools.
 A call that cannot be written as a command that reads back unchanged is never drawn.
-Before the message that first runs each task command,
-the fork's history also reads that command's help:
-a call of `<command> --help` answered by the real bridge over the session's own version of its tools,
-as a session that reads help at a command's first use has it,
-so a fork resumed after that first use has read the help a session would have,
-and its own help read there counts against it;
-a command whose help the history already reads gets none (`withHelpReads`).
-The client resumes a compacted session from its last compaction boundary, with the summary and the messages that compaction kept, so help read before the boundary is out of the model's view though the history holds it: a fork whose command's help a compaction hid may spend one request reading it again, as at first use, and only a re-read of help still in view counts against it (`helpInView`).
+The fork writes no help read into the history:
+a session served call templates reads a verb's help only when a flag is missing,
+so the history keeps the help reads the session made and no others.
+The client resumes a compacted session from its last compaction boundary,
+with the summary and the messages that compaction kept,
+so help read before the boundary is out of the model's view though the history holds it.
+A fork whose history shows no help for its command, never read or hidden by a compaction, may spend one request reading it, as at first use,
+and only a re-read of help still in view counts against it (`helpInView`).
 `scripts/evals/nextCallLive.ts` resumes the fork under the same lease, account and sweeping rules as the refusal replay's live round.
 The fork runs in a working copy of its own, made as the recorded one was by the client's last environment row (a git worktree of a scratch repository, a repository, or a plain folder), and in its history and prompt every mention of the recorded working copy, of the client's folder name for it and of the recorded session's id names the fork's own, so the client finds the environment the history recorded and tells the model of no move; it still tells the model today's date.
 The case's own call ends it before it runs,
@@ -1861,7 +1861,7 @@ a task command that uses the shell beyond plain words such as a variable,
 or no app call).
 A round passes when no miss the command form caused shares its cause with another,
 no case makes more than one malformed call after a help read,
-and no case spends more than one request on help at its command's first use or after a compaction hid its command's help,
+and no case spends more than one request on help at its command's first use or while no help for its command is in view,
 or any while that help is in view (`nextCallVerdict`);
 the share of cases that match is said beside the verdict and decides nothing.
 `misses.json` lists every miss and failed fork for a reader,
