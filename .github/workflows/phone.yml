@@ -153,7 +153,8 @@ env:
 # INF-3380 (the captain's direction A, "the workflow files cancel the older run themselves"):
 # a first-attempt request on a task branch replaces the branch's older request of the same
 # selection, waiting or running. Another selection, such as INF-3205's one-device replacement
-# proof or a request with another site_visit, runs beside it. Main, a rerun and every call
+# proof or a request with another site_visit, runs beside it. A whole request at the version of
+# an older one still running replaces nothing: the repeat guard refuses it. Main, a rerun and every call
 # (github.workflow is then the caller's name; the phone release's calls among them) are never
 # replaced. The run carries no concurrency group: a group named for the selection grew with its
 # parts, and GitHub failed a request of fifteen parts at creation with no job (run 49831634718)
@@ -185,6 +186,11 @@ jobs:
           check: phone
           selection: ${{ toJSON(inputs) }}
           leave-out: task reason priority
+          # The repeat guard's condition: a whole request at the version of an older one of the same inputs still
+          # running is refused there, so the running one is kept rather than replaced. A new priority is no repeat:
+          # it replaces the waiting request ("A check's place in line" in docs/testing.md).
+          keep-same-version: ${{ github.event_name == 'workflow_dispatch' && !inputs.source_commit && !inputs.waits && !inputs.tools && inputs.evidence_run == '' && inputs.parts == '' }}
+          repeat-leave-out: task reason
 
   # INF-2576 (the captain's choice "A, write the rules and add the phone workflow guard"): a
   # request on a branch that would run every part names its task and reason, as a full Linux
@@ -298,7 +304,8 @@ jobs:
         with:
           node-version: 24
       # Before a phone Mac is taken, a request of no named parts is refused on any branch but main when the branch's
-      # earlier request of the same inputs at this version passed or failed (fix 3 of the Dec 23 daily velocity review),
+      # earlier request of the same inputs at this version passed, failed or is still running (fix 3 of the Dec 23 daily
+      # velocity review),
       # and on a tmp/ branch while its newest such request failed at any version (fix 4 of the Dec 22 review;
       # docs/testing.md, "A retry after a failed phone request").
       - id: repeat-guard
@@ -308,8 +315,9 @@ jobs:
           CHECK: phone
           BRANCH: ${{ github.ref_name }}
           SELECTION: ${{ toJSON(inputs) }}
-          # The replace-older-request job's leave-out, so both name this request by one mark.
+          # The replace-older-request job's leave-out and repeat-leave-out, so both name this request by one mark.
           LEAVE_OUT: task reason priority
+          REPEAT_LEAVE_OUT: task reason
           RUNS_TOKEN: ${{ github.token }}
         run: node scripts/phone-repeat-request.ts
       # Fix 4 of the daily velocity review: an affected request of the whole change on a branch that names no last pass
