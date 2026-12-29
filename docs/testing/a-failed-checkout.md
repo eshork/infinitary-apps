@@ -53,6 +53,7 @@ git with GitHub's Ubuntu libraries waited 300 seconds,
 curl's own limit,
 on a server that took the connection and never answered its TLS handshake,
 and it waits for as long as a few thousand bytes keep arriving each few seconds.
+The jobs that printed nothing had this limit set, and their logs do not show which of these held them.
 So the step's time limit is the one that ends every hang.
 
 `tests/workflow-hygiene.test.ts` holds every checkout to the three steps and their limits.

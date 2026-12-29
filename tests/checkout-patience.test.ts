@@ -206,8 +206,8 @@ describe("the wait after a refused checkout", () => {
   });
 
   /**
-   * GitHub's git address taking a request and never answering, the hang git's
-   * low speed limit let through on a runner. `asked(n)` settles at its nth request.
+   * GitHub's git address taking each request and never answering, so a fetch
+   * hangs until something ends it. `asked(n)` settles at the nth request.
    */
   async function silentGitHub() {
     let count = 0;
