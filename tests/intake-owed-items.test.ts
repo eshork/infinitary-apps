@@ -5,6 +5,7 @@
  * The intent is the maintainer's ask that each round handle every owed item with no cap (INF-11447),
  * and the listing incidents 10, 25 and 30 the reader's replay cases recorded before the list step.
  * What a round lists beside GitHub's own side is INF-15909's approved plan, part intake-send.
+ * A pull request the silence timer closed is tests/intake-timer-closed.test.ts's.
  * What an earlier round owed nothing (INF-20677) is tests/intake-nothing-owed.test.ts's, but for
  * the comparison with main and the command line, which need child processes.
  */
@@ -32,114 +33,27 @@ import {
 } from "../scripts/intake/owed-items.mjs";
 import { directionMismatches } from "../scripts/intake/rule-text.mjs";
 import { WHY } from "../scripts/intake/whose-turn.mjs";
-import { renderAppToolReply } from "../src/core/axi/appToolCommands.ts";
+import {
+  comment,
+  crew,
+  item,
+  PERMISSIONS,
+  printedRead,
+  REPO,
+  saveEmpty,
+  saveNoIndexes,
+  saveNoneInFlight,
+  saveNoPushes,
+} from "./helpers/savedReads";
 
 const OWED_CLI = fileURLToPath(new URL("../scripts/intake/owed-items.mjs", import.meta.url));
 const RULE_CLI = fileURLToPath(new URL("../scripts/intake/rule-text.mjs", import.meta.url));
 const PAGE = fileURLToPath(new URL("../docs/outside-intake.md", import.meta.url));
-const REPO = "https://api.github.com/repos/example-org/infinitary";
 
 const dirs: string[] = [];
 afterEach(() => {
   while (dirs.length) rmSync(dirs.pop()!, { recursive: true, force: true });
 });
-
-const MAINTAINER = { login: "maintainer-1", association: "OWNER" };
-const PERMISSIONS = { "maintainer-1": "admin" };
-
-function item(
-  number: number,
-  created: string,
-  extra: {
-    author?: string;
-    association?: string;
-    labels?: string[];
-    comments?: number;
-    pull?: boolean;
-    closed?: string;
-    type?: string;
-  } = {},
-): SavedItem {
-  return {
-    number,
-    created_at: created,
-    updated_at: created,
-    comments: extra.comments ?? 0,
-    user: { login: extra.author ?? `reporter-${number}`, type: extra.type ?? "User" },
-    author_association: extra.association ?? "NONE",
-    labels: (extra.labels ?? ["needs triage", "bug"]).map((name) => ({ name })),
-    ...(extra.pull ? { pull_request: { url: `${REPO}/pulls/${number}` } } : {}),
-    ...(extra.closed ? { closed_at: extra.closed } : {}),
-  };
-}
-
-function comment(
-  number: number,
-  created: string,
-  login: string,
-  association = "NONE",
-  type = "User",
-): SavedComment {
-  return {
-    issue_url: `${REPO}/issues/${number}`,
-    created_at: created,
-    user: { login, type },
-    author_association: association,
-  };
-}
-const crew = (number: number, created: string) =>
-  comment(number, created, MAINTAINER.login, MAINTAINER.association);
-
-/** What `infinitary-forge-axi read` prints for a gateway answer with this body, through the app's own renderer. */
-function printedRead(path: string, fields: string[], body: unknown, status = 200): string {
-  const text = JSON.stringify({
-    status,
-    ok: status < 300,
-    requestId: "REQ-1",
-    nextPath: null,
-    body,
-  });
-  return renderAppToolReply(
-    "infinitary-forge-axi",
-    "read",
-    { kind: "answer", answer: { text } },
-    [],
-    { toolName: "github_read", params: { path, fields } },
-  );
-}
-
-/** GitHub list reads that found nothing, each as infinitary-forge-axi read saves an empty page. */
-function saveEmpty(dir: string, files: string[]): void {
-  for (const file of files) writeFileSync(join(dir, file), printedRead(`/${file}`, ["number"], []));
-}
-
-/** What the reads of GitHub's two indexes answer before its side ever handed an issue over or rechecked a turn. */
-function saveNoIndexes(dir: string) {
-  for (const kind of ["handoff", "turns"]) {
-    writeFileSync(
-      join(dir, `${kind}-run`),
-      printedRead(`/${kind}-run`, ["workflow_runs.id"], { total_count: 0, workflow_runs: [] }),
-    );
-    writeFileSync(
-      join(dir, `${kind}-artifact`),
-      printedRead(`/${kind}-artifact`, ["artifacts.id"], { total_count: 0, artifacts: [] }),
-    );
-  }
-}
-
-/** A pushes read that found no run, as infinitary-forge-axi read saves it. */
-function saveNoPushes(dir: string): void {
-  writeFileSync(
-    join(dir, "pushes-1"),
-    printedRead("/runs", ["workflow_runs.head_sha"], { total_count: 0, workflow_runs: [] }),
-  );
-}
-
-/** The task record list reads a round owes with nothing handed over, each as the command prints a search that matched nothing. */
-function saveNoneInFlight(dir: string): void {
-  const none = "matching: 0\ntasks: 0 matching tasks\n";
-  for (const kind of ["items", "news"]) writeFileSync(join(dir, `tasks-${kind}-1`), none);
-}
 
 describe("owed-items.mjs, what a round lists", () => {
   it("lists an item its reporter commented on after the crew's reply, and not one the crew answered last (incident 10)", () => {
@@ -341,68 +255,6 @@ describe("owed-items.mjs, what a round lists", () => {
       permissions: PERMISSIONS,
     });
     expect(result.batches).toEqual([[30]]);
-  });
-
-  // INF-20364's plan, part 1: "an accepted one it closes goes to the next round, whose usual card asks
-  // whether the crew finishes it".
-  it("lists an accepted pull request the timer closed until an answer takes its label off", () => {
-    const closed = "2026-12-04T01:00:00Z";
-    const timed = ["accepted", "waiting on author", "closed by timer"];
-    const list = (inFlight: number[] = []) =>
-      owedItems({
-        since: "2026-12-04T00:00:00Z",
-        closed: [
-          item(32, "2026-11-01T08:00:00Z", { closed, pull: true, comments: 3, labels: timed }),
-          // Never accepted, so nobody has said the change is wanted.
-          item(33, "2026-11-01T08:00:00Z", { closed, pull: true, labels: timed.slice(1) }),
-          // The answer took the label off.
-          item(34, "2026-11-01T08:00:00Z", { closed, pull: true, labels: ["accepted"] }),
-        ],
-        inFlight,
-        permissions: PERMISSIONS,
-      });
-    expect(list()).toMatchObject({ batches: [[32]], timedOut: [32] });
-    expect(list([32])).toMatchObject({ batches: [], timedOut: [] });
-  });
-
-  // The review of this change: the 100 closed items updated last pushed such a pull request out of the
-  // only read of closed ones, so nobody was asked about it again.
-  it("lists one the timer closed long ago from a read of its own, and one both reads hold once", () => {
-    const dir = mkdtempSync(join(tmpdir(), "owed-items-timer-"));
-    dirs.push(dir);
-    const want = readsToSave(readSaved(dir), { repo: "example-org/infinitary" });
-    expect(want.find(({ file }) => file === "closed-timer-1")).toMatchObject({
-      path: "/repos/example-org/infinitary/issues?state=closed&labels=accepted,closed%20by%20timer&sort=created&direction=asc&per_page=100&page=1",
-      fields: expect.arrayContaining(["labels.name", "pull_request.url", "closed_at"]),
-    });
-    const timed = (number: number, closed: string) =>
-      item(number, "2026-08-01T08:00:00Z", {
-        closed,
-        pull: true,
-        labels: ["accepted", "waiting on author", "closed by timer"],
-      });
-    const recent = timed(33, "2026-12-04T01:00:00Z");
-    const save = (file: string, items: SavedItem[]) =>
-      writeFileSync(
-        join(dir, file),
-        printedRead(
-          `/${file}`,
-          want.flatMap((each) => (each.file === file && "fields" in each ? each.fields : [])),
-          items,
-        ),
-      );
-    save("closed-1", [
-      item(90, "2026-12-03T08:00:00Z", { closed: "2026-12-04T02:00:00Z" }),
-      recent,
-    ]);
-    save("closed-timer-1", [timed(32, "2026-09-04T01:00:00Z"), recent]);
-    expect(
-      owedItems({ ...readSaved(dir), turns: null, since: "2026-12-04T00:00:00Z" }),
-    ).toMatchObject({
-      batches: [[32, 33]],
-      timedOut: [33, 32],
-      skipped: { unchanged: 1 },
-    });
   });
 
   it("refuses until each account that may write has its permission saved, and names them", () => {
