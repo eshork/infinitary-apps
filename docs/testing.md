@@ -2425,7 +2425,7 @@ For such a request on a branch other than `main`, the `request` job's `repeat-gu
 First it reads those at the request's own version that carry the request's mark, the name the `replace-older-request` job gives its branch and inputs (`.github/actions/replace-older-request/request-mark.mjs`, kept a week): when the newest decided one passed, the step fails before the chooser, naming that run as the version's proof; when it failed, the step fails naming that run, up to four of its failed jobs, its `rerun-failed-jobs` request and the one-part form with `parts` (and `device` on the phone).
 A request of other inputs at the same version, such as one device or one named part, runs.
 On a `tmp/` branch the step then reads the newest whole request at any version: when it failed, the step fails the same way, with the one-part form after a repair and the rerun with nothing to repair; when it passed, or none is found, the request runs.
-An unread record refuses nothing and leaves a warning.
+An unread record refuses nothing and leaves a warning; a repeat while the earlier request still runs is [refused too](testing/running-repeat-requests.md).
 On the phone the refusal comes before a phone Mac is taken; on Android it stops the emulator journeys, while the `checks` job and the release bundle's launch, which do not wait on `request`, still run.
 A task's own branch is refused only at a version it already checked: its whole selection runs once at the final version and again after a repair there, which makes a new version.
 `tests/phone-repeat-request.test.ts` holds the titles, the step's conditions and both refusals against recorded branches' runs.

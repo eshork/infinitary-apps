@@ -71,7 +71,8 @@ env:
   GIT_HTTP_LOW_SPEED_TIME: 60
 
 # A first-attempt request on a task branch replaces the branch's older request of the same selection, every input
-# the same, as phone.yml's does; main, a rerun and a call are never replaced. The run carries no concurrency group: a
+# the same, as phone.yml's does, except that a whole request at the version of an older one still running replaces
+# nothing, since the repeat guard refuses it; main, a rerun and a call are never replaced. The run carries no concurrency group: a
 # group named for the selection grew with its parts and failed a request at creation, with no job, once the name
 # reached 400 characters (docs/testing.md, "What a task branch requests").
 
@@ -96,6 +97,9 @@ jobs:
         with:
           check: android
           selection: ${{ toJSON(inputs) }}
+          # A whole request, which the repeat guard refuses at the version of an older one still running, so the
+          # running one is kept rather than replaced.
+          keep-same-version: ${{ github.event_name == 'workflow_dispatch' && inputs.parts == '' && inputs.journeys }}
 
   play-pictures:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.parts == 'play-listing' }}
