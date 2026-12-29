@@ -858,7 +858,7 @@ describe.each([
         [...scripts, "scripts/intake-labels.mjs"].toSorted(),
       );
     }
-    expect(steps.filter((step) => step.run)).toEqual([]);
+    expect(firstTry(steps).filter((step) => step.run)).toEqual([]);
   });
 
   it("holds only issue and pull request writes, and no secret", () => {

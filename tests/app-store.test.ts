@@ -665,7 +665,7 @@ describe("the App Store workflows", () => {
   const secrets = (each: Step) =>
     [...JSON.stringify([each.env, each.with]).matchAll(/secrets\.(\w+)/g)].map((match) => match[1]);
   const running = (job: string, mode: string) =>
-    jobOf(step, job).steps.filter((each) =>
+    firstTry(jobOf(step, job).steps).filter((each) =>
       holds(each.if, { inputs: { mode, version: "1.0.0", confirm: "1.0.0" } }),
     );
   const APPLE = [
@@ -752,7 +752,7 @@ describe("the App Store workflows", () => {
     expect(pin).toMatch(/^[0-9a-f]{40}$/);
     const refs = [step, watch, preflight].flatMap((workflow) =>
       Object.values(workflow.jobs).flatMap((job) =>
-        job.steps
+        firstTry(job.steps)
           .filter((each) => each.with?.repository === "kunchenguid/app-review-submit")
           .map((each) => workflowString(each.with?.ref ?? "", { env: workflow.env ?? {} })),
       ),

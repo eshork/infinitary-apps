@@ -1065,7 +1065,7 @@ describe("failed-checks.yml", () => {
         "scripts/intake-labels.mjs",
       ]);
     }
-    expect(steps.filter((step) => step.run)).toEqual([]);
+    expect(firstTry(steps).filter((step) => step.run)).toEqual([]);
   });
 
   it("holds only action reads and issue and pull request writes, and no secret", () => {

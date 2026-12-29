@@ -44,9 +44,9 @@ const ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
  * job-order-* jobs and the job-order job. Each runs from its first line
  * through the last deeper line before the next key or item. YAML lets a comment
  * inside a block stand at any indent, so one ends no block; the comment above
- * the next job has no deeper line after it and is not part of this one. A
- * shape this does not know, and a YAML alias, whose text stands elsewhere in
- * the file, give the whole file.
+ * the next job has no deeper line after it and is not part of this one. A YAML
+ * alias adds the block its anchor starts, wherever that stands. A shape this
+ * does not know, and an alias with no such block, give the whole file.
  */
 export function jobOrderParts(yaml: string): string {
   const lines = yaml.split("\n");
@@ -66,9 +66,19 @@ export function jobOrderParts(yaml: string): string {
   const steps = blocks(/^ {6}- /).filter((step) => /^ {6}(- | {2})id: job-order$/m.test(step));
   const outputs = blocks(/^ {6}job-order: /);
   const jobs = blocks(/^ {2}["']?job-order/);
-  const parts = [...outputs, ...steps, ...jobs].join("\n");
-  const known = steps.length === 1 && outputs.length === 1 && jobs.some((job) => job.startsWith("  job-order:\n"));
-  return known && !/(^|[\s[{,])\*\w/m.test(parts) ? parts : yaml;
+  const parts = [...outputs, ...steps, ...jobs];
+  let known = steps.length === 1 && outputs.length === 1 && jobs.some((job) => job.startsWith("  job-order:\n"));
+  const followed = new Set<string>();
+  // An anchored block may hold aliases of its own, so the parts grow as they are read.
+  for (const part of parts)
+    for (const [, name = ""] of part.matchAll(/(?:^|[\s[{,])\*(\w[\w-]*)/gm)) {
+      if (followed.has(name)) continue;
+      followed.add(name);
+      const anchored = blocks(new RegExp(`^ *(?:- )?(?:[\\w-]+: )?&${name}(?:\\s|$)`));
+      if (anchored.length !== 1) known = false;
+      parts.push(...anchored);
+    }
+  return known ? parts.join("\n") : yaml;
 }
 
 /** What the check reads that differs between two versions, read tree to tree. */

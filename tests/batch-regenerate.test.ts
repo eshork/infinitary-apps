@@ -22,7 +22,12 @@ import {
 import { WORDING_FILE } from "../scripts/generate-review-fingerprints.ts";
 import { LIST_FILE, ORDER_FILE, orderText, STEPS_FOLDER } from "../scripts/migration-order.ts";
 import { changeBase } from "../scripts/review-records.ts";
-import { loadYamlFile, workflowString, workflowValue } from "./helpers/releaseWorkflows.ts";
+import {
+  firstTry,
+  loadYamlFile,
+  workflowString,
+  workflowValue,
+} from "./helpers/releaseWorkflows.ts";
 import { scratchDir } from "./helpers/scratchDirs";
 import { SEAT_TEMPLATES_FILE } from "./helpers/seatTemplates.ts";
 
@@ -261,7 +266,7 @@ it("pushes the regenerated files as one commit on the batch branch, then ends on
       jobs: { "push-regenerated": { steps: Partial<Step>[] } };
     }
   ).jobs["push-regenerated"];
-  const step = job.steps.find((candidate) => candidate.run) as Step;
+  const step = firstTry(job.steps).find((candidate) => candidate.run) as Step;
   const contexts = {
     inputs: { trigger: "Merge batch", head },
     github: { head_ref: "infinitary-batch/one" },

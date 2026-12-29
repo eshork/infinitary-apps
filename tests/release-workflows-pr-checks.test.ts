@@ -32,6 +32,7 @@ import {
   ciJobs,
   firstTry,
   interpolated,
+  isCheckout,
   loadCi,
   loadYamlFile,
   root,
@@ -433,9 +434,12 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
       ).toBe("shell-pc-linux");
       expect(job["continue-on-error"], id).toBeFalsy();
       expect(
-        job.steps.every(
+        firstTry(job.steps).every(
           (step) =>
-            !step["continue-on-error"] && (gated.includes(step) || step === evidence || !step.if),
+            // A failed checkout's second try fails the job in its place
+            // (tests/workflow-hygiene.test.ts).
+            (!step["continue-on-error"] || isCheckout(step)) &&
+            (gated.includes(step) || step === evidence || !step.if),
         ),
         id,
       ).toBe(true);
@@ -776,7 +780,9 @@ describe("local packaging identity (electron-builder.dev.yml)", () => {
     const notes = loadYamlFile(".github/workflows/batch-checks.yml") as {
       jobs: Record<string, { steps?: Step[] }>;
     };
-    expect(notes.jobs.notes?.steps?.flatMap((step) => (step.run ? [step.run] : []))).toEqual([
+    expect(
+      firstTry(notes.jobs.notes?.steps ?? []).flatMap((step) => (step.run ? [step.run] : [])),
+    ).toEqual([
       'node scripts/release-notes.ts batch --base "$BASE"',
       'node scripts/phone-contract-flag.ts --base "$BASE"',
     ]);

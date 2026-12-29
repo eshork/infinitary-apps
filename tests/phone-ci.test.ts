@@ -19,7 +19,7 @@ import { legacyJobName } from "../scripts/ci-job-names.mjs";
 import { AFFECTED_REQUEST_TITLE } from "../scripts/phone-last-pass";
 import { WHOLE_REQUEST_TITLES } from "../scripts/phone-repeat-request";
 import { PHONE_DEVICES, PHONE_PART_TIMES, PHONE_PARTS } from "../scripts/phone-test-plan";
-import { workflowString, workflowValue } from "./helpers/releaseWorkflows";
+import { firstTry, workflowString, workflowValue } from "./helpers/releaseWorkflows";
 
 // INF-79 / INF-136: the captain requested a Mac mini lane for phone changes; since INF-2139 it
 // runs on request and in the phone release, never on a pull request.
@@ -554,7 +554,7 @@ describe("the native gate on an affected request", () => {
     },
   );
   it("runs setup and the direct gate regardless of a stale clone switch (INF-2202)", () => {
-    const all = names(workflow.jobs[NATIVE_JOB].steps);
+    const all = names(firstTry(workflow.jobs[NATIVE_JOB].steps as Step[]));
     for (const route of [OFF, IN_TURN, TOGETHER]) {
       const ran = stepsThatRun(route);
       expect(names(ran)).toEqual(
