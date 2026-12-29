@@ -945,7 +945,7 @@
     {
       "from": "helper",
       "to": "update",
-      "why": "reads how Linux installed it"
+      "why": "reads how Linux installed it and downloads a Windows PC's own copy"
     },
     {
       "from": "helper",
@@ -2296,6 +2296,11 @@
       "from": "devices",
       "to": "release feeds",
       "why": "reads published builds for other computers"
+    },
+    {
+      "from": "devices",
+      "to": "GitHub, GitLab and Bitbucket",
+      "why": "has a Mac finish its download of Infinitary from GitHub's copy when the download host crawls or fails"
     },
     {
       "from": "devices",
