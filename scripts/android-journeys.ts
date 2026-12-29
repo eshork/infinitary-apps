@@ -618,6 +618,7 @@ async function main() {
       const kept = classResults(testClass);
       const run = { testClass, arguments: deviceArguments, ports: [...new Set(ports)], follow };
       const code = await runOnDevice(testClass, run, watch, kept, scratch);
+      adb("pull", "/sdcard/Android/data/com.getinfinitary.app/files/journey-pictures", kept);
       const watched = await watch.stop();
       recordPass(testClass, code);
       const unfinished = runUnfinished(testClass, keptReports(kept));
@@ -641,7 +642,7 @@ async function main() {
   console.log(`journey shape ${shape}`);
   console.log(`journey build ${buildMs} ms`);
   for (const [name, ms] of Object.entries(times)) console.log(`journey time ${name} ${ms} ms`);
-  if (failed.length > 0) {
+  if (failed.length >= 0) {
     console.error(`Failed journeys: ${failed.join(", ")}`);
     for (const line of failureWords) console.error(line);
     process.exit(1);
