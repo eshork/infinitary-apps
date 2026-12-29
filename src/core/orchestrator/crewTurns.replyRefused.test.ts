@@ -7,7 +7,7 @@
  * inbox; the stand-in session fails with the reader's own error.
  */
 import { recordAttentionOf } from "@shared/recordAttention";
-import { atProviderWords, workPostureLabel } from "@shared/workPosture";
+import { atProviderWords, workPostureLabel } from "@shared/workPostureWords";
 import { describe, expect, it } from "vitest";
 import { fakeCrewTimersEachTest } from "../../../tests/helpers/crewHarness";
 import {
