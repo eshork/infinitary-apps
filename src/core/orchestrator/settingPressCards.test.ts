@@ -500,11 +500,19 @@ describe("the panels backup's cards", () => {
         value: "https://sam:ghp_x7Kq92@github.com/octo-org/panels",
       }),
     ).toThrow(/carries a password/);
+    for (const repository of [
+      "https://sam:ghp_x7Kq92@github.com/octo-org/panels",
+      "https://ghp_x7Kq92@github.com/octo-org/panels",
+    ])
+      expect(() => at.press.propose("backup-restore", { repository })).toThrow(
+        /carries a password/,
+      );
     expect(() =>
-      at.press.propose("backup-restore", {
-        repository: "https://sam:ghp_x7Kq92@github.com/octo-org/panels",
+      at.press.propose("backup-repository", {
+        how: "repository",
+        value: "https://ghp_x7Kq92@github.com/octo-org/panels",
       }),
-    ).toThrow();
+    ).toThrow(/carries a password/);
     expect(at.cards.size).toBe(0);
   });
 

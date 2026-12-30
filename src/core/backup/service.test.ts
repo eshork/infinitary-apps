@@ -403,6 +403,7 @@ describe("which repository may be attached", () => {
     for (const value of [
       "https://sam:ghp_x7Kq92@git.example.com/sam/panels.git",
       "https://sam:ghp_x7Kq92@github.com/sam/panels",
+      "https://ghp_x7Kq92@github.com/sam/panels",
     ]) {
       const answer = await backup.attach({ how: "repository", value });
       expect(answer.ok).toBe(false);
