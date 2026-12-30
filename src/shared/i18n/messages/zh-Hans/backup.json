@@ -1,7 +1,13 @@
 {
+  "backupAlreadyAttached": "已经关联了一个仓库。",
   "backupAlreadyHere": "这些面板已经在这里，所以没有复制任何内容。",
   "backupAttached": "正在备份到 {name}。",
   "backupBadAddress": "请提供 owner/name 形式的 GitHub 仓库，或 git 可以推送到的地址。",
+  "backupCardAttachTo": "{name} 会收到你的面板及其历史，每个安装一个分支。",
+  "backupCardCreate": "会用你的 GitHub 登录创建名为 {name} 的私有仓库，并发送你的面板及其历史。",
+  "backupCardInstall": "{computer}，保存于 {when}：{panels}",
+  "backupCardInstallDev": "{computer}（开发版），保存于 {when}：{panels}",
+  "backupCardRestoreLead": "已有的面板保持原样，恢复的面板和你自己的面板一样，按其清单列出的权限运行。恢复会复制列表中的第一个、也就是最新的安装；在设置、面板、备份你的面板中可以选其他安装。",
   "backupChooseRepository": "请先选择一个仓库。",
   "backupDone": "已备份。",
   "backupFailed": "备份已停止。请重试，或检查该仓库。",

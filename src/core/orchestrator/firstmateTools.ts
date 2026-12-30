@@ -1134,7 +1134,7 @@ export function buildFirstmateTools(
         ? {
             propose: async (action, value) => {
               const proposed = isSettingPress(action)
-                ? host.options.proposeSetting?.(action, value)
+                ? await host.options.proposeSetting?.(action, value)
                 : await host.options.proposeProject?.(value);
               if (!proposed) return "";
               if (proposed.cardId) {

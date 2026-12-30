@@ -12,6 +12,7 @@ export function backupHandlers(services: Pick<CoreServices, "backup">): BackupHa
   const { backup } = services;
   return {
     "inf:backup:view": () => backup.view(),
+    "inf:backup:repositories": () => backup.repositories(),
     "inf:backup:installs": ({ repository }) => backup.installs(repository),
     "inf:backup:attach": (ask) => backup.attach(ask),
     "inf:backup:retry": () => backup.retry(),

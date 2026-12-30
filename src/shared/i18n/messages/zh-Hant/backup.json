@@ -1,7 +1,13 @@
 {
+  "backupAlreadyAttached": "已經連結了一個儲存庫。",
   "backupAlreadyHere": "這些面板已經在這裡，所以沒有複製任何內容。",
   "backupAttached": "正在備份到 {name}。",
   "backupBadAddress": "請提供 owner/name 形式的 GitHub 儲存庫，或 git 可以推送到的位址。",
+  "backupCardAttachTo": "{name} 會收到你的面板及其歷史，每個安裝一個分支。",
+  "backupCardCreate": "會用你的 GitHub 登入建立名為 {name} 的私人儲存庫，並傳送你的面板及其歷史。",
+  "backupCardInstall": "{computer}，儲存於 {when}：{panels}",
+  "backupCardInstallDev": "{computer}（開發版），儲存於 {when}：{panels}",
+  "backupCardRestoreLead": "已有的面板維持原樣，還原的面板和你自己的面板一樣，依其清單列出的權限執行。還原會複製清單中的第一個、也就是最新的安裝；在設定、面板、備份你的面板中可以選其他安裝。",
   "backupChooseRepository": "請先選擇一個儲存庫。",
   "backupDone": "已備份。",
   "backupFailed": "備份已停止。請重試，或檢查該儲存庫。",

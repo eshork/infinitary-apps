@@ -1,6 +1,7 @@
 import type { Card } from "@shared/cards";
 import type { DeviceView } from "@shared/devices";
 import type { SettingPressAction } from "@shared/settingPress";
+import type { PanelsBackup } from "../backup/service";
 import { describe, expect, it } from "vitest";
 import type { CoreDispatch } from "../dispatcher";
 import { SettingPressCards } from "./settingPressCards";
@@ -58,7 +59,7 @@ const hasPart = (s: State, ability: "control" | "work") =>
   s.parts === "both" || s.parts === (ability === "control" ? "controls" : "works");
 const isOn = (s: State, ability: "control" | "work") => hasPart(s, ability) && s[ability];
 
-function factsOf(now: () => State): Omit<SettingFacts, "copiesOpen"> {
+function factsOf(now: () => State): Omit<SettingFacts, "copiesOpen" | "backup"> {
   return {
     devices: () => {
       const s = now();
@@ -366,5 +367,118 @@ describe("a card whose press changes a setting", () => {
     const effect = at.buttonOf(cardId)?.effect;
     if (effect?.kind !== "host") throw new Error("The card has no button to press.");
     expect(() => at.press.check(effect.arg, "another-card")).toThrow();
+  });
+});
+
+describe("the panels backup's cards", () => {
+  // The design: Attach and Restore on the app's own cards, the restore card listing each install.
+  const INSTALLS = [
+    {
+      branch: "installs/studio-9f3a/live-7c21",
+      commit: "a".repeat(40),
+      computer: "studio",
+      development: false,
+      at: Date.UTC(2026, 11, 27),
+      panels: ["open-items", "clock"],
+    },
+    {
+      branch: "installs/eric-s-macbook-pro-3f9a/dev-a810",
+      commit: "b".repeat(40),
+      computer: "eric-s-macbook-pro",
+      development: true,
+      at: Date.UTC(2026, 11, 29),
+      panels: ["notes"],
+    },
+  ];
+
+  function backupDesk(view: { repository: { name: string } | null; signedIn: boolean }) {
+    const cards = new Map<string, Pick<Card, "id" | "body" | "actions">>();
+    const changes: Change[] = [];
+    const press = new SettingPressCards({
+      facts: factsOf(() => USUAL),
+      raise: (card) => void cards.set(card.id, card),
+    });
+    press.bindBackup({
+      view: () => view,
+      installs: async () => ({ ok: true, text: "", installs: INSTALLS }),
+    } as unknown as PanelsBackup);
+    press.bindDispatch(
+      (async (channel: string, args: readonly unknown[]) => {
+        changes.push({ channel, args });
+        return { ok: true, text: "" };
+      }) as unknown as CoreDispatch,
+      () => true,
+    );
+    const click = async (id: string) => {
+      const effect = cards.get(id)?.actions.find((action) => action.default)?.effect;
+      if (effect?.kind !== "host") throw new Error("The card has no button to press.");
+      press.check(effect.arg, id);
+      await press.start(effect.arg);
+    };
+    return { press, cards, changes, click };
+  }
+
+  it("attaches a repository only on the press, and says where the panels go", async () => {
+    const at = backupDesk({ repository: null, signedIn: true });
+    const { cardId } = at.press.propose("backup-repository", {
+      how: "repository",
+      value: "eshork/infinitary-panels-backup",
+    });
+    expect(at.changes).toEqual([]);
+    expect(at.cards.get(cardId)?.body).toContain("eshork/infinitary-panels-backup");
+    await at.click(cardId);
+    expect(at.changes).toEqual([
+      {
+        channel: "inf:backup:attach",
+        args: [{ how: "repository", value: "eshork/infinitary-panels-backup" }],
+      },
+    ]);
+  });
+
+  it("refuses an attach where one is already attached, and a create with no GitHub sign-in", () => {
+    expect(() =>
+      backupDesk({ repository: { name: "a/b" }, signedIn: true }).press.propose(
+        "backup-repository",
+        { how: "create" },
+      ),
+    ).toThrow(/attached already/);
+    expect(() =>
+      backupDesk({ repository: null, signedIn: false }).press.propose("backup-repository", {
+        how: "create",
+      }),
+    ).toThrow(/Sign in to GitHub/);
+  });
+
+  it("lists each install on the restore card and restores the newest on the press", async () => {
+    const at = backupDesk({ repository: { name: "eshork/panels" }, signedIn: true });
+    await at.press.prepare("backup-restore", {});
+    const { cardId } = at.press.propose("backup-restore", {});
+    const body = at.cards.get(cardId)?.body ?? "";
+    for (const text of ["studio", "open-items, clock", "eric-s-macbook-pro", "notes"])
+      expect(body).toContain(text);
+    expect(at.changes).toEqual([]);
+    await at.click(cardId);
+    expect(at.changes).toEqual([
+      {
+        channel: "inf:backup:restore",
+        args: [{ branch: INSTALLS[1]?.branch, panels: ["notes"] }],
+      },
+    ]);
+  });
+
+  it("restores the install the ask names, and refuses one the repository does not hold", async () => {
+    const at = backupDesk({ repository: { name: "eshork/panels" }, signedIn: true });
+    await at.press.prepare("backup-restore", { install: INSTALLS[0]?.branch });
+    const { cardId } = at.press.propose("backup-restore", { install: INSTALLS[0]?.branch });
+    await at.click(cardId);
+    expect(at.changes).toEqual([
+      {
+        channel: "inf:backup:restore",
+        args: [{ branch: INSTALLS[0]?.branch, panels: ["open-items", "clock"] }],
+      },
+    ]);
+    expect(() => at.press.propose("backup-restore", { install: "installs/nobody/live-0000" })).toThrow(
+      /no longer in the repository/,
+    );
   });
 });

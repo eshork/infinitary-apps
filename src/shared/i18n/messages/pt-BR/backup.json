@@ -1,7 +1,13 @@
 {
+  "backupAlreadyAttached": "Já há um repositório conectado.",
   "backupAlreadyHere": "Esses painéis já estão aqui, então nada foi copiado.",
   "backupAttached": "Fazendo backup em {name}.",
   "backupBadAddress": "Informe um repositório do GitHub como dono/nome, ou um endereço para onde o git possa enviar.",
+  "backupCardAttachTo": "{name} recebe seus painéis e o histórico deles, uma ramificação por instalação.",
+  "backupCardCreate": "Um repositório privado chamado {name} é criado com o seu login do GitHub e recebe seus painéis e o histórico deles.",
+  "backupCardInstall": "{computer}, salvo {when}: {panels}",
+  "backupCardInstallDev": "{computer} (desenvolvimento), salvo {when}: {panels}",
+  "backupCardRestoreLead": "Os painéis que já estão aqui continuam como estão, e cada painel restaurado roda com as permissões que seu manifesto nomeia, como os seus próprios painéis. Restaurar copia de volta a primeira instalação da lista, a mais recente; Ajustes, Painéis, Faça backup dos seus painéis escolhe outra.",
   "backupChooseRepository": "Escolha um repositório primeiro.",
   "backupDone": "Backup feito.",
   "backupFailed": "O backup parou. Tente de novo ou confira o repositório.",

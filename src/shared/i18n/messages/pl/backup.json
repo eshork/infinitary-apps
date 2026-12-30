@@ -1,7 +1,13 @@
 {
+  "backupAlreadyAttached": "Repozytorium jest już podłączone.",
   "backupAlreadyHere": "Te panele już tu są, więc nic nie skopiowano.",
   "backupAttached": "Kopia zapasowa trafia do {name}.",
   "backupBadAddress": "Podaj repozytorium GitHub jako właściciel/nazwa albo adres, na który git może wysyłać.",
+  "backupCardAttachTo": "{name} otrzymuje twoje panele i ich historię, po jednej gałęzi na instalację.",
+  "backupCardCreate": "Prywatne repozytorium o nazwie {name} jest tworzone przez twoje logowanie do GitHuba i otrzymuje twoje panele i ich historię.",
+  "backupCardInstall": "{computer}, zapisano {when}: {panels}",
+  "backupCardInstallDev": "{computer} (wersja rozwojowa), zapisano {when}: {panels}",
+  "backupCardRestoreLead": "Panele, które już tu są, zostają bez zmian, a każdy przywrócony panel działa z uprawnieniami wskazanymi w jego manifeście, tak jak twoje własne panele. Przywróć kopiuje z powrotem pierwszą instalację na liście, najnowszą; inną wybierzesz w Ustawieniach, Panele, Kopia zapasowa paneli.",
   "backupChooseRepository": "Najpierw wybierz repozytorium.",
   "backupDone": "Kopia zapasowa gotowa.",
   "backupFailed": "Kopia zapasowa zatrzymała się. Spróbuj ponownie lub sprawdź repozytorium.",

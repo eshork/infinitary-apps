@@ -595,6 +595,7 @@ describe("ipc contract", () => {
       "inf:automation:watch-preview",
       "inf:backup:attach",
       "inf:backup:installs",
+      "inf:backup:repositories",
       "inf:backup:restore",
       "inf:backup:retry",
       "inf:backup:stop",

@@ -189495,6 +189495,52 @@
         ]
       }
     },
+    "inf:backup:repositories": {
+      "effect": "read",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "repositories": {
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fullName": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "private": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "fullName",
+                "private"
+              ]
+            }
+          }
+        },
+        "required": [
+          "ok",
+          "text",
+          "repositories"
+        ]
+      }
+    },
     "inf:backup:installs": {
       "effect": "read",
       "reach": "views",

@@ -1361,6 +1361,7 @@ export function createApi(ipc: BridgeIpc, electron: BridgeElectron): FirstmateAp
     },
     backup: {
       view: () => invoke("inf:backup:view"),
+      repositories: () => invoke("inf:backup:repositories"),
       installs: (repository) => invoke("inf:backup:installs", { repository }),
       attach: (ask) => invoke("inf:backup:attach", ask),
       retry: () => invoke("inf:backup:retry"),

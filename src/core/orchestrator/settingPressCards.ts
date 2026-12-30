@@ -11,10 +11,13 @@ import {
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { askingViewActor } from "../askedFromAView";
 import type { CoreDispatch } from "../dispatcher";
+import type { BackupInstall } from "../backup/restore";
+import { DEFAULT_REPOSITORY_NAME, type PanelsBackup } from "../backup/service";
 import {
   type SettingFacts,
   type SettingOffer,
   SettingRefused,
+  installOf,
   settingOffer,
 } from "./settingPressWords";
 import type { WakeFacts } from "./wakes";
@@ -46,15 +49,38 @@ export class SettingPressCards {
   private dispatch: CoreDispatch | undefined;
   private copiesOpen: () => boolean = () => false;
   private readonly facts: SettingFacts;
+  private backup: PanelsBackup | undefined;
   private tell: (facts: SettingChanged) => void = () => {};
 
   constructor(
     private readonly options: {
-      facts: Omit<SettingFacts, "copiesOpen">;
+      facts: Omit<SettingFacts, "copiesOpen" | "backup">;
       raise: (card: CardInput, options?: { note?: boolean }) => void;
     },
   ) {
-    this.facts = { ...options.facts, copiesOpen: () => this.copiesOpen() };
+    this.facts = {
+      ...options.facts,
+      copiesOpen: () => this.copiesOpen(),
+      backup: () =>
+        this.backup && {
+          attached: () => this.view()?.repository !== null,
+          signedIn: () => this.view()?.signedIn === true,
+          installsSeen: () => this.installs,
+          defaultName: DEFAULT_REPOSITORY_NAME,
+        },
+    };
+  }
+
+  /** The installs the last Restore ask listed, read again by every check of its card. */
+  private installs: readonly BackupInstall[] | undefined;
+
+  private view() {
+    return this.backup?.view();
+  }
+
+  /** The panels backup starts with the personal workspace, after these cards are made. */
+  bindBackup(backup: PanelsBackup): void {
+    this.backup = backup;
   }
 
   /** The copies on other computers start after the services, so their fact arrives with the dispatcher. */
@@ -93,6 +119,24 @@ export class SettingPressCards {
       // i18n-exempt: tool answer served to the first mate, never shown to a person
       text: `The app's card "${englishOf(offer.title)}" is up (${offer.id}). ${pressed} Do not write another card for it.`,
     };
+  }
+
+  /**
+   * Reads what a card's words need and the home cannot read at once, before
+   * `propose`: the installs a Restore card lists. A listing that fails says why.
+   */
+  async prepare(action: string, raw: unknown): Promise<void> {
+    if (action !== "backup-restore") return;
+    if (!this.backup) return;
+    const value = parseWithZodRefusal(ACTIONS[action].value, raw, { prefix: "value" }) as {
+      repository?: string;
+    };
+    const { repository } = value;
+    if (!repository && this.view()?.repository === null)
+      throw new Error(m.backupChooseRepository());
+    const listed = await this.backup.installs(repository);
+    if (!listed.ok) throw new Error(listed.text);
+    this.installs = [...listed.installs].sort((a, b) => b.at - a.at);
   }
 
   /**
@@ -185,6 +229,23 @@ export class SettingPressCards {
       case "kept-job-forget":
         await dispatch("inf:automation:kept-forget", [value.id as string], actor);
         return undefined;
+      case "backup-repository": {
+        const answer = await dispatch("inf:backup:attach", [value as never], actor);
+        if (!answer.ok) throw new SettingMoved();
+        return answer.text;
+      }
+      case "backup-restore": {
+        const target = installOf(this.installs ?? [], value.install);
+        if (!target) throw new SettingMoved();
+        const repository = typeof value.repository === "string" ? value.repository : undefined;
+        const answer = await dispatch(
+          "inf:backup:restore",
+          [{ ...(repository ? { repository } : {}), branch: target.branch, panels: target.panels }],
+          actor,
+        );
+        if (!answer.ok) throw new SettingMoved();
+        return answer.text;
+      }
     }
   }
 

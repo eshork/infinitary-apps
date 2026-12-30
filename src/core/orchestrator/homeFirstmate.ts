@@ -204,7 +204,7 @@ export function startHomeFirstmate({
   panelMounts: HomePersonal["panelMounts"];
   projectSetups: Pick<ProjectSetups, "propose">;
   projectChanges: Pick<ProjectChanges, "request">;
-  settingPress: Pick<SettingPressCards, "attachFirstmate" | "propose">;
+  settingPress: Pick<SettingPressCards, "attachFirstmate" | "prepare" | "propose">;
   /** The freeze recorder's step runner (docs/freeze-recorder.md, "Work outside the pass"). */
   step: StepRunner;
   onDisk: () => Promise<void>;
@@ -345,7 +345,10 @@ export function startHomeFirstmate({
     },
     installPlugin: (request) => pluginInstaller.install(request),
     proposeProject: (value) => projectSetups.propose(value),
-    proposeSetting: (action, value) => settingPress.propose(action, value),
+    proposeSetting: async (action, value) => {
+      await settingPress.prepare(action, value);
+      return settingPress.propose(action, value);
+    },
     changeProject: (action, value, actor) => projectChanges.request(action, value, actor),
   });
   let letsWait = letRowsWait?.() !== undefined;

@@ -1,7 +1,13 @@
 {
+  "backupAlreadyAttached": "Repozitář je už připojen.",
   "backupAlreadyHere": "Tyto panely tu už jsou, takže se nic nezkopírovalo.",
   "backupAttached": "Zálohuje se do {name}.",
   "backupBadAddress": "Zadejte repozitář GitHub jako vlastník/název nebo adresu, na kterou může git odesílat.",
+  "backupCardAttachTo": "{name} dostává vaše panely a jejich historii, jednu větev pro každou instalaci.",
+  "backupCardCreate": "Soukromý repozitář s názvem {name} se vytvoří přes vaše přihlášení k GitHubu a dostane vaše panely a jejich historii.",
+  "backupCardInstall": "{computer}, uloženo {when}: {panels}",
+  "backupCardInstallDev": "{computer} (vývojová verze), uloženo {when}: {panels}",
+  "backupCardRestoreLead": "Panely, které tu už jsou, zůstanou beze změny a každý obnovený panel běží s oprávněními, která uvádí jeho manifest, stejně jako vaše vlastní panely. Obnovit zkopíruje zpět první instalaci v seznamu, nejnovější; jinou vyberete v Nastavení, Panely, Zálohování panelů.",
   "backupChooseRepository": "Nejdřív vyberte repozitář.",
   "backupDone": "Zálohováno.",
   "backupFailed": "Záloha se zastavila. Zkuste to znovu nebo zkontrolujte repozitář.",

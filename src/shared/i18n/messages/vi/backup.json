@@ -1,7 +1,13 @@
 {
+  "backupAlreadyAttached": "Đã có một kho được gắn.",
   "backupAlreadyHere": "Các bảng này đã có ở đây nên không có gì được sao chép.",
   "backupAttached": "Đang sao lưu vào {name}.",
   "backupBadAddress": "Hãy nhập kho GitHub dạng chủ-sở-hữu/tên, hoặc một địa chỉ mà git có thể đẩy tới.",
+  "backupCardAttachTo": "{name} nhận các bảng của bạn và lịch sử của chúng, mỗi bản cài đặt một nhánh.",
+  "backupCardCreate": "Một kho riêng tư tên {name} được tạo bằng tài khoản GitHub của bạn và nhận các bảng cùng lịch sử của chúng.",
+  "backupCardInstall": "{computer}, lưu {when}: {panels}",
+  "backupCardInstallDev": "{computer} (phát triển), lưu {when}: {panels}",
+  "backupCardRestoreLead": "Các bảng đã có ở đây được giữ nguyên, và mỗi bảng được khôi phục chạy với các quyền mà tệp kê khai của nó nêu, như các bảng của bạn. Khôi phục sao chép lại bản cài đặt đầu tiên trong danh sách, mới nhất; Cài đặt, Bảng, Sao lưu các bảng của bạn cho chọn bản khác.",
   "backupChooseRepository": "Hãy chọn một kho trước.",
   "backupDone": "Đã sao lưu.",
   "backupFailed": "Sao lưu đã dừng. Hãy thử lại hoặc kiểm tra kho.",

@@ -1,7 +1,13 @@
 {
+  "backupAlreadyAttached": "هناك مستودع مربوط بالفعل.",
   "backupAlreadyHere": "هذه اللوحات موجودة هنا بالفعل، لذا لم يُنسخ شيء.",
   "backupAttached": "جارٍ النسخ الاحتياطي إلى {name}.",
   "backupBadAddress": "أدخل مستودع GitHub بصيغة المالك/الاسم، أو عنوانًا يستطيع git الدفع إليه.",
+  "backupCardAttachTo": "يتلقى {name} لوحاتك وسجلّها، فرعًا واحدًا لكل تثبيت.",
+  "backupCardCreate": "يُنشأ مستودع خاص باسم {name} بتسجيل دخولك إلى GitHub ويتلقى لوحاتك وسجلّها.",
+  "backupCardInstall": "{computer}، حُفظ {when}: {panels}",
+  "backupCardInstallDev": "{computer} (تطوير)، حُفظ {when}: {panels}",
+  "backupCardRestoreLead": "تبقى اللوحات الموجودة هنا كما هي، وتعمل كل لوحة مستعادة بالأذونات التي يذكرها بيانها، مثل لوحاتك. تنسخ الاستعادة أول تثبيت في القائمة، وهو الأحدث؛ ويمكنك اختيار غيره من الإعدادات ثم اللوحات ثم انسخ لوحاتك احتياطيًا.",
   "backupChooseRepository": "اختر مستودعًا أولًا.",
   "backupDone": "تم النسخ الاحتياطي.",
   "backupFailed": "توقف النسخ الاحتياطي. حاول مجددًا أو تحقق من المستودع.",

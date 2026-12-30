@@ -5,6 +5,7 @@ import type {
   BackupAnswer,
   BackupAttach,
   BackupInstalls,
+  BackupRepositories,
   BackupRestore,
   BackupView,
 } from "@shared/backup";
@@ -30,7 +31,7 @@ import { listInstalls, restorePanels } from "./restore";
 export const BACKUP_DELAY_MS = 10 * 60 * 1000;
 
 // i18n-exempt: the name a new repository gets on GitHub
-const DEFAULT_REPOSITORY_NAME = "infinitary-panels-backup";
+export const DEFAULT_REPOSITORY_NAME = "infinitary-panels-backup";
 
 export type PanelsBackupOptions = {
   workspaceDir: string;
@@ -162,6 +163,18 @@ export class PanelsBackup {
     await this.pushNow();
     const failure = this.options.record.read()?.failure;
     return failure ? { ok: false, text: failure.text } : { ok: true, text: m.backupDone() };
+  }
+
+  /** The repositories the app's GitHub sign-in can push to, for Settings to pick from; none while signed out. */
+  async repositories(): Promise<BackupRepositories> {
+    const github = this.options.github();
+    if (!github) return { ok: true, text: "", repositories: [] };
+    try {
+      return { ok: true, text: "", repositories: await github.writableRepositories() };
+    } catch (caught) {
+      const { text } = this.answered(caught);
+      return { ok: false, text, repositories: [] };
+    }
   }
 
   async installs(repository?: string): Promise<BackupInstalls> {

@@ -1,4 +1,9 @@
-import type { BackupAnswer, BackupInstalls, BackupView } from "@shared/backup";
+import type {
+  BackupAnswer,
+  BackupInstalls,
+  BackupRepositories,
+  BackupView,
+} from "@shared/backup";
 import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -189,6 +194,7 @@ export function BackupGroup() {
   const [busy, setBusy] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [choosing, setChoosing] = useState(false);
+  const [mine, setMine] = useState<BackupRepositories["repositories"]>([]);
   const field = useId();
 
   const read = useCallback(
@@ -216,6 +222,20 @@ export function BackupGroup() {
       await read();
     }
   };
+
+  const signedIn = view?.signedIn === true;
+  const picking = view !== null && (!view.repository || choosing);
+  useEffect(() => {
+    if (!picking || !signedIn) return;
+    let live = true;
+    window.infinitary.backup
+      .repositories()
+      .then((listed) => live && setMine(listed.repositories))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [picking, signedIn]);
 
   if (!view) return null;
   const attach = (allowPublic?: boolean) =>
@@ -258,6 +278,20 @@ export function BackupGroup() {
             restoring && <BackupRestore />
           ) : (
             <div style={{ display: "grid", gap: "var(--space-2)" }}>
+              {mine.length > 0 && (
+                <select
+                  aria-label={m.settingsBackupPick()}
+                  value={mine.some((each) => each.fullName === value) ? value : ""}
+                  onChange={(event) => setValue(event.currentTarget.value)}
+                >
+                  <option value="">{m.settingsBackupPick()}</option>
+                  {mine.map((each) => (
+                    <option key={each.fullName} value={each.fullName}>
+                      {each.fullName}
+                    </option>
+                  ))}
+                </select>
+              )}
               <label htmlFor={field}>{m.settingsBackupRepositoryHint()}</label>
               <Input
                 mono

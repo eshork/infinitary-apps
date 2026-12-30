@@ -65,6 +65,14 @@ export const backupRestoreSchema = z.strictObject({
 });
 export type BackupRestore = z.infer<typeof backupRestoreSchema>;
 
+export const backupRepositoriesSchema = z.strictObject({
+  ok: z.boolean(),
+  text: z.string().max(600),
+  /** The repositories the app's GitHub sign-in can push to, as owner/name. */
+  repositories: z.array(z.strictObject({ fullName: z.string().max(200), private: z.boolean() })).max(200),
+});
+export type BackupRepositories = z.infer<typeof backupRepositoriesSchema>;
+
 export const backupInstallsAskSchema = z.strictObject({
   repository: z.string().trim().min(1).max(500).optional(),
 });

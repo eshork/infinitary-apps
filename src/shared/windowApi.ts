@@ -16,6 +16,7 @@ import type {
   BackupAnswer,
   BackupAttach,
   BackupInstalls,
+  BackupRepositories,
   BackupRestore,
   BackupView,
 } from "./backup";
@@ -1463,6 +1464,7 @@ export type FirstmateApi = SignInsApi & {
   /** The backup of the panels workspace (docs/personal-panels.md, "Backing up your panels"). */
   backup: {
     view: () => Promise<BackupView>;
+    repositories: () => Promise<BackupRepositories>;
     installs: (repository?: string) => Promise<BackupInstalls>;
     attach: (ask: BackupAttach) => Promise<BackupAnswer>;
     retry: () => Promise<BackupAnswer>;

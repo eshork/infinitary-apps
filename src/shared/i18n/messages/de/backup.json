@@ -1,7 +1,13 @@
 {
+  "backupAlreadyAttached": "Es ist schon ein Repository verbunden.",
   "backupAlreadyHere": "Diese Panels sind schon da, deshalb wurde nichts kopiert.",
   "backupAttached": "Sicherung nach {name}.",
   "backupBadAddress": "Gib ein GitHub-Repository als Besitzer/Name an oder eine Adresse, an die git pushen kann.",
+  "backupCardAttachTo": "{name} erhält deine Panels und ihren Verlauf, einen Branch für jede Installation.",
+  "backupCardCreate": "Mit deiner GitHub-Anmeldung wird ein privates Repository namens {name} erstellt, das deine Panels und ihren Verlauf erhält.",
+  "backupCardInstall": "{computer}, gespeichert {when}: {panels}",
+  "backupCardInstallDev": "{computer} (Entwicklung), gespeichert {when}: {panels}",
+  "backupCardRestoreLead": "Panels, die schon da sind, bleiben unverändert, und jedes wiederhergestellte Panel läuft mit den Berechtigungen, die sein Manifest nennt, wie deine eigenen Panels. Wiederherstellen kopiert die zuerst genannte, neueste Installation zurück; Einstellungen, Panels, Deine Panels sichern wählt eine andere.",
   "backupChooseRepository": "Wähle zuerst ein Repository.",
   "backupDone": "Gesichert.",
   "backupFailed": "Die Sicherung wurde angehalten. Versuche es erneut oder prüfe das Repository.",

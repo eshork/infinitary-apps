@@ -1,7 +1,13 @@
 {
+  "backupAlreadyAttached": "A repository is attached already.",
   "backupAlreadyHere": "Those panels are already here, so nothing was copied.",
   "backupAttached": "Backing up to {name}.",
   "backupBadAddress": "Give a GitHub repository as owner/name, or an address git can push to.",
+  "backupCardAttachTo": "{name} receives your panels and their history, one branch for each install.",
+  "backupCardCreate": "A private repository named {name} is created with your GitHub sign-in and receives your panels and their history.",
+  "backupCardInstall": "{computer}, saved {when}: {panels}",
+  "backupCardInstallDev": "{computer} (development), saved {when}: {panels}",
+  "backupCardRestoreLead": "Panels already here stay as they are, and each restored panel runs with the permissions its manifest names, as your own panels do. Restore copies back the first install listed, the newest; Settings, Panels, Back up your panels picks another.",
   "backupChooseRepository": "Choose a repository first.",
   "backupDone": "Backed up.",
   "backupFailed": "The backup stopped. Try again, or check the repository.",

@@ -86,6 +86,20 @@ export class ShareGitHub {
     throw new ShareGitHubError("GitHub's list is longer than the app reads.", 0);
   }
 
+  /** The repositories this sign-in can push to, the 100 pushed to most recently first. */
+  async writableRepositories(): Promise<{ fullName: string; private: boolean }[]> {
+    const rows =
+      (await this.read<Json[]>(
+        `/user/repos?sort=pushed&affiliation=owner,collaborator,organization_member&per_page=${PAGE}`,
+      )) ?? [];
+    return rows.flatMap((row) => {
+      const permissions = row.permissions as { push?: unknown } | undefined;
+      return typeof row.full_name === "string" && permissions?.push === true
+        ? [{ fullName: row.full_name, private: row.private === true }]
+        : [];
+    });
+  }
+
   async account(): Promise<Account> {
     const user = await this.read("/user");
     if (typeof user?.id !== "number" || typeof user.login !== "string")

@@ -333,48 +333,48 @@ export const handoverLines = {
   "backup-repository": {
     area: "panels",
     tier: "hands",
-    handover: "settings",
-    change: null,
-    current: null,
-    value: z.strictObject({}),
+    proposes: "when-asked",
+    change: "inf:backup:attach",
+    current: "inf:backup:view",
+    value: z.discriminatedUnion("how", [
+      z.strictObject({ how: z.literal("create") }),
+      z.strictObject({ how: z.literal("repository"), value: z.string().trim().min(1).max(500) }),
+    ]),
     // i18n-exempt: words served to the first mate, which stay English
-    line: "Offer to back up the captain's panels when they ask: app_change offers one card whose button opens Settings → Panels, Backup, where only their Attach click chooses an existing repository or creates a private one with the app's GitHub sign-in, and nothing leaves the computer before it. A public repository asks again.",
+    line: "Offer to back up the captain's panels when they ask: app_change puts up one card that says where they go, and only the captain's Attach press on it attaches. how create makes a private repository with the app's GitHub sign-in; how repository takes owner/name or an address. Nothing leaves the computer before the press, and a public repository is refused on the card, since only Settings asks about that.",
     alwaysTrail: true,
-    toRequest: () => [],
-    readValue: () => ({}),
+    toRequest: (v) => [v],
+    readValue: (c) => {
+      const view = c as { repository: { name: string } | null; signedIn: boolean };
+      return { attached: view.repository?.name ?? null, signedInToGitHub: view.signedIn };
+    },
     // i18n-exempt: an Activity line in the source language
     done: () => "offered to back up the panels",
-    offer: () => ({
-      cardId: "app-backup-repository",
-      title: m.settingsBackupTitle(),
-      paragraphs: [m.settingsBackupLead()],
-      label: m.settingsBackupOpen(),
-      decline: m.integrationsMcpOfferNotNow(),
-      arrival: { section: "panels", item: "panels-backup", fromHome: true },
-    }),
+    trailOf: () => null,
   },
   "backup-restore": {
     area: "panels",
     tier: "hands",
-    handover: "settings",
-    change: null,
-    current: null,
-    value: z.strictObject({}),
+    proposes: "when-asked",
+    change: "inf:backup:restore",
+    current: "inf:backup:view",
+    value: z.strictObject({
+      /** An install's branch from the card's list; absent takes the newest. */
+      install: z.string().min(1).max(300).optional(),
+      /** Absent restores from the attached repository. */
+      repository: z.string().trim().min(1).max(500).optional(),
+    }),
     // i18n-exempt: words served to the first mate, which stay English
-    line: "Offer to restore the captain's panels from a backup when they ask: app_change offers one card whose button opens Settings → Panels, Backup, where they pick an install and its panels and Restore copies them back in one commit; panels already there stay as they are and each asks for its permissions again.",
+    line: "Offer to restore the captain's panels from a backup when they ask: app_change puts up one card that lists each install the repository holds, by computer and date with its panels, and only the captain's Restore press on it copies the panels of the install named (the newest when none is) into the workspace in one commit. Panels already there stay as they are, and a restored panel runs with the permissions its manifest names, as the captain's own panels do. Pass repository when none is attached.",
     alwaysTrail: true,
-    toRequest: () => [],
-    readValue: () => ({}),
+    toRequest: (v) => [v],
+    readValue: (c) => {
+      const view = c as { repository: { name: string } | null };
+      return { attached: view.repository?.name ?? null };
+    },
     // i18n-exempt: an Activity line in the source language
     done: () => "offered to restore the panels",
-    offer: () => ({
-      cardId: "app-backup-restore",
-      title: m.settingsBackupRestoreGo(),
-      paragraphs: [m.settingsBackupRestoreLead()],
-      label: m.settingsBackupOpen(),
-      decline: m.integrationsMcpOfferNotNow(),
-      arrival: { section: "panels", item: "panels-backup", fromHome: true },
-    }),
+    trailOf: () => null,
   },
   ...deviceAbilityLines,
 } as const satisfies Record<string, ActionLine>;

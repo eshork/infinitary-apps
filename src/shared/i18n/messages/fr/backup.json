@@ -1,7 +1,13 @@
 {
+  "backupAlreadyAttached": "Un dépôt est déjà rattaché.",
   "backupAlreadyHere": "Ces panneaux sont déjà là, donc rien n'a été copié.",
   "backupAttached": "Sauvegarde vers {name}.",
   "backupBadAddress": "Indiquez un dépôt GitHub sous la forme propriétaire/nom, ou une adresse vers laquelle git peut pousser.",
+  "backupCardAttachTo": "{name} reçoit vos panneaux et leur historique, une branche par installation.",
+  "backupCardCreate": "Un dépôt privé nommé {name} est créé avec votre connexion GitHub et reçoit vos panneaux et leur historique.",
+  "backupCardInstall": "{computer}, enregistré {when} : {panels}",
+  "backupCardInstallDev": "{computer} (développement), enregistré {when} : {panels}",
+  "backupCardRestoreLead": "Les panneaux déjà présents restent tels quels, et chaque panneau restauré fonctionne avec les autorisations que son manifeste nomme, comme vos propres panneaux. Restaurer recopie la première installation de la liste, la plus récente ; Réglages, Panneaux, Sauvegarder vos panneaux en choisit une autre.",
   "backupChooseRepository": "Choisissez d'abord un dépôt.",
   "backupDone": "Sauvegardé.",
   "backupFailed": "La sauvegarde s'est arrêtée. Réessayez, ou vérifiez le dépôt.",

@@ -4,6 +4,7 @@ import {
   backupAttachSchema,
   backupInstallsAskSchema,
   backupInstallsSchema,
+  backupRepositoriesSchema,
   backupRestoreSchema,
   backupViewSchema,
 } from "../backup";
@@ -21,6 +22,14 @@ export const backupChannels = {
     reach: "views",
     request: z.tuple([]),
     response: backupViewSchema,
+  },
+  // The repositories the app's GitHub sign-in can push to, for Settings to pick from.
+  "inf:backup:repositories": {
+    effect: "read",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: backupRepositoriesSchema,
   },
   // Reads the installs a repository holds; nothing is written anywhere.
   "inf:backup:installs": {

@@ -304,10 +304,6 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
     "consent",
     `Reaches a ${COMPUTER.one} added by its address at another address on the captain's click in Settings, once a look there finds the same computer`,
   ],
-  "inf:backup:attach": [
-    "consent",
-    "Sends the panels to a repository on the captain's Attach click in Settings; nothing leaves the computer before it",
-  ],
   "inf:backup:retry": [
     "consent",
     "Pushes the panels once more to the attached repository on the captain's Try again click in Settings",
@@ -315,10 +311,6 @@ export const ACTION_EXCEPTIONS: Partial<Record<CoreInvokeChannel, ActionExceptio
   "inf:backup:stop": [
     "consent",
     "Stops the panels backup and forgets the attached repository on the captain's Stop backing up click in Settings; nothing more is sent",
-  ],
-  "inf:backup:restore": [
-    "consent",
-    "Copies the picked panels from a backup into the workspace on the captain's Restore click in Settings",
   ],
   "inf:home-move:start": [
     "destructive",

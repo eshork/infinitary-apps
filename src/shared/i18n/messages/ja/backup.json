@@ -1,7 +1,13 @@
 {
+  "backupAlreadyAttached": "リポジトリはすでに接続されています。",
   "backupAlreadyHere": "それらのパネルはすでにあるため、何もコピーしませんでした。",
   "backupAttached": "{name} にバックアップしています。",
   "backupBadAddress": "owner/name 形式の GitHub リポジトリか、git がプッシュできるアドレスを指定してください。",
+  "backupCardAttachTo": "{name} がパネルとその履歴を受け取ります。インストールごとに 1 つのブランチです。",
+  "backupCardCreate": "GitHub のサインインで {name} という非公開リポジトリが作られ、パネルとその履歴を受け取ります。",
+  "backupCardInstall": "{computer}、{when} に保存: {panels}",
+  "backupCardInstallDev": "{computer}（開発版）、{when} に保存: {panels}",
+  "backupCardRestoreLead": "すでにあるパネルはそのままで、復元したパネルは、自分のパネルと同じく、そのマニフェストが示す権限で動きます。復元は一覧の先頭、最新のインストールを戻します。別のものは、設定、パネル、パネルをバックアップで選べます。",
   "backupChooseRepository": "先にリポジトリを選んでください。",
   "backupDone": "バックアップしました。",
   "backupFailed": "バックアップが止まりました。もう一度試すか、リポジトリを確認してください。",
