@@ -30,7 +30,9 @@ function PanelPicks({
     boxes.current[next]?.focus();
   };
   return (
-    <fieldset style={{ display: "grid", gap: "var(--space-1)", border: "none", margin: 0, padding: 0 }}>
+    <fieldset
+      style={{ display: "grid", gap: "var(--space-1)", border: "none", margin: 0, padding: 0 }}
+    >
       {panels.map((panel, index) => (
         <label key={panel} style={{ display: "flex", gap: "var(--space-2)" }}>
           <input
