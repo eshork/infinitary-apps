@@ -404,7 +404,7 @@
   "settingsBackupRepositoryHint": "vlastník/název na GitHubu nebo adresa",
   "settingsBackupRestore": "Obnovit",
   "settingsBackupRestoreGo": "Obnovit panely",
-  "settingsBackupRestoreLead": "Vyberte panely ke zkopírování zpět. Panely, které tu už jsou, zůstanou beze změny a každý obnovený panel běží s oprávněními, která uvádí jeho manifest, stejně jako vaše vlastní panely.",
+  "settingsBackupRestoreLead": "Vyberte panely ke zkopírování zpět. Panely, které tu už jsou, zůstanou beze změny a každý obnovený panel dostane stejná oprávnění jako vaše vlastní panely.",
   "settingsBackupRestoring": "Obnovuje se",
   "settingsBackupSignInFirst": "Přihlaste se ke GitHubu v Integracích, abyste zde mohli vytvořit repozitář.",
   "settingsBackupStop": "Zastavit zálohování",

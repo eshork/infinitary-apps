@@ -63,16 +63,22 @@ test("backs up the panels, then restores them where there are none", async () =>
   const second = await launchApp({ userDataDir: wiped, withMockProvider: true });
   try {
     expect(await mountedIds(second)).toEqual([]);
+    // Restore reads only the attached repository, so the wiped install attaches first.
+    const attached = await second.page.evaluate(
+      (value) => window.infinitary.backup.attach({ how: "repository", value }),
+      remote,
+    );
+    expect(attached.ok).toBe(true);
     const found = await second.page.evaluate(
       (repository) => window.infinitary.backup.installs(repository),
       remote,
     );
-    expect(found.installs).toHaveLength(1);
-    expect(found.installs[0]?.panels).toContain("open-items");
+    const saved = found.installs.filter((each) => each.panels.includes("open-items"));
+    expect(saved).toHaveLength(1);
     const restored = await second.page.evaluate(
       ({ repository, branch }) =>
         window.infinitary.backup.restore({ repository, branch, panels: ["open-items"] }),
-      { repository: remote, branch: found.installs[0]?.branch ?? "" },
+      { repository: remote, branch: saved[0]?.branch ?? "" },
     );
     expect(restored.ok).toBe(true);
     await expect.poll(() => mountedIds(second), { timeout: 30_000 }).toContain("open-items");

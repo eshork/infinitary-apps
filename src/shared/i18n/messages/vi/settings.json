@@ -377,7 +377,7 @@
   "settingsBackupRepositoryHint": "chủ-sở-hữu/tên trên GitHub, hoặc một địa chỉ",
   "settingsBackupRestore": "Khôi phục",
   "settingsBackupRestoreGo": "Khôi phục các bảng",
-  "settingsBackupRestoreLead": "Chọn các bảng cần sao chép về. Các bảng đã có ở đây được giữ nguyên, và mỗi bảng được khôi phục chạy với các quyền mà tệp kê khai của nó nêu, như các bảng của bạn.",
+  "settingsBackupRestoreLead": "Chọn các bảng cần sao chép về. Các bảng đã có ở đây được giữ nguyên, và mỗi bảng được khôi phục nhận các quyền giống như các bảng của bạn.",
   "settingsBackupRestoring": "Đang khôi phục",
   "settingsBackupSignInFirst": "Hãy đăng nhập GitHub trong Tích hợp để tạo kho tại đây.",
   "settingsBackupStop": "Dừng sao lưu",

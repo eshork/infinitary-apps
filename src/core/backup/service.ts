@@ -236,7 +236,7 @@ export class PanelsBackup {
   /**
    * Restore brings code into the workspace, where it runs with the grants its
    * manifest names. So it reads only the attached repository or a GitHub one
-   * the sign-in can push to; the word of anyone else's repository is not taken.
+   * the sign-in can push to, which GitHub's own answer for the repository gives; the word of anyone else's repository is not taken.
    */
   private async restoreSource(repository: string): Promise<ResolvedRepository> {
     const resolved = await this.resolve({
@@ -245,11 +245,7 @@ export class PanelsBackup {
       allowPublic: true,
     });
     if (this.options.record.read()?.repository.id === resolved.id) return resolved;
-    const name = githubName(repository);
-    if (name) {
-      const mine = await this.options.github()?.writableRepositories();
-      if (mine?.some((each) => each.fullName.toLowerCase() === name.toLowerCase())) return resolved;
-    }
+    if (resolved.canPush) return resolved;
     throw new BackupRefusal(m.backupRestoreOwnOnly());
   }
 
@@ -373,11 +369,13 @@ function githubRepository(repository: {
   id: number;
   fullName: string;
   private: boolean;
+  canPush?: boolean;
 }): ResolvedRepository {
   return {
     address: `https://github.com/${repository.fullName}.git`,
     id: String(repository.id),
     name: repository.fullName,
     private: repository.private,
+    canPush: repository.canPush === true,
   };
 }

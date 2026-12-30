@@ -395,7 +395,7 @@
   "settingsBackupRepositoryHint": "propietario/nombre en GitHub, o una dirección",
   "settingsBackupRestore": "Restaurar",
   "settingsBackupRestoreGo": "Restaurar paneles",
-  "settingsBackupRestoreLead": "Elige los paneles que copiar de vuelta. Los paneles que ya están aquí se quedan como están, y cada panel restaurado funciona con los permisos que nombra su manifiesto, como tus propios paneles.",
+  "settingsBackupRestoreLead": "Elige los paneles que copiar de vuelta. Los paneles que ya están aquí se quedan como están, y cada panel restaurado recibe los mismos permisos que tus propios paneles.",
   "settingsBackupRestoring": "Restaurando",
   "settingsBackupSignInFirst": "Inicia sesión en GitHub en Integraciones para crear aquí un repositorio.",
   "settingsBackupStop": "Dejar de hacer copias",

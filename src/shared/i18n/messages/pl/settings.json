@@ -404,7 +404,7 @@
   "settingsBackupRepositoryHint": "właściciel/nazwa na GitHubie lub adres",
   "settingsBackupRestore": "Przywróć",
   "settingsBackupRestoreGo": "Przywróć panele",
-  "settingsBackupRestoreLead": "Wybierz panele do skopiowania z powrotem. Panele, które już tu są, zostają bez zmian, a każdy przywrócony panel działa z uprawnieniami wskazanymi w jego manifeście, tak jak twoje własne panele.",
+  "settingsBackupRestoreLead": "Wybierz panele do skopiowania z powrotem. Panele, które już tu są, zostają bez zmian, a każdy przywrócony panel dostaje te same uprawnienia co twoje własne panele.",
   "settingsBackupRestoring": "Przywracanie",
   "settingsBackupSignInFirst": "Zaloguj się do GitHuba w Integracjach, aby utworzyć tu repozytorium.",
   "settingsBackupStop": "Zatrzymaj kopie zapasowe",

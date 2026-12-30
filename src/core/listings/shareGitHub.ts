@@ -33,6 +33,8 @@ export type Repository = {
   owner: Account;
   private: boolean;
   defaultBranch: string;
+  /** Whether the signed-in account can push; GitHub answers it with the repository itself. */
+  canPush?: boolean;
 };
 
 export type ListingPull = {
@@ -267,6 +269,7 @@ function repositoryOf(row: Json): Repository {
     owner: accountOf(row.owner),
     private: row.private === true,
     defaultBranch: String(row.default_branch ?? "main"),
+    canPush: (row.permissions as { push?: unknown } | undefined)?.push === true,
   };
 }
 

@@ -377,7 +377,7 @@
   "settingsBackupRepositoryHint": "GitHub 上的 owner/name，或一个地址",
   "settingsBackupRestore": "恢复",
   "settingsBackupRestoreGo": "恢复面板",
-  "settingsBackupRestoreLead": "选择要复制回来的面板。已有的面板保持原样，恢复的面板和你自己的面板一样，按其清单列出的权限运行。",
+  "settingsBackupRestoreLead": "选择要复制回来的面板。 已有的面板保持原样，恢复的面板获得与你自己的面板相同的权限。",
   "settingsBackupRestoring": "正在恢复",
   "settingsBackupSignInFirst": "请先在“集成”中登录 GitHub，才能在这里创建仓库。",
   "settingsBackupStop": "停止备份",

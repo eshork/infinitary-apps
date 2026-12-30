@@ -395,7 +395,7 @@
   "settingsBackupRepositoryHint": "dono/nome no GitHub, ou um endereço",
   "settingsBackupRestore": "Restaurar",
   "settingsBackupRestoreGo": "Restaurar painéis",
-  "settingsBackupRestoreLead": "Escolha os painéis a copiar de volta. Os painéis que já estão aqui continuam como estão, e cada painel restaurado roda com as permissões que seu manifesto nomeia, como os seus próprios painéis.",
+  "settingsBackupRestoreLead": "Escolha os painéis a copiar de volta. Os painéis que já estão aqui continuam como estão, e cada painel restaurado recebe as mesmas permissões que os seus próprios painéis.",
   "settingsBackupRestoring": "Restaurando",
   "settingsBackupSignInFirst": "Entre no GitHub em Integrações para criar um repositório aqui.",
   "settingsBackupStop": "Parar o backup",

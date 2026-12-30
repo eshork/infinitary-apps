@@ -461,13 +461,17 @@ describe("restore", () => {
     other.dispose();
   });
 
-  it("reads only the attached repository or a GitHub one the sign-in can push to", async () => {
+  it("refuses a repository that is neither attached nor one the sign-in can push to", async () => {
     const { root, dir, remote } = await workspace();
-    const signedIn = {
-      repository: async (name: string) => ({ id: 9, fullName: name, private: true }),
-      writableRepositories: async () => [{ fullName: "octo-org/mine", private: true }],
+    const readOnly = {
+      repository: async (name: string) => ({
+        id: 9,
+        fullName: name,
+        private: true,
+        canPush: false,
+      }),
     } as unknown as ShareGitHub;
-    const backup = await backupOf(dir, root, { github: () => signedIn });
+    const backup = await backupOf(dir, root, { github: () => readOnly });
     const own = m.backupRestoreOwnOnly();
     expect(await backup.installs(remote)).toMatchObject({ ok: false, text: own });
     expect(await backup.installs("octo-org/theirs")).toMatchObject({ ok: false, text: own });

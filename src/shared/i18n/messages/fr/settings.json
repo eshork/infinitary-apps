@@ -395,7 +395,7 @@
   "settingsBackupRepositoryHint": "propriétaire/nom sur GitHub, ou une adresse",
   "settingsBackupRestore": "Restaurer",
   "settingsBackupRestoreGo": "Restaurer les panneaux",
-  "settingsBackupRestoreLead": "Choisissez les panneaux à recopier. Les panneaux déjà présents restent tels quels, et chaque panneau restauré fonctionne avec les autorisations que son manifeste nomme, comme vos propres panneaux.",
+  "settingsBackupRestoreLead": "Choisissez les panneaux à recopier. Les panneaux déjà présents restent tels quels, et chaque panneau restauré reçoit les mêmes autorisations que vos propres panneaux.",
   "settingsBackupRestoring": "Restauration",
   "settingsBackupSignInFirst": "Connectez-vous à GitHub dans Intégrations pour créer un dépôt ici.",
   "settingsBackupStop": "Arrêter la sauvegarde",

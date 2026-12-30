@@ -21,6 +21,8 @@ export type ResolvedRepository = {
   name: string;
   /** Null for an address GitHub does not answer for. */
   private: boolean | null;
+  /** Whether the signed-in account can push, for a repository GitHub answers for. */
+  canPush?: boolean;
 };
 
 const GITHUB_NAME = /^[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}$/;

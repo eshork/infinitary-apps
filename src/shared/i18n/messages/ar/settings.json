@@ -422,7 +422,7 @@
   "settingsBackupRepositoryHint": "المالك/الاسم على GitHub، أو عنوان",
   "settingsBackupRestore": "استعادة",
   "settingsBackupRestoreGo": "استعادة اللوحات",
-  "settingsBackupRestoreLead": "اختر اللوحات المراد نسخها مجددًا. تبقى اللوحات الموجودة هنا كما هي، وتعمل كل لوحة مستعادة بالأذونات التي يذكرها بيانها، مثل لوحاتك.",
+  "settingsBackupRestoreLead": "اختر اللوحات المراد نسخها مجددًا. تبقى اللوحات الموجودة هنا كما هي، وتحصل كل لوحة مستعادة على الأذونات نفسها التي تحصل عليها لوحاتك.",
   "settingsBackupRestoring": "جارٍ الاستعادة",
   "settingsBackupSignInFirst": "سجّل الدخول إلى GitHub من التكاملات لإنشاء مستودع هنا.",
   "settingsBackupStop": "إيقاف النسخ الاحتياطي",
