@@ -25,6 +25,7 @@
   "backupPressFailed": "Nada foi feito: {reason}",
   "backupPublic": "{name} é público: qualquer pessoa poderia ler seus painéis. Conectar mesmo assim?",
   "backupPublicOnCard": "Esse repositório é público, então qualquer pessoa poderia ler seus painéis. Escolha-o em Ajustes, Painéis, Faça backup dos seus painéis, que pergunta antes de conectá-lo.",
+  "backupRestoreOwnOnly": "Restaurar lê apenas o repositório conectado ou um repositório do GitHub em que o seu login pode escrever. Conecte o repositório primeiro ou escolha um dos seus.",
   "backupRestored": "{panels} restaurado.",
   "backupRestoredKept": "{panels} restaurado. {kept} ficou como estava.",
   "backupSignInFirst": "Entre primeiro no GitHub em Ajustes.",

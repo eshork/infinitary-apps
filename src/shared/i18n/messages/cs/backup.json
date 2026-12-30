@@ -25,6 +25,7 @@
   "backupPressFailed": "Nic se neudělalo: {reason}",
   "backupPublic": "{name} je veřejný: kdokoli by mohl číst vaše panely. Přesto připojit?",
   "backupPublicOnCard": "Tento repozitář je veřejný, takže vaše panely by mohl číst kdokoli. Vyberte ho v Nastavení, Panely, Zálohování panelů, kde se před připojením zeptá.",
+  "backupRestoreOwnOnly": "Obnovení čte jen připojený repozitář nebo repozitář na GitHubu, do kterého může vaše přihlášení odesílat změny. Nejprve repozitář připojte nebo vyberte některý svůj.",
   "backupRestored": "Obnoveno: {panels}.",
   "backupRestoredKept": "Obnoveno: {panels}. {kept} zůstalo beze změny.",
   "backupSignInFirst": "Nejdřív se v nastavení přihlaste ke GitHubu.",

@@ -25,6 +25,7 @@
   "backupPressFailed": "Es wurde nichts getan: {reason}",
   "backupPublic": "{name} ist öffentlich: Jeder könnte deine Panels lesen. Trotzdem verbinden?",
   "backupPublicOnCard": "Dieses Repository ist öffentlich, sodass jeder deine Panels lesen könnte. Wähle es in Einstellungen, Panels, Deine Panels sichern, das vor dem Verbinden nachfragt.",
+  "backupRestoreOwnOnly": "Wiederherstellen liest nur das verbundene Repository oder ein GitHub-Repository, in das deine Anmeldung pushen darf. Verbinde das Repository zuerst oder wähle eines von dir.",
   "backupRestored": "{panels} wiederhergestellt.",
   "backupRestoredKept": "{panels} wiederhergestellt. {kept} blieb unverändert.",
   "backupSignInFirst": "Melde dich zuerst in den Einstellungen bei GitHub an.",

@@ -25,6 +25,7 @@
   "backupPressFailed": "Rien n'a été fait : {reason}",
   "backupPublic": "{name} est public : n'importe qui pourrait lire vos panneaux. Le rattacher quand même ?",
   "backupPublicOnCard": "Ce dépôt est public, donc n'importe qui pourrait lire vos panneaux. Choisissez-le dans Réglages, Panneaux, Sauvegarder vos panneaux, qui demande avant de le rattacher.",
+  "backupRestoreOwnOnly": "La restauration ne lit que le dépôt rattaché ou un dépôt GitHub où votre connexion peut écrire. Rattachez d'abord le dépôt, ou choisissez l'un des vôtres.",
   "backupRestored": "{panels} restauré.",
   "backupRestoredKept": "{panels} restauré. {kept} est resté tel quel.",
   "backupSignInFirst": "Connectez-vous d'abord à GitHub dans les réglages.",

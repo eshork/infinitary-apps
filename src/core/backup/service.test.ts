@@ -1,5 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import type { ShareGitHub } from "../listings/shareGitHub";
@@ -437,13 +438,16 @@ describe("restore", () => {
     await until(() => backup.view().lastBackup !== null);
     backup.dispose();
 
-    // A new computer: a fresh workspace and no record.
+    // A new computer: a fresh workspace that attaches the same repository.
     const fresh = await workspace();
     const other = await backupOf(fresh.dir, fresh.root);
+    await other.attach({ how: "repository", value: remote });
+    await until(() => other.view().lastBackup !== null);
     const listed = await other.installs(remote);
-    expect(listed.installs).toHaveLength(1);
-    expect(listed.installs[0]?.panels).toEqual(["clock", "notes"]);
-    const branch = listed.installs[0]?.branch ?? "";
+    const saved = listed.installs.filter((each) => each.panels.includes("clock"));
+    expect(saved).toHaveLength(1);
+    expect(saved[0]?.panels).toEqual(["clock", "notes"]);
+    const branch = saved[0]?.branch ?? "";
     const before = await git(fresh.dir, ["rev-list", "--count", "HEAD"]);
     const answer = await other.restore({ repository: remote, branch, panels: ["clock"] });
     expect(answer).toEqual({ ok: true, text: "Restored clock." });
@@ -455,6 +459,26 @@ describe("restore", () => {
     const again = await other.restore({ repository: remote, branch, panels: ["clock"] });
     expect(again.ok).toBe(false);
     other.dispose();
+  });
+
+  it("reads only the attached repository or a GitHub one the sign-in can push to", async () => {
+    const { root, dir, remote } = await workspace();
+    const signedIn = {
+      repository: async (name: string) => ({ id: 9, fullName: name, private: true }),
+      writableRepositories: async () => [{ fullName: "octo-org/mine", private: true }],
+    } as unknown as ShareGitHub;
+    const backup = await backupOf(dir, root, { github: () => signedIn });
+    const own = m.backupRestoreOwnOnly();
+    expect(await backup.installs(remote)).toMatchObject({ ok: false, text: own });
+    expect(await backup.installs("octo-org/theirs")).toMatchObject({ ok: false, text: own });
+    expect(
+      await backup.restore({
+        repository: "octo-org/theirs",
+        branch: "installs/a/live-1",
+        panels: ["x"],
+      }),
+    ).toEqual({ ok: false, text: own });
+    backup.dispose();
   });
 
   it("refuses an address that runs a command", async () => {

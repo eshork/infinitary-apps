@@ -25,6 +25,7 @@
   "backupPressFailed": "什麼都沒有做：{reason}",
   "backupPublic": "{name} 是公開的：任何人都能讀取你的面板。仍要連結嗎？",
   "backupPublicOnCard": "該儲存庫是公開的，任何人都能讀到你的面板。請在設定、面板、備份你的面板中選擇它，連結前會先詢問。",
+  "backupRestoreOwnOnly": "還原只會讀取已連接的儲存庫，或你的登入帳號可以推送的 GitHub 儲存庫。請先連接該儲存庫，或選擇你自己的儲存庫。",
   "backupRestored": "已還原 {panels}。",
   "backupRestoredKept": "已還原 {panels}。{kept} 維持原樣。",
   "backupSignInFirst": "請先在設定中登入 GitHub。",

@@ -25,6 +25,7 @@
   "backupPressFailed": "Nic nie zostało zrobione: {reason}",
   "backupPublic": "{name} jest publiczne: każdy mógłby czytać Twoje panele. Podłączyć mimo to?",
   "backupPublicOnCard": "To repozytorium jest publiczne, więc każdy mógłby czytać twoje panele. Wybierz je w Ustawieniach, Panele, Kopia zapasowa paneli, gdzie przed podłączeniem pada pytanie.",
+  "backupRestoreOwnOnly": "Przywracanie czyta tylko podłączone repozytorium albo repozytorium GitHub, do którego Twoje logowanie może wysyłać zmiany. Najpierw podłącz repozytorium albo wybierz własne.",
   "backupRestored": "Przywrócono: {panels}.",
   "backupRestoredKept": "Przywrócono: {panels}. {kept} zostało bez zmian.",
   "backupSignInFirst": "Najpierw zaloguj się do GitHuba w ustawieniach.",

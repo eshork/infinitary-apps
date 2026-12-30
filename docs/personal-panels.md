@@ -991,7 +991,11 @@ Older commits still hold them.
 
 **One way to restore.**
 Restore lists `installs/*` with each head's date and its panel folders.
-The picked panels are copied into the workspace in one commit; a panel folder already there stays as it is, and each restored panel asks for its permission grants again.
+Restore reads only the attached repository or a GitHub repository the sign-in can push to,
+since the copied panels run with the permissions their manifests name,
+as the person's own panels do;
+it refuses any other repository and says why.
+The picked panels are copied into the workspace in one commit; a panel folder already there stays as it is.
 
 **A remote added by hand.**
 Run `git remote add backup <address>` in the workspace and push any branch you like; the app neither reads nor changes that remote.

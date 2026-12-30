@@ -25,6 +25,7 @@
   "backupPressFailed": "No se hizo nada: {reason}",
   "backupPublic": "{name} es público: cualquiera podría leer tus paneles. ¿Asociarlo de todos modos?",
   "backupPublicOnCard": "Ese repositorio es público, así que cualquiera podría leer tus paneles. Elígelo en Ajustes, Paneles, Haz copia de tus paneles, que pregunta antes de asociarlo.",
+  "backupRestoreOwnOnly": "Restaurar solo lee el repositorio asociado o un repositorio de GitHub en el que tu inicio de sesión puede escribir. Asocia primero el repositorio o elige uno tuyo.",
   "backupRestored": "Se restauró {panels}.",
   "backupRestoredKept": "Se restauró {panels}. {kept} se quedó como estaba.",
   "backupSignInFirst": "Primero inicia sesión en GitHub en Ajustes.",

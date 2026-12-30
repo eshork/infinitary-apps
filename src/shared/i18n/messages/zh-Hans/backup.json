@@ -25,6 +25,7 @@
   "backupPressFailed": "什么都没有做：{reason}",
   "backupPublic": "{name} 是公开的：任何人都能读取你的面板。仍要关联吗？",
   "backupPublicOnCard": "该仓库是公开的，任何人都能读到你的面板。请在设置、面板、备份你的面板中选择它，关联前会先询问。",
+  "backupRestoreOwnOnly": "恢复只会读取已连接的仓库，或你的登录账号可以推送的 GitHub 仓库。请先连接该仓库，或选择你自己的仓库。",
   "backupRestored": "已恢复 {panels}。",
   "backupRestoredKept": "已恢复 {panels}。{kept} 保持原样。",
   "backupSignInFirst": "请先在设置中登录 GitHub。",
