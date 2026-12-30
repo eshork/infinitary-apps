@@ -187,7 +187,7 @@ export function BackupGroup() {
   const [value, setValue] = useState("");
   const [answer, setAnswer] = useState<BackupAnswer | null>(null);
   const [busy, setBusy] = useState(false);
-  const [restoring, setRestoring] = useState(false);
+  const [restoringAsked, setRestoring] = useState(false);
   const [choosing, setChoosing] = useState(false);
   const [mine, setMine] = useState<BackupRepositories["repositories"]>([]);
   const field = useId();
@@ -229,6 +229,8 @@ export function BackupGroup() {
   }, [state]);
 
   const signedIn = view?.signedIn === true;
+  // The list is drawn only where its button is, so a Stop or a sign-out cannot leave it open with no way to close it.
+  const restoring = restoringAsked && (view?.repository != null || signedIn);
   const picking = view !== null && (!view.repository || choosing);
   useEffect(() => {
     if (!picking || !signedIn) return;

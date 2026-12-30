@@ -33,3 +33,16 @@ describe("repository", () => {
     expect(await canPush(undefined)).toBe(false);
   });
 });
+
+describe("writableRepositories", () => {
+  it("keeps the repositories the signed-in account can push to and drops the rest", async () => {
+    const rows = [
+      { ...repo({ push: true }), full_name: "octo-org/panels", private: true },
+      { ...repo({ push: false }), full_name: "octo-org/theirs", private: false },
+      { ...repo(), full_name: "octo-org/unknown" },
+    ];
+    expect(await answering(rows as never).writableRepositories()).toEqual([
+      { fullName: "octo-org/panels", private: true },
+    ]);
+  });
+});
