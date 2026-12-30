@@ -40,6 +40,7 @@ Các từ như hộp thư, chế độ tối hay chi tiêu tìm được cài đ
 | **Cộng đồng** | Quy trình và bảng mà mọi người chia sẻ, cùng dự án trên GitHub, Discord và X | [Bên dưới](#community) |
 
 Trên một máy tính điều khiển thuyền phó từ nơi khác, Giao diện, Bàn phím và Bảng thuộc về máy tính đó, còn các mục khác thuộc về máy tính nơi thuyền phó của bạn sống.
+Riêng **Sao lưu các bảng của bạn** trong Bảng tác động lên máy tính nơi thuyền phó của bạn sống.
 Xem [Các máy tính khác của bạn](/vi/your-other-computers/).
 
 ## Chung {#general}

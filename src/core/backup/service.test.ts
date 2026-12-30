@@ -164,7 +164,7 @@ describe("PanelsBackup", () => {
     // A remote that takes a while to accept, the way a slow network does.
     const hook = join(remote, "hooks", "pre-receive");
     const pushes = join(root, "pushes.log");
-    writeFileSync(hook, `#!/bin/sh\necho start >> "${pushes}"\nsleep 2\necho end >> "${pushes}"\n`);
+    writeFileSync(hook, `#!/bin/sh\necho start >> "${pushes}"\nsleep 1\necho end >> "${pushes}"\n`);
     chmodSync(hook, 0o755);
     const write = queue();
     const backup = await backupOf(dir, root, { write });
@@ -250,13 +250,20 @@ describe("the branch an install writes to", () => {
     name = "Renamed";
     await commitPanel(dir, "notes", "export default null;");
     backup.noteWrite();
-    await until(
-      () => backup.view().lastBackup?.branch === first && backup.view().working === false,
-    );
+    const pushed = async () => {
+      const head = await git(dir, ["rev-parse", "main"]);
+      await until(
+        async () =>
+          (await git(remote, ["for-each-ref", "--format=%(objectname)"])).split("\n").includes(head) &&
+          !backup.view().working,
+      );
+    };
+    await pushed();
+    expect(backup.view().lastBackup?.branch).toBe(first);
     hardware = null;
     await commitPanel(dir, "later", "export default null;");
     backup.noteWrite();
-    await settle(300);
+    await pushed();
     expect(backup.view().lastBackup?.branch).toBe(first);
     expect(await git(remote, ["for-each-ref", "--format=%(refname)", "refs/heads/installs"])).toBe(
       `refs/heads/${first}`,

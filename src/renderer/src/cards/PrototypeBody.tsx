@@ -34,6 +34,7 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useSyncExternalStore,
   useState,
 } from "react";
 import { themeFrameStyle } from "../app/colorTheme";
@@ -44,6 +45,7 @@ import { Button } from "../design";
 import type { ViewerLog } from "../design/cards/LogReader";
 import type { ViewerDemo } from "../design/cards/PictureViewer";
 import { focusWithRing } from "../design/focus";
+import { createPanelSlot } from "../plugins/createPanelSlotStore";
 import { useFrameController } from "../plugins/frames/FrameMount";
 import { windowGesture } from "../plugins/frames/frameActivation";
 import type {
@@ -562,28 +564,6 @@ export function HtmlCardBody({ inset: chrome, lead, trail, ...saved }: BodyProps
   );
 }
 
-/** Whether the install holds no panels of the captain's own, which the welcome's restore line waits on. */
-function useNoPanels(): boolean {
-  const [none, setNone] = useState(false);
-  useEffect(() => {
-    const api = window.infinitary?.plugins?.personal;
-    if (!api) return;
-    let live = true;
-    const read = () =>
-      void api
-        .list()
-        .then((snapshot) => live && setNone(snapshot.extensions.length === 0))
-        .catch(() => {});
-    read();
-    const off = api.onSnapshot(read);
-    return () => {
-      live = false;
-      off();
-    };
-  }, []);
-  return none;
-}
-
 /**
  * The body with each run of the app's own words worded in the window's
  * language (docs/i18n.md, "Saved facts"), its change bars and revision
@@ -592,7 +572,12 @@ function useNoPanels(): boolean {
 function useWordedBody(
   saved: Omit<BodyProps, "inset" | "lead" | "trail">,
 ): Omit<BodyProps, "inset" | "lead" | "trail"> {
-  const noPanels = useNoPanels();
+  const { ownPanel } = useSyncExternalStore(
+    createPanelSlot.subscribe,
+    createPanelSlot.facts,
+    createPanelSlot.facts,
+  );
+  const noPanels = ownPanel === false;
   const worded = useMemo(() => {
     const app = appBodyOf(saved.body, noPanels);
     return app === undefined ? wordSaidBody(saved.body) : { body: app, at: () => 0 };

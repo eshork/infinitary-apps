@@ -152,7 +152,7 @@ describe("approved welcome document", () => {
     expect(starters.filter(drawn)).toHaveLength(4);
   });
 
-  // The captain's INA-8 design: the Restore line shows only on an install with no panels.
+  // The Restore line shows only on an install with no panels of its own.
   it("draws the restore line only for an install with no panels", () => {
     const body = WELCOME_NOTE.body;
     expect(appBodyOf(body)).not.toContain("data-welcome-restore");

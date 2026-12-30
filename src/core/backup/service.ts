@@ -228,14 +228,15 @@ export class PanelsBackup {
 
   /**
    * This computer's segment of the branch. It is kept from the first push
-   * and reused while a fresh read of the hardware gives the same tag, so
-   * renaming the computer does not start a branch; another computer's tag
-   * differs, and it starts its own. A failed read keeps what is kept.
+   * and reused while the hardware source gives the same tag, so renaming
+   * the computer does not start a branch; another computer's tag differs,
+   * and it starts its own. The source is fixed at attach: the salt when the
+   * hardware could not be read then, else the read. With neither and no
+   * segment kept it answers null, and the push waits for the next write.
    */
-  private async machine(record: BackupRecord): Promise<string> {
-    const read = await this.options.hardwareId();
-    if (read === null && record.machine) return record.machine;
-    const hardware = read ?? record.machineSalt ?? "";
+  private async machine(record: BackupRecord): Promise<string | null> {
+    const hardware = record.machineSalt ?? (await this.options.hardwareId());
+    if (hardware === null) return record.machine ?? null;
     const tag = machineTag(hardware, record.repository.id);
     if (record.machine?.endsWith(`-${tag}`)) return record.machine;
     return machineSegment({
@@ -276,6 +277,7 @@ export class PanelsBackup {
       }
       if (record.lastPush?.commit === commit) return;
       const machine = await this.machine(record);
+      if (machine === null) return;
       record = { ...record, machine };
       const branch = installBranch(machine, record.install);
       await pushCommit(dir, record.repository.address, commit, branch);
@@ -287,7 +289,7 @@ export class PanelsBackup {
     } catch (caught) {
       const text = backupFailure(caught);
       // i18n-exempt: a log line for the person reading logs, which stays English
-      this.options.log?.(`panels backup stopped: ${text}`);
+      this.options.log?.(`panels backup stopped: ${String(caught)}`);
       this.options.record.write({ ...record, failure: { at: this.options.now(), text } });
     } finally {
       this.pushing = false;
