@@ -377,9 +377,11 @@ export function BackupGroup() {
                 )}
               </>
             )}
-            <Button variant="ghost" size="sm" onClick={() => setRestoring((now) => !now)}>
-              {m.settingsBackupRestore()}
-            </Button>
+            {(view.repository || view.signedIn) && (
+              <Button variant="ghost" size="sm" onClick={() => setRestoring((now) => !now)}>
+                {m.settingsBackupRestore()}
+              </Button>
+            )}
           </div>
         }
       />

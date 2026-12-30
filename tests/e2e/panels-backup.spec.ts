@@ -110,8 +110,10 @@ test("backs up the panels, then restores them where there are none", async () =>
 /**
  * Settings, Panels drives the same backup by keys (docs/keyboard.md, "An
  * end-to-end journey drives the feature by keys"): attach a repository typed
- * as an address, choose another, and stop. The repository is a bare folder,
- * since the GitHub route needs a sign-in no isolated run holds.
+ * as an address, choose another, and stop. The repository is a bare folder
+ * reached by its path. Restore in Settings is not driven here: it lists the
+ * attached repository only through the first test's request, and the GitHub
+ * route that lists a signed-in account's repositories is covered by unit tests.
  */
 test("attaches, changes and stops the backup from Settings by keys", async () => {
   const remote = scratchDir("infinitary-e2e-backup-keys-remote-");
