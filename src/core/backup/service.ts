@@ -137,6 +137,22 @@ export class PanelsBackup {
     }
   }
 
+  /**
+   * Stops backing up: forgets the attach and the timer. A push already
+   * running ends without writing its result back (`pushNow` checks the
+   * record), and what the repository holds stays there.
+   */
+  stop(): BackupAnswer {
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = undefined;
+    this.changedMeanwhile = false;
+    this.again = false;
+    if (!this.options.record.attached()) return { ok: false, text: m.backupNotAttached() };
+    this.options.record.clear();
+    this.options.changed?.();
+    return { ok: true, text: m.backupStopped() };
+  }
+
   /** A push after one stopped on a refusal. */
   async retry(): Promise<BackupAnswer> {
     const record = this.options.record.read();
@@ -246,6 +262,12 @@ export class PanelsBackup {
     });
   }
 
+  /** Whether the attach this push started from is still the held one. */
+  private stillAttached(record: BackupRecord): boolean {
+    const held = this.options.record.read();
+    return held !== null && held.repository.id === record.repository.id;
+  }
+
   /**
    * One push at a time, never inside the workspace's write queue: a push
    * waits on the network and a commit must not wait behind it. It runs on
@@ -278,9 +300,12 @@ export class PanelsBackup {
       if (record.lastPush?.commit === commit) return;
       const machine = await this.machine(record);
       if (machine === null) return;
+      // A stop while the push waited on git forgets the attach for good.
+      if (!this.stillAttached(record)) return;
       record = { ...record, machine };
       const branch = installBranch(machine, record.install);
       await pushCommit(dir, record.repository.address, commit, branch);
+      if (!this.stillAttached(record)) return;
       const { failure: _cleared, ...kept } = record;
       this.options.record.write({
         ...kept,
@@ -290,6 +315,7 @@ export class PanelsBackup {
       const text = backupFailure(caught);
       // i18n-exempt: a log line for the person reading logs, which stays English
       this.options.log?.(`panels backup stopped: ${String(caught)}`);
+      if (!this.stillAttached(record)) return;
       this.options.record.write({ ...record, failure: { at: this.options.now(), text } });
     } finally {
       this.pushing = false;

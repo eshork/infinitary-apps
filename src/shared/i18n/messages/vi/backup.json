@@ -18,5 +18,6 @@
   "backupRestored": "Đã khôi phục {panels}.",
   "backupRestoredKept": "Đã khôi phục {panels}. {kept} được giữ nguyên.",
   "backupSignInFirst": "Hãy đăng nhập GitHub trong Cài đặt trước.",
+  "backupStopped": "Đã dừng sao lưu. Không gửi thêm gì cho đến khi bạn gắn kho lại.",
   "backupTimedOut": "Sao lưu mất quá lâu và đã dừng."
 }

@@ -18,5 +18,6 @@
   "backupRestored": "Przywrócono: {panels}.",
   "backupRestoredKept": "Przywrócono: {panels}. {kept} zostało bez zmian.",
   "backupSignInFirst": "Najpierw zaloguj się do GitHuba w ustawieniach.",
+  "backupStopped": "Kopia zapasowa zatrzymana. Nic nie jest wysyłane, dopóki znowu nie podłączysz repozytorium.",
   "backupTimedOut": "Kopia zapasowa trwała zbyt długo i zatrzymała się."
 }

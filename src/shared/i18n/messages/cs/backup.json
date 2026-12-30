@@ -18,5 +18,6 @@
   "backupRestored": "Obnoveno: {panels}.",
   "backupRestoredKept": "Obnoveno: {panels}. {kept} zůstalo beze změny.",
   "backupSignInFirst": "Nejdřív se v nastavení přihlaste ke GitHubu.",
+  "backupStopped": "Zálohování zastaveno. Nic se neodesílá, dokud znovu nepřipojíte repozitář.",
   "backupTimedOut": "Záloha trvala příliš dlouho a zastavila se."
 }

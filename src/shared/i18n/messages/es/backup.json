@@ -18,5 +18,6 @@
   "backupRestored": "Se restauró {panels}.",
   "backupRestoredKept": "Se restauró {panels}. {kept} se quedó como estaba.",
   "backupSignInFirst": "Primero inicia sesión en GitHub en Ajustes.",
+  "backupStopped": "Copia detenida. No se envía nada más hasta que asocies un repositorio de nuevo.",
   "backupTimedOut": "La copia tardó demasiado y se detuvo."
 }

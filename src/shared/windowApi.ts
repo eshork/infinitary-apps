@@ -1466,6 +1466,7 @@ export type FirstmateApi = SignInsApi & {
     installs: (repository?: string) => Promise<BackupInstalls>;
     attach: (ask: BackupAttach) => Promise<BackupAnswer>;
     retry: () => Promise<BackupAnswer>;
+    stop: () => Promise<BackupAnswer>;
     restore: (ask: BackupRestore) => Promise<BackupAnswer>;
   };
   observe: {

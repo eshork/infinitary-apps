@@ -18,5 +18,6 @@
   "backupRestored": "已恢复 {panels}。",
   "backupRestoredKept": "已恢复 {panels}。{kept} 保持原样。",
   "backupSignInFirst": "请先在设置中登录 GitHub。",
+  "backupStopped": "备份已停止。在你再次关联仓库之前，不会再发送任何内容。",
   "backupTimedOut": "备份耗时过长，已停止。"
 }

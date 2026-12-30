@@ -18,5 +18,6 @@
   "backupRestored": "تمت استعادة {panels}.",
   "backupRestoredKept": "تمت استعادة {panels}. بقيت {kept} كما كانت.",
   "backupSignInFirst": "سجّل الدخول إلى GitHub من الإعدادات أولًا.",
+  "backupStopped": "توقّف النسخ الاحتياطي. لن يُرسل شيء حتى تربط مستودعًا مرة أخرى.",
   "backupTimedOut": "استغرق النسخ الاحتياطي وقتًا طويلًا فتوقف."
 }

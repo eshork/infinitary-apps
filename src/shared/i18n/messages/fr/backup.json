@@ -18,5 +18,6 @@
   "backupRestored": "{panels} restauré.",
   "backupRestoredKept": "{panels} restauré. {kept} est resté tel quel.",
   "backupSignInFirst": "Connectez-vous d'abord à GitHub dans les réglages.",
+  "backupStopped": "Sauvegarde arrêtée. Plus rien n’est envoyé tant que vous ne rattachez pas un dépôt.",
   "backupTimedOut": "La sauvegarde a pris trop de temps et s'est arrêtée."
 }

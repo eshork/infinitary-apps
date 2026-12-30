@@ -15,6 +15,7 @@ export function backupHandlers(services: Pick<CoreServices, "backup">): BackupHa
     "inf:backup:installs": ({ repository }) => backup.installs(repository),
     "inf:backup:attach": (ask) => backup.attach(ask),
     "inf:backup:retry": () => backup.retry(),
+    "inf:backup:stop": () => backup.stop(),
     "inf:backup:restore": (ask) => backup.restore(ask),
   };
 }

@@ -18,5 +18,6 @@
   "backupRestored": "{panels} を復元しました。",
   "backupRestoredKept": "{panels} を復元しました。{kept} はそのままです。",
   "backupSignInFirst": "先に設定で GitHub にサインインしてください。",
+  "backupStopped": "バックアップを停止しました。リポジトリをもう一度接続するまで、何も送られません。",
   "backupTimedOut": "バックアップに時間がかかりすぎて止まりました。"
 }

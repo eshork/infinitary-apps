@@ -188,6 +188,7 @@ export function BackupGroup() {
   const [answer, setAnswer] = useState<BackupAnswer | null>(null);
   const [busy, setBusy] = useState(false);
   const [restoring, setRestoring] = useState(false);
+  const [choosing, setChoosing] = useState(false);
   const field = useId();
 
   const read = useCallback(
@@ -218,13 +219,16 @@ export function BackupGroup() {
 
   if (!view) return null;
   const attach = (allowPublic?: boolean) =>
-    run(() =>
-      window.infinitary.backup.attach({
+    run(async () => {
+      const done = await window.infinitary.backup.attach({
         how: "repository",
         value,
         ...(allowPublic ? { allowPublic } : {}),
-      }),
-    );
+      });
+      if (done.ok) setChoosing(false);
+      return done;
+    });
+  const showForm = !view.repository || choosing;
 
   const status = view.failure
     ? m.settingsBackupStopped({ reason: view.failure })
@@ -250,7 +254,7 @@ export function BackupGroup() {
         }
         description={view.repository ? status : m.settingsBackupLead()}
         below={
-          view.repository ? (
+          !showForm ? (
             restoring && <BackupRestore />
           ) : (
             <div style={{ display: "grid", gap: "var(--space-2)" }}>
@@ -275,17 +279,30 @@ export function BackupGroup() {
         }
         control={
           <div style={{ display: "flex", gap: "var(--space-2)" }}>
-            {view.repository ? (
-              view.failure && (
+            {!showForm ? (
+              <>
+                {view.failure && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    pending={busy}
+                    onClick={() => void run(() => window.infinitary.backup.retry())}
+                  >
+                    {m.settingsBackupTryAgain()}
+                  </Button>
+                )}
+                <Button variant="ghost" size="sm" onClick={() => setChoosing(true)}>
+                  {m.settingsBackupChoose()}
+                </Button>
                 <Button
-                  variant="secondary"
+                  variant="ghost"
                   size="sm"
                   pending={busy}
-                  onClick={() => void run(() => window.infinitary.backup.retry())}
+                  onClick={() => void run(() => window.infinitary.backup.stop())}
                 >
-                  {m.settingsBackupTryAgain()}
+                  {m.settingsBackupStop()}
                 </Button>
-              )
+              </>
             ) : (
               <>
                 <Button
@@ -318,7 +335,7 @@ export function BackupGroup() {
           </div>
         }
       />
-      {answer && (answer.asks || !answer.ok) && <Said answer={answer} surface="backup" />}
+      {answer && <Said answer={answer} surface="backup" />}
     </section>
   );
 }

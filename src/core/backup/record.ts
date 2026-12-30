@@ -1,4 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
 /** What this computer keeps of its backup: where it goes, which install it is, how the last push went. */
@@ -63,6 +63,12 @@ export class BackupRecordFile {
 
   attached(): boolean {
     return this.held !== null;
+  }
+
+  /** Forgets the attach; what the repository already holds stays there. */
+  clear(): void {
+    this.held = null;
+    this.saving = this.saving.then(() => rm(this.path, { force: true })).catch(() => {});
   }
 
   write(record: BackupRecord): void {

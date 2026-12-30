@@ -18,5 +18,6 @@
   "backupRestored": "{panels}을(를) 복원했습니다.",
   "backupRestoredKept": "{panels}을(를) 복원했습니다. {kept}은(는) 그대로 두었습니다.",
   "backupSignInFirst": "먼저 설정에서 GitHub에 로그인하세요.",
+  "backupStopped": "백업을 중지했어요. 저장소를 다시 연결하기 전에는 아무것도 보내지 않아요.",
   "backupTimedOut": "백업이 너무 오래 걸려 중지되었습니다."
 }

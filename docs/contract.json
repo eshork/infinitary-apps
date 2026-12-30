@@ -189678,6 +189678,35 @@
         ]
       }
     },
+    "inf:backup:stop": {
+      "effect": "change",
+      "reach": "views",
+      "request": {
+        "type": "array",
+        "items": false,
+        "maxItems": 0
+      },
+      "response": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 600
+          },
+          "asks": {
+            "type": "string",
+            "const": "public"
+          }
+        },
+        "required": [
+          "ok",
+          "text"
+        ]
+      }
+    },
     "inf:backup:restore": {
       "effect": "change",
       "reach": "views",

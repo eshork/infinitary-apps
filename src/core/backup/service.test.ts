@@ -234,6 +234,47 @@ describe("PanelsBackup", () => {
   });
 });
 
+describe("changing or stopping the attach", () => {
+  it("stops sending, forgets the repository, and ends a push that was running without reviving the attach", async () => {
+    const { root, dir, remote } = await workspace();
+    await commitPanel(dir, "clock", "export default null;");
+    const hook = join(remote, "hooks", "pre-receive");
+    writeFileSync(hook, "#!/bin/sh\nsleep 1\n");
+    chmodSync(hook, 0o755);
+    const path = join(root, "panels-backup.json");
+    const backup = await backupOf(dir, root);
+    await backup.attach({ how: "repository", value: remote });
+    await until(() => backup.view().working);
+    expect(backup.stop()).toMatchObject({ ok: true });
+    await until(() => !backup.view().working);
+    await settle(100);
+    expect(backup.view()).toMatchObject({ repository: null, lastBackup: null, failure: null });
+    expect(existsSync(path)).toBe(false);
+    await commitPanel(dir, "notes", "export default null;");
+    backup.noteWrite();
+    await settle(200);
+    expect(backup.view().working).toBe(false);
+    expect(backup.stop()).toMatchObject({ ok: false });
+    backup.dispose();
+  });
+
+  it("re-attaches to another repository keeping the install id, on a branch of its own", async () => {
+    const { root, dir, remote } = await workspace();
+    await commitPanel(dir, "clock", "export default null;");
+    const second = join(root, "second.git");
+    await git(root, ["init", "--bare", "-q", second]);
+    const backup = await backupOf(dir, root);
+    await backup.attach({ how: "repository", value: remote });
+    await until(() => backup.view().lastBackup !== null);
+    const first = backup.view().lastBackup?.branch ?? "";
+    await backup.attach({ how: "repository", value: second });
+    await until(async () => (await git(second, ["for-each-ref", "--format=%(refname)"])) !== "");
+    const install = (branch: string) => branch.split("/").at(-1);
+    expect(install(await git(second, ["for-each-ref", "--format=%(refname)"]))).toBe(install(first));
+    backup.dispose();
+  });
+});
+
 describe("the branch an install writes to", () => {
   it("keeps its branch when the computer is renamed, and when one hardware read fails", async () => {
     const { root, dir, remote } = await workspace();

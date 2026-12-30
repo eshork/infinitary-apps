@@ -46,6 +46,14 @@ export const backupChannels = {
     request: z.tuple([]),
     response: backupAnswerSchema,
   },
+  // Forgets the attached repository and sends nothing more.
+  "inf:backup:stop": {
+    effect: "change",
+    surface: "core",
+    reach: "views",
+    request: z.tuple([]),
+    response: backupAnswerSchema,
+  },
   "inf:backup:restore": {
     effect: "change",
     surface: "core",
