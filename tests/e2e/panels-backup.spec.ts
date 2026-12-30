@@ -26,10 +26,27 @@ test("backs up the panels, then restores them where there are none", async () =>
   git(remote, "init", "--bare", "--initial-branch=main", ".");
 
   const source = scratchDir("infinitary-e2e-backup-source-");
-  seedPersonalWorkspace(source, join(process.cwd(), "tests", "fixtures", "personal"));
+  const workspace = seedPersonalWorkspace(
+    source,
+    join(process.cwd(), "tests", "fixtures", "personal"),
+  );
   const first = await launchApp({ userDataDir: source, withMockProvider: true });
   try {
     await expect.poll(() => mountedIds(first), { timeout: 30_000 }).toContain("open-items");
+    // The seeded panel is a file the app has not committed yet; a backup carries commits.
+    git(workspace, "add", "--", "open-items");
+    git(
+      workspace,
+      "-c",
+      "user.name=Test",
+      "-c",
+      "user.email=test@example.net",
+      "commit",
+      "-m",
+      "seed open-items",
+      "--",
+      "open-items",
+    );
     expect(await first.page.evaluate(() => window.infinitary.backup.view())).toMatchObject({
       repository: null,
       lastBackup: null,
