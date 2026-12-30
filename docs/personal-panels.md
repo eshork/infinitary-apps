@@ -969,7 +969,10 @@ A workspace reseeded to a different root commit starts a new install id, since i
 About ten minutes after a commit, and once on attach, the app pushes main's commit id to the branch by address through the git endpoint with a one-operation key.
 It writes no remote and no local ref and never forces.
 A refusal stops the backup and Settings says why; Try again runs it once more.
-Choose another repository shows the field again and attaches the new one under the same install id, and Stop backing up forgets the attached repository and its timer (`inf:backup:stop`); a push already running ends without writing its result back, and what the repository holds stays there.
+Choose another repository shows the field again and attaches the new one under the same install id,
+and Stop backing up forgets the attached repository and its timer (`inf:backup:stop`);
+a push already running ends without writing its result back,
+and what the repository holds stays there.
 Stopping leaves the app's own files untracked in the workspace.
 The push runs outside `PersonalExtensions.serialWrite`, one at a time, so a stalled push never holds a commit.
 

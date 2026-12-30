@@ -270,7 +270,9 @@ describe("changing or stopping the attach", () => {
     await backup.attach({ how: "repository", value: second });
     await until(async () => (await git(second, ["for-each-ref", "--format=%(refname)"])) !== "");
     const install = (branch: string) => branch.split("/").at(-1);
-    expect(install(await git(second, ["for-each-ref", "--format=%(refname)"]))).toBe(install(first));
+    expect(install(await git(second, ["for-each-ref", "--format=%(refname)"]))).toBe(
+      install(first),
+    );
     backup.dispose();
   });
 });
