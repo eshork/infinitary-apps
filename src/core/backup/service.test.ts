@@ -254,8 +254,9 @@ describe("the branch an install writes to", () => {
       const head = await git(dir, ["rev-parse", "main"]);
       await until(
         async () =>
-          (await git(remote, ["for-each-ref", "--format=%(objectname)"])).split("\n").includes(head) &&
-          !backup.view().working,
+          (await git(remote, ["for-each-ref", "--format=%(objectname)"]))
+            .split("\n")
+            .includes(head) && !backup.view().working,
       );
     };
     await pushed();

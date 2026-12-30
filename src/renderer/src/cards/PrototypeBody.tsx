@@ -34,8 +34,8 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
-  useSyncExternalStore,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { themeFrameStyle } from "../app/colorTheme";
 import { available } from "../app/focusRecovery";
