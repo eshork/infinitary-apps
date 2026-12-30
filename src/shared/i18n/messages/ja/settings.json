@@ -372,7 +372,6 @@
   "settingsBackupLead": "変更の約 10 分後に、パネルとその履歴を選んだ非公開リポジトリにコピーします。リポジトリを接続するまで、何もこのコンピュータの外に出ません。",
   "settingsBackupNever": "まだバックアップはありません",
   "settingsBackupNoInstalls": "このリポジトリにはまだバックアップがありません。",
-  "settingsBackupOpen": "バックアップを開く",
   "settingsBackupPick": "自分のリポジトリから選ぶ",
   "settingsBackupRepository": "リポジトリ",
   "settingsBackupRepositoryHint": "GitHub の owner/name、またはアドレス",

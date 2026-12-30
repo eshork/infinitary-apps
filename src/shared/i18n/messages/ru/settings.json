@@ -399,7 +399,6 @@
   "settingsBackupLead": "Копирует ваши панели и их историю в выбранный вами приватный репозиторий примерно через 10 минут после изменения. Пока вы не подключите репозиторий, ничего не покидает этот компьютер.",
   "settingsBackupNever": "Копий пока нет",
   "settingsBackupNoInstalls": "В этом репозитории пока нет копий.",
-  "settingsBackupOpen": "Открыть резервную копию",
   "settingsBackupPick": "Выберите один из своих репозиториев",
   "settingsBackupRepository": "Репозиторий",
   "settingsBackupRepositoryHint": "владелец/имя на GitHub или адрес",

@@ -1,9 +1,4 @@
-import type {
-  BackupAnswer,
-  BackupInstalls,
-  BackupRepositories,
-  BackupView,
-} from "@shared/backup";
+import type { BackupAnswer, BackupInstalls, BackupRepositories, BackupView } from "@shared/backup";
 import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -211,10 +206,12 @@ export function BackupGroup() {
     return () => clearInterval(poll);
   }, [read]);
 
-  const run = async (ask: () => Promise<BackupAnswer>) => {
+  const run = async (ask: () => Promise<BackupAnswer>, quietWhenDone = false) => {
     setBusy(true);
     try {
-      setAnswer(await ask());
+      const done = await ask();
+      // After an attach the row's title says where the panels go, so only a refusal is added to it.
+      setAnswer(done.ok && quietWhenDone ? null : done);
     } catch (caught) {
       setAnswer({ ok: false, text: asText(caught) });
     } finally {
@@ -222,6 +219,14 @@ export function BackupGroup() {
       await read();
     }
   };
+
+  // An answer belongs to the state it answered: a later stop or a moved repository leaves it behind.
+  const state = `${view?.repository?.name ?? ""}|${view?.failure ?? ""}`;
+  const answeredAt = useRef(state);
+  useEffect(() => {
+    if (answeredAt.current !== state) setAnswer(null);
+    answeredAt.current = state;
+  }, [state]);
 
   const signedIn = view?.signedIn === true;
   const picking = view !== null && (!view.repository || choosing);
@@ -247,7 +252,7 @@ export function BackupGroup() {
       });
       if (done.ok) setChoosing(false);
       return done;
-    });
+    }, true);
   const showForm = !view.repository || choosing;
 
   const status = view.failure
@@ -348,6 +353,11 @@ export function BackupGroup() {
                 >
                   {m.settingsBackupAttach()}
                 </Button>
+                {view.repository && (
+                  <Button variant="ghost" size="sm" onClick={() => setChoosing(false)}>
+                    {m.dialogCancel()}
+                  </Button>
+                )}
                 {view.signedIn && (
                   <Button
                     variant="secondary"
@@ -355,7 +365,11 @@ export function BackupGroup() {
                     pending={busy}
                     pendingLabel={m.settingsBackupCreating()}
                     onClick={() =>
-                      void run(() => window.infinitary.backup.attach({ how: "create" }))
+                      void run(async () => {
+                        const done = await window.infinitary.backup.attach({ how: "create" });
+                        if (done.ok) setChoosing(false);
+                        return done;
+                      }, true)
                     }
                   >
                     {m.settingsBackupCreate()}

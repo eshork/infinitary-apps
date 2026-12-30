@@ -390,7 +390,6 @@
   "settingsBackupLead": "Copia seus painéis e o histórico deles para um repositório privado que você escolher, cerca de 10 minutos depois de uma mudança. Nada sai deste computador até você conectar um.",
   "settingsBackupNever": "Ainda sem backup",
   "settingsBackupNoInstalls": "Este repositório ainda não tem backups.",
-  "settingsBackupOpen": "Abrir backup",
   "settingsBackupPick": "Escolha um dos seus repositórios",
   "settingsBackupRepository": "Repositório",
   "settingsBackupRepositoryHint": "dono/nome no GitHub, ou um endereço",

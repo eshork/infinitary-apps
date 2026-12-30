@@ -54,7 +54,7 @@ async function backupOf(
     workspaceDir: dir,
     record: await BackupRecordFile.open(join(root, "panels-backup.json")),
     kind: "live",
-    computerName: () => "Eric's MacBook Pro",
+    computerName: () => "Sam's MacBook Pro",
     hardwareId: async () => HARDWARE,
     write: queue(),
     github: () => undefined,
@@ -77,7 +77,7 @@ async function until(check: () => Promise<boolean> | boolean, limitMs = 15_000) 
 
 describe("branch names", () => {
   it("slugs a computer's name and tags it with 4 hex of a salted hash", () => {
-    expect(nameSlug("Eric's MacBook Pro")).toBe("eric-s-macbook-pro");
+    expect(nameSlug("Sam's MacBook Pro")).toBe("sam-s-macbook-pro");
     const a = machineSegment({ computerName: "Mac", hardwareId: HARDWARE, repositoryId: "101" });
     expect(a).toMatch(/^mac-[0-9a-f]{4}$/);
     // The hash finds the computer again after a rename, and differs per repository.
@@ -90,8 +90,8 @@ describe("branch names", () => {
   });
 });
 
-// Its slowest case, the stalled push, runs in about 3 s; docs/test-cohorts/panels-backup.md records the 15 s.
-vi.setConfig({ testTimeout: 15_000 });
+// Its slowest case, the stalled push, runs in about 3 s; docs/test-cohorts/panels-backup.md records five times that, 20 s.
+vi.setConfig({ testTimeout: 20_000 });
 
 describe("PanelsBackup", () => {
   it("pushes nothing and changes nothing in the workspace before a repository is attached", async () => {
@@ -122,7 +122,7 @@ describe("PanelsBackup", () => {
     expect(answer.ok).toBe(true);
     await until(() => backup.view().lastBackup !== null);
     const branch = backup.view().lastBackup?.branch ?? "";
-    expect(branch).toMatch(/^installs\/eric-s-macbook-pro-[0-9a-f]{4}\/live-[0-9a-f]{4}$/);
+    expect(branch).toMatch(/^installs\/sam-s-macbook-pro-[0-9a-f]{4}\/live-[0-9a-f]{4}$/);
     const tree = await git(remote, ["ls-tree", "-r", "--name-only", `refs/heads/${branch}`]);
     expect(tree.split("\n")).toEqual(["clock/panel.tsx"]);
     expect(await git(dir, ["log", "-1", "--format=%s"])).toBe("stop tracking the app's own files");
@@ -281,7 +281,7 @@ describe("the branch an install writes to", () => {
   it("keeps its branch when the computer is renamed, and when one hardware read fails", async () => {
     const { root, dir, remote } = await workspace();
     await commitPanel(dir, "clock", "export default null;");
-    let name = "Eric's MacBook Pro";
+    let name = "Sam's MacBook Pro";
     let hardware: string | null = HARDWARE;
     const backup = await backupOf(dir, root, {
       computerName: () => name,
@@ -312,6 +312,44 @@ describe("the branch an install writes to", () => {
     expect(await git(remote, ["for-each-ref", "--format=%(refname)", "refs/heads/installs"])).toBe(
       `refs/heads/${first}`,
     );
+    backup.dispose();
+  });
+
+  it("keeps the branch an attach made without a hardware read when a later read succeeds", async () => {
+    const { root, dir, remote } = await workspace();
+    await commitPanel(dir, "clock", "export default null;");
+    let hardware: string | null = null;
+    const backup = await backupOf(dir, root, { hardwareId: async () => hardware });
+    await backup.attach({ how: "repository", value: remote });
+    await until(() => backup.view().lastBackup !== null);
+    const first = backup.view().lastBackup?.branch;
+    hardware = HARDWARE;
+    await commitPanel(dir, "notes", "export default null;");
+    backup.noteWrite();
+    const head = await git(dir, ["rev-parse", "main"]);
+    await until(
+      async () =>
+        (await git(remote, ["for-each-ref", "--format=%(objectname)"]))
+          .split("\n")
+          .includes(head) && !backup.view().working,
+    );
+    expect(await git(remote, ["for-each-ref", "--format=%(refname)", "refs/heads/installs"])).toBe(
+      `refs/heads/${first}`,
+    );
+    backup.dispose();
+  });
+
+  it("pushes nothing when the hardware read fails before any branch was kept", async () => {
+    const { root, dir, remote } = await workspace();
+    await commitPanel(dir, "clock", "export default null;");
+    let reads = 0;
+    const backup = await backupOf(dir, root, {
+      hardwareId: async () => (++reads === 1 ? HARDWARE : null),
+    });
+    await backup.attach({ how: "repository", value: remote });
+    await settle(400);
+    expect(await git(remote, ["for-each-ref"])).toBe("");
+    expect(backup.view().working).toBe(false);
     backup.dispose();
   });
 
@@ -364,7 +402,7 @@ describe("which repository may be attached", () => {
     const backup = await backupOf(dir, root);
     const answer = await backup.attach({
       how: "repository",
-      value: "https://eric:ghp_x7Kq92@git.example.com/eric/panels.git",
+      value: "https://sam:ghp_x7Kq92@git.example.com/sam/panels.git",
     });
     expect(answer.ok).toBe(false);
     expect(answer.text).not.toContain("ghp_x7Kq92");

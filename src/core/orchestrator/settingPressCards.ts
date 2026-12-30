@@ -10,14 +10,14 @@ import {
 } from "@shared/settingPress";
 import { parseWithZodRefusal } from "@shared/zodRefusal";
 import { askingViewActor } from "../askedFromAView";
-import type { CoreDispatch } from "../dispatcher";
 import type { BackupInstall } from "../backup/restore";
 import { DEFAULT_REPOSITORY_NAME, type PanelsBackup } from "../backup/service";
+import type { CoreDispatch } from "../dispatcher";
 import {
+  installOf,
   type SettingFacts,
   type SettingOffer,
   SettingRefused,
-  installOf,
   settingOffer,
 } from "./settingPressWords";
 import type { WakeFacts } from "./wakes";
@@ -29,6 +29,22 @@ const NOT_NOW = said("devicesAppCardNotNow");
 
 /** The press found other facts than its card says, so nothing changed. */
 class SettingMoved extends Error {}
+
+/** The change was refused with its own reason, which the card says. */
+class SettingFailed extends Error {
+  constructor(readonly why: Said) {
+    super(englishOf(why));
+  }
+}
+
+/** A backup request that did not go through: the reason it answered, or what a public repository needs. */
+function backupFailed(answer: { text: string; asks?: string }): SettingFailed {
+  return new SettingFailed(
+    answer.asks === "public"
+      ? said("backupPublicOnCard")
+      : said("backupPressFailed", { reason: answer.text }),
+  );
+}
 
 function parsedArg(raw: string | undefined): SettingPressArg | undefined {
   try {
@@ -65,14 +81,18 @@ export class SettingPressCards {
         this.backup && {
           attached: () => this.view()?.repository !== null,
           signedIn: () => this.view()?.signedIn === true,
-          installsSeen: () => this.installs,
+          installsSeen: (repository) =>
+            this.installs && this.installs.repository === repository
+              ? this.installs.list
+              : undefined,
+          repositoryName: () => this.view()?.repository?.name,
           defaultName: DEFAULT_REPOSITORY_NAME,
         },
     };
   }
 
   /** The installs the last Restore ask listed, read again by every check of its card. */
-  private installs: readonly BackupInstall[] | undefined;
+  private installs: { repository: string | undefined; list: readonly BackupInstall[] } | undefined;
 
   private view() {
     return this.backup?.view();
@@ -133,10 +153,11 @@ export class SettingPressCards {
     };
     const { repository } = value;
     if (!repository && this.view()?.repository === null)
-      throw new Error(m.backupChooseRepository());
+      throw new Error(englishOf(said("backupChooseRepository")));
     const listed = await this.backup.installs(repository);
-    if (!listed.ok) throw new Error(listed.text);
-    this.installs = [...listed.installs].sort((a, b) => b.at - a.at);
+    // i18n-exempt: tool answer served to the first mate, never shown to a person
+    if (!listed.ok) throw new Error(`The repository's backups could not be listed: ${listed.text}`);
+    this.installs = { repository, list: [...listed.installs].sort((a, b) => b.at - a.at) };
   }
 
   /**
@@ -164,6 +185,8 @@ export class SettingPressCards {
     if (!arg) return;
     let title: Said | undefined;
     try {
+      // A restart forgets the listing a Restore card was drawn from; it is read again before the press changes anything.
+      if (arg.action === "backup-restore") await this.prepare(arg.action, arg.value);
       const offer = this.stillStands(arg);
       title = offer.title;
       const reason = await this.change(arg, offer);
@@ -231,19 +254,19 @@ export class SettingPressCards {
         return undefined;
       case "backup-repository": {
         const answer = await dispatch("inf:backup:attach", [value as never], actor);
-        if (!answer.ok) throw new SettingMoved();
+        if (!answer.ok) throw backupFailed(answer);
         return answer.text;
       }
       case "backup-restore": {
-        const target = installOf(this.installs ?? [], value.install);
-        if (!target) throw new SettingMoved();
         const repository = typeof value.repository === "string" ? value.repository : undefined;
+        const target = installOf(this.installs?.list ?? [], value.install);
+        if (!target) throw new SettingMoved();
         const answer = await dispatch(
           "inf:backup:restore",
           [{ ...(repository ? { repository } : {}), branch: target.branch, panels: target.panels }],
           actor,
         );
-        if (!answer.ok) throw new SettingMoved();
+        if (!answer.ok) throw backupFailed(answer);
         return answer.text;
       }
     }
@@ -257,7 +280,12 @@ export class SettingPressCards {
   private redraw(arg: SettingPressArg, error: unknown, atPress = false): Said {
     const known = error instanceof SettingMoved || error instanceof SettingRefused;
     // A failed write leaves the facts as they were, so the same question comes back saying so.
-    const why = known ? said("devicesPressChanged") : said("settingsSaveFailed");
+    const why =
+      error instanceof SettingFailed
+        ? error.why
+        : known
+          ? said("devicesPressChanged")
+          : said("settingsSaveFailed");
     try {
       this.show(settingOffer(this.facts, arg.action, arg.value), arg, atPress ? undefined : why);
       return why;

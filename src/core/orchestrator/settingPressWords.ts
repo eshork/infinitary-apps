@@ -10,9 +10,10 @@ import {
 import { lastSwitch } from "@shared/firstMateRoles";
 import { type Said, said } from "@shared/i18n/said";
 import type { KeptJobView } from "@shared/keptJobs";
-import type { BackupInstall } from "../backup/restore";
 import type { SettingPressAction } from "@shared/settingPress";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
+import { BackupRefusal, plainAddress } from "../backup/repository";
+import type { BackupInstall } from "../backup/restore";
 
 /**
  * What the home reads to write a setting's card and to check its press. Every
@@ -39,8 +40,10 @@ export type SettingFacts = {
 export type BackupFacts = {
   attached: () => boolean;
   signedIn: () => boolean;
-  /** The installs of the repository the last Restore card asked about, newest first. */
-  installsSeen: () => readonly BackupInstall[] | undefined;
+  /** The installs the last Restore ask listed for that repository (undefined: the attached one), newest first. */
+  installsSeen: (repository: string | undefined) => readonly BackupInstall[] | undefined;
+  /** The attached repository's name. */
+  repositoryName: () => string | undefined;
   defaultName: string;
 };
 
@@ -246,12 +249,22 @@ function attachOffer(facts: SettingFacts, value: Record<string, unknown>): Setti
     if (!backup.signedIn()) refuse(said("backupSignInFirst"));
     return offer("app-backup-repository", value, {
       title: said("settingsBackupTitle"),
-      paragraphs: [said("settingsBackupLead"), said("backupCardCreate", { name: backup.defaultName })],
+      paragraphs: [
+        said("settingsBackupLead"),
+        said("backupCardCreate", { name: backup.defaultName }),
+      ],
       label: said("settingsBackupAttach"),
       danger: false,
     });
   }
   const name = String(value.value);
+  try {
+    plainAddress(name);
+  } catch (error) {
+    // An address with a password never reaches a card, which windows and phones keep.
+    if (error instanceof BackupRefusal) refuse(said("backupPassword"));
+    throw error;
+  }
   return offer("app-backup-repository", value, {
     title: said("settingsBackupTitle"),
     paragraphs: [said("settingsBackupLead"), said("backupCardAttachTo", { name })],
@@ -269,7 +282,9 @@ export function installOf(
 }
 
 function restoreOffer(facts: SettingFacts, value: Record<string, unknown>): SettingOffer {
-  const installs = backupOf(facts).installsSeen() ?? [];
+  const backup = backupOf(facts);
+  const from = typeof value.repository === "string" ? value.repository : undefined;
+  const installs = backup.installsSeen(from) ?? refuse(said("backupAskAgain"));
   if (installs.length === 0) refuse(said("settingsBackupNoInstalls"));
   const target = installOf(installs, value.install) ?? refuse(said("backupNoInstall"));
   const lines = installs.map((each) =>
@@ -281,7 +296,15 @@ function restoreOffer(facts: SettingFacts, value: Record<string, unknown>): Sett
   );
   return offer("app-backup-restore", value, {
     title: said("settingsBackupRestoreGo"),
-    paragraphs: [...lines, said("backupCardRestoreLead")],
+    paragraphs: [
+      said("backupCardRestoreFrom", {
+        computer: target.computer,
+        when: { time: target.at },
+        repository: from ?? backup.repositoryName() ?? "",
+      }),
+      ...lines,
+      said("backupCardRestoreLead"),
+    ],
     label: said("settingsBackupRestoreGo"),
     danger: false,
     holds: [target.branch, target.commit, target.panels],

@@ -381,7 +381,6 @@
   "settingsBackupLead": "Kopiert deine Panels und ihren Verlauf etwa 10 Minuten nach einer Änderung in ein privates Repository deiner Wahl. Nichts verlässt diesen Computer, bevor du eines verbindest.",
   "settingsBackupNever": "Noch keine Sicherung",
   "settingsBackupNoInstalls": "Dieses Repository enthält noch keine Sicherungen.",
-  "settingsBackupOpen": "Sicherung öffnen",
   "settingsBackupPick": "Eines deiner Repositories wählen",
   "settingsBackupRepository": "Repository",
   "settingsBackupRepositoryHint": "Besitzer/Name auf GitHub oder eine Adresse",

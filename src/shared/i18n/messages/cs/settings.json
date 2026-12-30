@@ -399,7 +399,6 @@
   "settingsBackupLead": "Zkopíruje vaše panely a jejich historii do soukromého repozitáře, který si vyberete, zhruba 10 minut po změně. Dokud nějaký nepřipojíte, nic tento počítač neopustí.",
   "settingsBackupNever": "Zatím žádná záloha",
   "settingsBackupNoInstalls": "Tento repozitář zatím žádné zálohy neobsahuje.",
-  "settingsBackupOpen": "Otevřít zálohu",
   "settingsBackupPick": "Vyberte jeden ze svých repozitářů",
   "settingsBackupRepository": "Repozitář",
   "settingsBackupRepositoryHint": "vlastník/název na GitHubu nebo adresa",

@@ -372,7 +372,6 @@
   "settingsBackupLead": "Sao chép các bảng và lịch sử của chúng vào một kho riêng tư do bạn chọn, khoảng 10 phút sau mỗi thay đổi. Không có gì rời khỏi máy này cho đến khi bạn gắn một kho.",
   "settingsBackupNever": "Chưa có bản sao lưu",
   "settingsBackupNoInstalls": "Kho này chưa có bản sao lưu nào.",
-  "settingsBackupOpen": "Mở sao lưu",
   "settingsBackupPick": "Chọn một kho của bạn",
   "settingsBackupRepository": "Kho",
   "settingsBackupRepositoryHint": "chủ-sở-hữu/tên trên GitHub, hoặc một địa chỉ",

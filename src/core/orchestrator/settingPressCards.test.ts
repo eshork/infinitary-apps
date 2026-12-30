@@ -1,8 +1,8 @@
 import type { Card } from "@shared/cards";
 import type { DeviceView } from "@shared/devices";
 import type { SettingPressAction } from "@shared/settingPress";
-import type { PanelsBackup } from "../backup/service";
 import { describe, expect, it } from "vitest";
+import type { PanelsBackup } from "../backup/service";
 import type { CoreDispatch } from "../dispatcher";
 import { SettingPressCards } from "./settingPressCards";
 import type { SettingFacts } from "./settingPressWords";
@@ -382,16 +382,19 @@ describe("the panels backup's cards", () => {
       panels: ["open-items", "clock"],
     },
     {
-      branch: "installs/eric-s-macbook-pro-3f9a/dev-a810",
+      branch: "installs/sam-s-macbook-pro-3f9a/dev-a810",
       commit: "b".repeat(40),
-      computer: "eric-s-macbook-pro",
+      computer: "sam-s-macbook-pro",
       development: true,
       at: Date.UTC(2026, 11, 29),
       panels: ["notes"],
     },
   ];
 
-  function backupDesk(view: { repository: { name: string } | null; signedIn: boolean }) {
+  function backupDesk(
+    view: { repository: { name: string } | null; signedIn: boolean },
+    answer: { ok: boolean; text: string; asks?: string } = { ok: true, text: "" },
+  ) {
     const cards = new Map<string, Pick<Card, "id" | "body" | "actions">>();
     const changes: Change[] = [];
     const press = new SettingPressCards({
@@ -405,7 +408,7 @@ describe("the panels backup's cards", () => {
     press.bindDispatch(
       (async (channel: string, args: readonly unknown[]) => {
         changes.push({ channel, args });
-        return { ok: true, text: "" };
+        return answer;
       }) as unknown as CoreDispatch,
       () => true,
     );
@@ -422,15 +425,15 @@ describe("the panels backup's cards", () => {
     const at = backupDesk({ repository: null, signedIn: true });
     const { cardId } = at.press.propose("backup-repository", {
       how: "repository",
-      value: "eshork/infinitary-panels-backup",
+      value: "octo-org/infinitary-panels-backup",
     });
     expect(at.changes).toEqual([]);
-    expect(at.cards.get(cardId)?.body).toContain("eshork/infinitary-panels-backup");
+    expect(at.cards.get(cardId)?.body).toContain("octo-org/infinitary-panels-backup");
     await at.click(cardId);
     expect(at.changes).toEqual([
       {
         channel: "inf:backup:attach",
-        args: [{ how: "repository", value: "eshork/infinitary-panels-backup" }],
+        args: [{ how: "repository", value: "octo-org/infinitary-panels-backup" }],
       },
     ]);
   });
@@ -450,11 +453,11 @@ describe("the panels backup's cards", () => {
   });
 
   it("lists each install on the restore card and restores the newest on the press", async () => {
-    const at = backupDesk({ repository: { name: "eshork/panels" }, signedIn: true });
+    const at = backupDesk({ repository: { name: "octo-org/panels" }, signedIn: true });
     await at.press.prepare("backup-restore", {});
     const { cardId } = at.press.propose("backup-restore", {});
     const body = at.cards.get(cardId)?.body ?? "";
-    for (const text of ["studio", "open-items, clock", "eric-s-macbook-pro", "notes"])
+    for (const text of ["studio", "open-items, clock", "sam-s-macbook-pro", "notes"])
       expect(body).toContain(text);
     expect(at.changes).toEqual([]);
     await at.click(cardId);
@@ -467,7 +470,7 @@ describe("the panels backup's cards", () => {
   });
 
   it("restores the install the ask names, and refuses one the repository does not hold", async () => {
-    const at = backupDesk({ repository: { name: "eshork/panels" }, signedIn: true });
+    const at = backupDesk({ repository: { name: "octo-org/panels" }, signedIn: true });
     await at.press.prepare("backup-restore", { install: INSTALLS[0]?.branch });
     const { cardId } = at.press.propose("backup-restore", { install: INSTALLS[0]?.branch });
     await at.click(cardId);
@@ -477,8 +480,55 @@ describe("the panels backup's cards", () => {
         args: [{ branch: INSTALLS[0]?.branch, panels: ["open-items", "clock"] }],
       },
     ]);
-    expect(() => at.press.propose("backup-restore", { install: "installs/nobody/live-0000" })).toThrow(
-      /no longer in the repository/,
+    expect(() =>
+      at.press.propose("backup-restore", { install: "installs/nobody/live-0000" }),
+    ).toThrow(/no longer in the repository/);
+  });
+
+  it("keeps an address carrying a password off the Attach card", () => {
+    const at = backupDesk({ repository: null, signedIn: true });
+    expect(() =>
+      at.press.propose("backup-repository", {
+        how: "repository",
+        value: "https://sam:ghp_x7Kq92@git.example.com/sam/panels.git",
+      }),
+    ).toThrow(/carries a password/);
+    expect(at.cards.size).toBe(0);
+  });
+
+  it("says why a press went wrong instead of that the card changed", async () => {
+    const at = backupDesk(
+      { repository: null, signedIn: true },
+      { ok: false, text: "Public.", asks: "public" },
+    );
+    const { cardId } = at.press.propose("backup-repository", {
+      how: "repository",
+      value: "octo-org/open-panels",
+    });
+    await at.click(cardId);
+    const body = at.cards.get(cardId)?.body ?? "";
+    expect(body).toContain("is public");
+    expect(body).not.toContain("has changed");
+  });
+
+  it("names the repository and the install a restore press brings back", async () => {
+    const at = backupDesk({ repository: { name: "octo-org/panels" }, signedIn: true });
+    await at.press.prepare("backup-restore", { install: INSTALLS[0]?.branch });
+    const { cardId } = at.press.propose("backup-restore", { install: INSTALLS[0]?.branch });
+    const body = at.cards.get(cardId)?.body ?? "";
+    expect(body).toContain("from octo-org/panels");
+    expect(body).not.toContain("the newest");
+  });
+
+  it("asks for the Restore card again once the listing it was drawn from is gone", async () => {
+    const first = backupDesk({ repository: { name: "octo-org/panels" }, signedIn: true });
+    await first.press.prepare("backup-restore", {});
+    const { cardId } = first.press.propose("backup-restore", {});
+    const effect = first.cards.get(cardId)?.actions.find((action) => action.default)?.effect;
+    if (effect?.kind !== "host") throw new Error("The card has no button to press.");
+    const restarted = backupDesk({ repository: { name: "octo-org/panels" }, signedIn: true });
+    expect(() => restarted.press.check(effect.arg, cardId)).toThrow(
+      /Ask for the Restore card again/,
     );
   });
 });
