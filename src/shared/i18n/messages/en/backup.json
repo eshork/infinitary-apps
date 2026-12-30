@@ -1,0 +1,17 @@
+{
+  "backupAlreadyHere": "Those panels are already here, so nothing was copied.",
+  "backupAttached": "Backing up to {name}.",
+  "backupBadAddress": "Give a GitHub repository as owner/name, or an address git can push to.",
+  "backupChooseRepository": "Choose a repository first.",
+  "backupDone": "Backed up.",
+  "backupNoInstall": "That install is no longer in the repository.",
+  "backupNoPanel": "That install holds no panel {id}.",
+  "backupNoRepository": "GitHub shows no repository {name} for your sign-in.",
+  "backupNotAttached": "No repository is attached.",
+  "backupNotInstall": "That is not an install.",
+  "backupPublic": "{name} is public: anyone could read your panels. Attach it anyway?",
+  "backupRestored": "Restored {panels}.",
+  "backupRestoredKept": "Restored {panels}. {kept} stayed as it was.",
+  "backupSignInFirst": "Sign in to GitHub in Settings first.",
+  "backupUnreadable": "The repository could not be read: {reason}"
+}

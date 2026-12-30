@@ -1,0 +1,17 @@
+{
+  "backupAlreadyHere": "Esses painéis já estão aqui, então nada foi copiado.",
+  "backupAttached": "Fazendo backup em {name}.",
+  "backupBadAddress": "Informe um repositório do GitHub como dono/nome, ou um endereço para onde o git possa enviar.",
+  "backupChooseRepository": "Escolha um repositório primeiro.",
+  "backupDone": "Backup feito.",
+  "backupNoInstall": "Essa instalação não está mais no repositório.",
+  "backupNoPanel": "Essa instalação não tem o painel {id}.",
+  "backupNoRepository": "O GitHub não mostra o repositório {name} com o seu login.",
+  "backupNotAttached": "Nenhum repositório está conectado.",
+  "backupNotInstall": "Isso não é uma instalação.",
+  "backupPublic": "{name} é público: qualquer pessoa poderia ler seus painéis. Conectar mesmo assim?",
+  "backupRestored": "{panels} restaurado.",
+  "backupRestoredKept": "{panels} restaurado. {kept} ficou como estava.",
+  "backupSignInFirst": "Entre primeiro no GitHub em Ajustes.",
+  "backupUnreadable": "Não foi possível ler o repositório: {reason}"
+}

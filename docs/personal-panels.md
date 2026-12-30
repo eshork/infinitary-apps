@@ -948,6 +948,38 @@ An update never widens what an item reaches without a card naming the new reach:
 A withdrawal only pauses, never changing a file, and a paused item serves nothing until turned back on: every run of three among nine events.
 `tests/e2e/listed-updates.spec.ts` drives the whole path, across a restart and from another computer's window.
 
+## Backing up your panels
+
+Settings → Panels → Backup copies the panels workspace to a repository the captain chooses.
+Nothing leaves the computer, and nothing in the workspace changes, before their Attach click.
+They attach an existing repository (`owner/name` or an address git can push to) or create a private one with the app's GitHub sign-in; a public repository asks again.
+The catalog lines `backup-repository` and `backup-restore` each propose a host card that opens that row, and the welcome screen's "Backed up your panels before?" line asks the first mate for the same Restore.
+
+**The branch.**
+Each install pushes to its own `refs/heads/installs/<machine>/<install>`.
+The machine segment is the computer's name as a slug plus four hex characters of the SHA-256 of its hardware id and the repository's id, so another computer starts a new branch.
+The install segment is `live` or `dev` plus four hex characters of a random id kept in the data folder (`panels-backup.json`), so the backup commits no file of its own.
+A workspace reseeded to a different root commit starts a new install id, since its history could not fast-forward the old branch.
+
+**One way to push.**
+About ten minutes after a commit, and once on attach, the app pushes main's commit id to the branch by address through the git endpoint with a one-operation key.
+It writes no remote and no local ref and never forces.
+A refusal stops the backup and Settings says why; Try again runs it once more.
+The push runs outside `PersonalExtensions.serialWrite`, one at a time, so a stalled push never holds a commit.
+
+**Untracking.**
+On attach, one app commit removes the managed files, the managed skill folders and the retired files from the index and lists them in `.git/info/exclude`.
+Older commits still hold them.
+`commitHeal` stages only paths git does not ignore, so a heal after untracking never fails on an excluded path.
+
+**One way to restore.**
+Restore lists `installs/*` with each head's date and its panel folders.
+The picked panels are copied into the workspace in one commit; a panel folder already there stays as it is, and each restored panel asks for its permission grants again.
+
+**A remote added by hand.**
+Run `git remote add backup <address>` in the workspace and push any branch you like; the app neither reads nor changes that remote.
+Keep it apart from the `installs/` branches, which the app owns.
+
 ## Notes moved from AGENTS.md
 
 Moved verbatim from `AGENTS.md` on 2026-09-24; `docs/README.md` lists this page.

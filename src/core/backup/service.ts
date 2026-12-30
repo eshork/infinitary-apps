@@ -1,0 +1,292 @@
+import { randomBytes } from "node:crypto";
+import { stat } from "node:fs/promises";
+import { join } from "node:path";
+import { formatList } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
+import type {
+  BackupAnswer,
+  BackupAttach,
+  BackupInstalls,
+  BackupRestore,
+  BackupView,
+} from "@shared/backup";
+import type { ShareGitHub } from "../listings/shareGitHub";
+import { appManagedPaths } from "../personal/workspace";
+import { excludePaths, untrackPaths } from "../personal/workspaceExclude";
+import { gitFailure } from "../workspace/git";
+import {
+  type InstallKind,
+  installBranch,
+  machineSegment,
+  newInstallId,
+} from "./branch";
+import { mainCommit, pushCommit, rootCommit } from "./push";
+import type { BackupRecord, BackupRecordFile } from "./record";
+import {
+  BackupRefusal,
+  githubName,
+  plainAddress,
+  type ResolvedRepository,
+} from "./repository";
+import { listInstalls, restorePanels } from "./restore";
+
+/** About ten minutes after a commit the workspace's main goes to the repository. */
+export const BACKUP_DELAY_MS = 10 * 60 * 1000;
+
+export type PanelsBackupOptions = {
+  workspaceDir: string;
+  record: BackupRecordFile;
+  kind: InstallKind;
+  computerName: () => string;
+  /** The computer's hardware identity; null where it gives none. */
+  hardwareId: () => Promise<string | null>;
+  /** The workspace's git writes, one at a time (`PersonalExtensions`). */
+  write: <T>(write: () => Promise<T>) => Promise<T>;
+  /** GitHub through the app's own sign-in; undefined while signed out. */
+  github: () => ShareGitHub | undefined;
+  now: () => number;
+  /** Tells the windows the view changed. */
+  changed?: () => void;
+  log?: (message: string) => void;
+  delayMs?: number;
+};
+
+/**
+ * The panels backup (docs/personal-panels.md, "Backing up your panels").
+ * Until the captain attaches a repository it does nothing: no timer, no
+ * read of the computer's identity, no change in the workspace. Attached, it
+ * pushes the workspace's main to this install's own branch about ten
+ * minutes after a commit and once on attach, outside the workspace's write
+ * queue and one push at a time, and stops on any refusal and says why.
+ */
+export class PanelsBackup {
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private pushing = false;
+  private again = false;
+  private disposed = false;
+
+  constructor(private readonly options: PanelsBackupOptions) {}
+
+  view(): BackupView {
+    const record = this.options.record.read();
+    return {
+      repository: record
+        ? { name: record.repository.name, private: record.repository.private }
+        : null,
+      lastBackup: record?.lastPush
+        ? { at: record.lastPush.at, branch: record.lastPush.branch }
+        : null,
+      failure: record?.failure?.text ?? null,
+      working: this.pushing,
+      signedIn: this.options.github() !== undefined,
+    };
+  }
+
+  /** A workspace write finished: an attached backup pushes about ten minutes on. */
+  noteWrite(): void {
+    const record = this.options.record.read();
+    if (this.disposed || !record || record.failure || this.timer || this.pushing) return;
+    this.timer = setTimeout(() => {
+      this.timer = undefined;
+      void this.pushNow();
+    }, this.options.delayMs ?? BACKUP_DELAY_MS);
+    this.timer.unref?.();
+  }
+
+  dispose(): void {
+    this.disposed = true;
+    if (this.timer) clearTimeout(this.timer);
+    this.timer = undefined;
+  }
+
+  async attach(ask: BackupAttach): Promise<BackupAnswer> {
+    try {
+      const repository = await this.resolve(ask);
+      const held = this.options.record.read();
+      const hardware = await this.options.hardwareId();
+      // The app's own files leave git's reach in one commit, and only now.
+      await this.options.write(async () => {
+        await excludePaths(this.options.workspaceDir, appManagedPaths());
+        await untrackPaths(
+          this.options.workspaceDir,
+          appManagedPaths(),
+          "stop tracking the app's own files",
+        );
+      });
+      const base = (await rootCommit(this.options.workspaceDir)) ?? "";
+      const record: BackupRecord = {
+        repository,
+        install: held?.install ?? newInstallId(this.options.kind),
+        base,
+        ...(hardware === null ? { machineSalt: held?.machineSalt ?? randomBytes(8).toString("hex") } : {}),
+      };
+      this.options.record.write(record);
+      this.options.changed?.();
+      void this.pushNow();
+      return { ok: true, text: m.backupAttached({ name: repository.name }) };
+    } catch (caught) {
+      return this.answered(caught);
+    }
+  }
+
+  /** A push after one stopped on a refusal. */
+  async retry(): Promise<BackupAnswer> {
+    const record = this.options.record.read();
+    if (!record) return { ok: false, text: m.backupNotAttached() };
+    const { failure: _stopped, ...rest } = record;
+    this.options.record.write(rest);
+    await this.pushNow();
+    const failure = this.options.record.read()?.failure;
+    return failure ? { ok: false, text: failure.text } : { ok: true, text: m.backupDone() };
+  }
+
+  async installs(repository?: string): Promise<BackupInstalls> {
+    try {
+      const address = await this.addressFor(repository);
+      return { ok: true, text: "", installs: await listInstalls(address) };
+    } catch (caught) {
+      const { text } = this.answered(caught);
+      return { ok: false, text, installs: [] };
+    }
+  }
+
+  async restore(ask: BackupRestore): Promise<BackupAnswer> {
+    try {
+      const address = await this.addressFor(ask.repository);
+      const result = await restorePanels(this.options.workspaceDir, address, ask, {
+        exists: (id) =>
+          stat(join(this.options.workspaceDir, id)).then(
+            () => true,
+            () => false,
+          ),
+        exclusive: (write) => this.options.write(write),
+      });
+      if (result.restored.length === 0)
+        return { ok: false, text: m.backupAlreadyHere() };
+      const panels = formatList(result.restored);
+      return {
+        ok: true,
+        text:
+          result.kept.length > 0
+            ? m.backupRestoredKept({ panels, kept: formatList(result.kept) })
+            : m.backupRestored({ panels }),
+      };
+    } catch (caught) {
+      return this.answered(caught);
+    }
+  }
+
+  private answered(caught: unknown): BackupAnswer {
+    if (caught instanceof BackupRefusal)
+      return { ok: false, text: caught.message, ...(caught.asks ? { asks: caught.asks } : {}) };
+    this.options.log?.(`panels backup: ${String(caught)}`);
+    return { ok: false, text: gitFailure(caught) };
+  }
+
+  private async addressFor(repository: string | undefined): Promise<string> {
+    if (repository !== undefined)
+      return (await this.resolve({ how: "repository", value: repository, allowPublic: true }))
+        .address;
+    const record = this.options.record.read();
+    if (!record) throw new BackupRefusal(m.backupChooseRepository());
+    return record.repository.address;
+  }
+
+  private async resolve(ask: BackupAttach): Promise<ResolvedRepository> {
+    const github = this.options.github();
+    if (ask.how === "create") {
+      if (!github) throw new BackupRefusal(m.backupSignInFirst());
+      const made = await github.createRepository(
+        ask.name ?? "infinitary-panels-backup",
+        "A private backup of Infinitary panels",
+        { private: true },
+      );
+      return githubRepository(made);
+    }
+    const name = githubName(ask.value);
+    if (name) {
+      if (!github) throw new BackupRefusal(m.backupSignInFirst());
+      const found = await github.repository(name);
+      if (!found) throw new BackupRefusal(m.backupNoRepository({ name }));
+      if (!found.private && !ask.allowPublic)
+        throw new BackupRefusal(m.backupPublic({ name: found.fullName }), "public");
+      return githubRepository(found);
+    }
+    const address = plainAddress(ask.value);
+    if (!address)
+      throw new BackupRefusal(m.backupBadAddress());
+    return { address, id: address, name: address, private: null };
+  }
+
+  /**
+   * One push at a time, never inside the workspace's write queue: a push
+   * waits on the network and a commit must not wait behind it. It runs on
+   * a commit id, so a commit landing meanwhile is only the next push's.
+   */
+  private async pushNow(): Promise<void> {
+    if (this.pushing) {
+      this.again = true;
+      return;
+    }
+    const first = this.options.record.read();
+    if (this.disposed || !first || first.failure) return;
+    this.pushing = true;
+    this.options.changed?.();
+    let record = first;
+    try {
+      const dir = this.options.workspaceDir;
+      const commit = await mainCommit(dir);
+      if (!commit) return;
+      const root = await rootCommit(dir);
+      // A workspace made anew after a wipe shares no history with the branch
+      // this install wrote, and a push over it would rewind, so it starts its own.
+      if (root && root !== record.base) {
+        const { lastPush: _written, ...fresh } = record;
+        record =
+          record.base === ""
+            ? { ...record, base: root }
+            : { ...fresh, base: root, install: newInstallId(this.options.kind) };
+      }
+      if (record.lastPush?.commit === commit) return;
+      const hardware = (await this.options.hardwareId()) ?? record.machineSalt ?? "";
+      const branch = installBranch(
+        machineSegment({
+          computerName: this.options.computerName(),
+          hardwareId: hardware,
+          repositoryId: record.repository.id,
+        }),
+        record.install,
+      );
+      await pushCommit(dir, record.repository.address, commit, branch);
+      const { failure: _cleared, ...kept } = record;
+      this.options.record.write({
+        ...kept,
+        lastPush: { at: this.options.now(), commit, branch: branch.slice("refs/heads/".length) },
+      });
+    } catch (caught) {
+      const text = caught instanceof BackupRefusal ? caught.message : gitFailure(caught);
+      this.options.log?.(`panels backup stopped: ${text}`);
+      this.options.record.write({ ...record, failure: { at: this.options.now(), text } });
+    } finally {
+      this.pushing = false;
+      this.options.changed?.();
+      if (this.again) {
+        this.again = false;
+        void this.pushNow();
+      }
+    }
+  }
+}
+
+function githubRepository(repository: {
+  id: number;
+  fullName: string;
+  private: boolean;
+}): ResolvedRepository {
+  return {
+    address: `https://github.com/${repository.fullName}.git`,
+    id: String(repository.id),
+    name: repository.fullName,
+    private: repository.private,
+  };
+}

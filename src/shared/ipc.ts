@@ -8,6 +8,7 @@ import { cardLinksViewSchema } from "./cardLinks";
 import { cardOverlaySchema } from "./cardOverlay";
 import { cardsSnapshotSchema, cardThreadSchema } from "./cards";
 import { activityChannels } from "./channels/activity";
+import { backupChannels } from "./channels/backup";
 import { callChannels } from "./channels/call";
 import { cardChannels } from "./channels/cards";
 import { type ChannelDeclaration, okSchema } from "./channels/common";
@@ -158,6 +159,7 @@ type InvokeContract = typeof healthcheckChannels &
   typeof shellChannels &
   typeof activityChannels &
   typeof panelChannels &
+  typeof backupChannels &
   typeof ownWindowChannels &
   typeof workChannels;
 
@@ -177,6 +179,7 @@ export const invokeContract: InvokeContract = {
   ...shellChannels,
   ...activityChannels,
   ...panelChannels,
+  ...backupChannels,
   ...ownWindowChannels,
   ...workChannels,
 } as const satisfies Record<string, ChannelDeclaration>;

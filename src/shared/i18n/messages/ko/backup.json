@@ -1,0 +1,17 @@
+{
+  "backupAlreadyHere": "해당 패널이 이미 있어서 아무것도 복사하지 않았습니다.",
+  "backupAttached": "{name}에 백업하는 중입니다.",
+  "backupBadAddress": "owner/name 형식의 GitHub 저장소나 git이 푸시할 수 있는 주소를 입력하세요.",
+  "backupChooseRepository": "먼저 저장소를 선택하세요.",
+  "backupDone": "백업했습니다.",
+  "backupNoInstall": "해당 설치는 더 이상 저장소에 없습니다.",
+  "backupNoPanel": "해당 설치에는 패널 {id}이(가) 없습니다.",
+  "backupNoRepository": "내 로그인으로 볼 수 있는 {name} 저장소가 GitHub에 없습니다.",
+  "backupNotAttached": "연결된 저장소가 없습니다.",
+  "backupNotInstall": "설치가 아닙니다.",
+  "backupPublic": "{name}은(는) 공개 저장소라서 누구나 패널을 읽을 수 있습니다. 그래도 연결할까요?",
+  "backupRestored": "{panels}을(를) 복원했습니다.",
+  "backupRestoredKept": "{panels}을(를) 복원했습니다. {kept}은(는) 그대로 두었습니다.",
+  "backupSignInFirst": "먼저 설정에서 GitHub에 로그인하세요.",
+  "backupUnreadable": "저장소를 읽을 수 없습니다: {reason}"
+}

@@ -1,4 +1,11 @@
 import type { AddedPanelView, AddedUpdateAnswer } from "./addedItems";
+import type {
+  BackupAnswer,
+  BackupAttach,
+  BackupInstalls,
+  BackupRestore,
+  BackupView,
+} from "./backup";
 import type { AdminOffer, AdminResult, AdminSource } from "./adminStep";
 import type { ApprovalMode, CrewActionsView } from "./approvalMode";
 import type { ChosenFile, DroppedPath, SentPictureOwner, SentPictureRead } from "./attachments";
@@ -1452,6 +1459,14 @@ export type FirstmateApi = SignInsApi & {
     shareCall: (call: SharedCall | null) => Promise<{ ok: true }>;
     askCall: (ask: CallAsk) => Promise<{ ok: true }>;
     onCallAsked: (listener: (ask: CallAsk) => void) => () => void;
+  };
+  /** The backup of the panels workspace (docs/personal-panels.md, "Backing up your panels"). */
+  backup: {
+    view: () => Promise<BackupView>;
+    installs: (repository?: string) => Promise<BackupInstalls>;
+    attach: (ask: BackupAttach) => Promise<BackupAnswer>;
+    retry: () => Promise<BackupAnswer>;
+    restore: (ask: BackupRestore) => Promise<BackupAnswer>;
   };
   observe: {
     enabled: () => Promise<{ enabled: boolean }>;

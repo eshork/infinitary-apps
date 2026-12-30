@@ -30,6 +30,9 @@
   "welcomeStarterFolderWords": "在這個資料夾裡工作：",
   "welcomeStarterNew": "開始一個新專案",
   "welcomeStarterNewWords": "開始一個新專案，名稱是：",
+  "welcomeStarterRestore": "還原它們",
+  "welcomeStarterRestoreLead": "以前備份過你的面板？",
+  "welcomeStarterRestoreWords": "從我的備份還原我的面板",
   "welcomeStartersLead": "要開始的話，請按一個開場句，然後把句子寫完：",
   "welcomeTasks": "每個要求都會在這裡留下紀錄。",
   "welcomeTitle": "我們的合作方式"

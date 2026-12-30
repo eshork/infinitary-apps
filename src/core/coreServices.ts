@@ -77,6 +77,7 @@ import type { SettingPressCards } from "./orchestrator/settingPressCards";
 import type { TeamQueueLeft } from "./orchestrator/teamQueueLeft";
 import type { Ticker } from "./orchestrator/ticker";
 import type { AppPaths } from "./paths";
+import type { PanelsBackup } from "./backup/service";
 import type { PanelMountsHolder } from "./personal/panelMounts";
 import type { PersonalExtensions } from "./personal/personalExtensions";
 import type { LaunchWatch } from "./personal/safeMode";
@@ -278,6 +279,8 @@ export type CoreServices = {
   recordReader: import("./recordReads/recordReader").RecordReader;
   /** Personal extensions (talk-to-personalize Step 2): the seeded workspace, compiled and served. */
   personal: PersonalExtensions;
+  /** The backup of the panels workspace, idle until the captain attaches a repository. */
+  backup: PanelsBackup;
   /** Removes one of the captain's own or added panels, as the first mate's remove does (`inf:plugins:remove`). */
   removePanel: (id: string, confirmed?: OffPanel) => Promise<PanelRemoveAnswer>;
   /** Removes an added runbook through the installer's queue, as the first mate's remove does (`inf:settings:runbooks:remove`). */

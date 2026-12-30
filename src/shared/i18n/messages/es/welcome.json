@@ -30,6 +30,9 @@
   "welcomeStarterFolderWords": "Trabaja en la carpeta ",
   "welcomeStarterNew": "Empezar un proyecto nuevo",
   "welcomeStarterNewWords": "Empieza un proyecto nuevo llamado ",
+  "welcomeStarterRestore": "Restaurarlos",
+  "welcomeStarterRestoreLead": "¿Ya hiciste copia de tus paneles?",
+  "welcomeStarterRestoreWords": "Restaura mis paneles desde mi copia",
   "welcomeStartersLead": "Para empezar, presiona una y termina la frase:",
   "welcomeTasks": "Cada petición tiene un registro aquí.",
   "welcomeTitle": "Cómo trabajamos"

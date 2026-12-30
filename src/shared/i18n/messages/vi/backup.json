@@ -1,0 +1,17 @@
+{
+  "backupAlreadyHere": "Các bảng này đã có ở đây nên không có gì được sao chép.",
+  "backupAttached": "Đang sao lưu vào {name}.",
+  "backupBadAddress": "Hãy nhập kho GitHub dạng chủ-sở-hữu/tên, hoặc một địa chỉ mà git có thể đẩy tới.",
+  "backupChooseRepository": "Hãy chọn một kho trước.",
+  "backupDone": "Đã sao lưu.",
+  "backupNoInstall": "Bản cài đặt đó không còn trong kho.",
+  "backupNoPanel": "Bản cài đặt đó không có bảng {id}.",
+  "backupNoRepository": "GitHub không hiển thị kho {name} với tài khoản đăng nhập của bạn.",
+  "backupNotAttached": "Chưa gắn kho nào.",
+  "backupNotInstall": "Đó không phải là một bản cài đặt.",
+  "backupPublic": "{name} là kho công khai: ai cũng có thể đọc các bảng của bạn. Vẫn gắn chứ?",
+  "backupRestored": "Đã khôi phục {panels}.",
+  "backupRestoredKept": "Đã khôi phục {panels}. {kept} được giữ nguyên.",
+  "backupSignInFirst": "Hãy đăng nhập GitHub trong Cài đặt trước.",
+  "backupUnreadable": "Không đọc được kho: {reason}"
+}

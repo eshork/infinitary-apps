@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { settingFrom } from "@shared/envSettings";
-import { installSshHostName, type KnownForgeHost } from "@shared/forge";
+import { GITHUB_COM, installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
@@ -57,6 +57,7 @@ import { type KeysReady, keysReadyGate } from "./integrations/keysReady";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
 import { madeItems } from "./listings/madeItems";
 import { startShare } from "./listings/shareFromApp";
+import { ShareGitHub } from "./listings/shareGitHub";
 import { homeShareHost } from "./listings/shareHost";
 import { SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
 import { startHomeObserve } from "./observe/homeObserve";
@@ -784,10 +785,20 @@ async function buildServices(
     runbooks,
     projectPanels,
     projectRunbooks,
+    backup: {
+      kind: (host.app.flavor ?? (host.app.packaged ? "release" : "dev")) === "dev" ? "dev" : "live",
+      computerName: homeName,
+      github: () => {
+        const api = forgeSignIns.isSignedIn(GITHUB_COM)
+          ? forges.accountForge(GITHUB_COM).api
+          : undefined;
+        return api ? new ShareGitHub(api) : undefined;
+      },
+    },
     clock: ticker,
     emit,
   });
-  const { personal, panelMounts } = homePersonal;
+  const { personal, panelMounts, backup } = homePersonal;
   startTimings.mark("personal-workspace");
   const { decisions, moveDecisionKeys, programQuestions, classifier } = startHomeQuestions({
     mergeUseOff: () => ledger.endMergeDecisions(ticker.now()),
@@ -1692,6 +1703,7 @@ async function buildServices(
     agentSqlService,
     recordReader,
     personal,
+    backup,
     removePanel,
     removeRunbook,
     added,

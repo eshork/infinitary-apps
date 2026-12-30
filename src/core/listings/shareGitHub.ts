@@ -103,12 +103,16 @@ export class ShareGitHub {
     return row && repositoryOf(row);
   }
 
-  async createRepository(name: string, description: string): Promise<Repository> {
+  async createRepository(
+    name: string,
+    description: string,
+    options: { private?: boolean } = {},
+  ): Promise<Repository> {
     const path = "/user/repos";
     const answer = await this.ask("POST", path, {
       name,
       description,
-      private: false,
+      private: options.private ?? false,
       has_wiki: false,
       has_projects: false,
       auto_init: false,

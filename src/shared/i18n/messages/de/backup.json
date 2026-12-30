@@ -1,0 +1,17 @@
+{
+  "backupAlreadyHere": "Diese Panels sind schon da, deshalb wurde nichts kopiert.",
+  "backupAttached": "Sicherung nach {name}.",
+  "backupBadAddress": "Gib ein GitHub-Repository als Besitzer/Name an oder eine Adresse, an die git pushen kann.",
+  "backupChooseRepository": "Wähle zuerst ein Repository.",
+  "backupDone": "Gesichert.",
+  "backupNoInstall": "Diese Installation ist nicht mehr im Repository.",
+  "backupNoPanel": "Diese Installation enthält kein Panel {id}.",
+  "backupNoRepository": "GitHub zeigt mit deiner Anmeldung kein Repository {name}.",
+  "backupNotAttached": "Es ist kein Repository verbunden.",
+  "backupNotInstall": "Das ist keine Installation.",
+  "backupPublic": "{name} ist öffentlich: Jeder könnte deine Panels lesen. Trotzdem verbinden?",
+  "backupRestored": "{panels} wiederhergestellt.",
+  "backupRestoredKept": "{panels} wiederhergestellt. {kept} blieb unverändert.",
+  "backupSignInFirst": "Melde dich zuerst in den Einstellungen bei GitHub an.",
+  "backupUnreadable": "Das Repository konnte nicht gelesen werden: {reason}"
+}

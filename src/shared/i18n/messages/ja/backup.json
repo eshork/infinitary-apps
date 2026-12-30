@@ -1,0 +1,17 @@
+{
+  "backupAlreadyHere": "それらのパネルはすでにあるため、何もコピーしませんでした。",
+  "backupAttached": "{name} にバックアップしています。",
+  "backupBadAddress": "owner/name 形式の GitHub リポジトリか、git がプッシュできるアドレスを指定してください。",
+  "backupChooseRepository": "先にリポジトリを選んでください。",
+  "backupDone": "バックアップしました。",
+  "backupNoInstall": "そのインストールはもうリポジトリにありません。",
+  "backupNoPanel": "そのインストールにパネル {id} はありません。",
+  "backupNoRepository": "あなたのサインインで見える {name} というリポジトリは GitHub にありません。",
+  "backupNotAttached": "リポジトリが接続されていません。",
+  "backupNotInstall": "それはインストールではありません。",
+  "backupPublic": "{name} は公開です。誰でもあなたのパネルを読めます。それでも接続しますか？",
+  "backupRestored": "{panels} を復元しました。",
+  "backupRestoredKept": "{panels} を復元しました。{kept} はそのままです。",
+  "backupSignInFirst": "先に設定で GitHub にサインインしてください。",
+  "backupUnreadable": "リポジトリを読み取れませんでした: {reason}"
+}

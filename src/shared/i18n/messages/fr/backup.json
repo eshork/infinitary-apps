@@ -1,0 +1,17 @@
+{
+  "backupAlreadyHere": "Ces panneaux sont déjà là, donc rien n'a été copié.",
+  "backupAttached": "Sauvegarde vers {name}.",
+  "backupBadAddress": "Indiquez un dépôt GitHub sous la forme propriétaire/nom, ou une adresse vers laquelle git peut pousser.",
+  "backupChooseRepository": "Choisissez d'abord un dépôt.",
+  "backupDone": "Sauvegardé.",
+  "backupNoInstall": "Cette installation n'est plus dans le dépôt.",
+  "backupNoPanel": "Cette installation ne contient pas le panneau {id}.",
+  "backupNoRepository": "GitHub n'affiche pas le dépôt {name} avec votre connexion.",
+  "backupNotAttached": "Aucun dépôt n'est rattaché.",
+  "backupNotInstall": "Ce n'est pas une installation.",
+  "backupPublic": "{name} est public : n'importe qui pourrait lire vos panneaux. Le rattacher quand même ?",
+  "backupRestored": "{panels} restauré.",
+  "backupRestoredKept": "{panels} restauré. {kept} est resté tel quel.",
+  "backupSignInFirst": "Connectez-vous d'abord à GitHub dans les réglages.",
+  "backupUnreadable": "Le dépôt n'a pas pu être lu : {reason}"
+}

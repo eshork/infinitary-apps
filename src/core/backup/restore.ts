@@ -1,0 +1,155 @@
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import * as m from "@shared/i18n/messages.generated";
+import { APP_GIT_IDENTITY, git } from "../workspace/git";
+import { isPanel } from "../personal/liveWorkspace";
+import { PUSH_LIMIT_MS } from "./push";
+import { INSTALLS_PREFIX } from "./branch";
+import { BackupRefusal } from "./repository";
+
+export type BackupInstall = {
+  /** The branch without `refs/heads/`, which a restore names back. */
+  branch: string;
+  commit: string;
+  /** The head commit's date, in ms. */
+  at: number;
+  /** The panel folders the branch holds. */
+  panels: string[];
+};
+
+/** The panel folders a tree holds, from its file list. */
+export function panelsIn(files: readonly string[]): string[] {
+  const top = new Map<string, string[]>();
+  for (const file of files) {
+    const at = file.indexOf("/");
+    if (at < 0) continue;
+    const id = file.slice(0, at);
+    top.set(id, [...(top.get(id) ?? []), file.slice(at + 1)]);
+  }
+  return [...top]
+    .filter(([id, inside]) => isPanel(id, inside.filter((name) => !name.includes("/"))))
+    .map(([id]) => id)
+    .sort();
+}
+
+/** Reads and fetches in a scratch repository, which never holds anything of the workspace's. */
+async function inScratch<T>(use: (scratch: string) => Promise<T>): Promise<T> {
+  const scratch = await mkdtemp(join(tmpdir(), "infinitary-backup-"));
+  try {
+    await git(scratch, ["init", "--bare", "-q"]);
+    return await use(scratch);
+  } finally {
+    await rm(scratch, { recursive: true, force: true });
+  }
+}
+
+/**
+ * A listing needs only each head. A restore fetches whole history, since
+ * the workspace takes the commit from the scratch repository and a shallow
+ * one would make the workspace shallow too.
+ */
+async function fetchInstalls(
+  scratch: string,
+  address: string,
+  history: "heads" | "whole",
+  branch?: string,
+): Promise<void> {
+  try {
+    await git(
+      scratch,
+      [
+        "fetch",
+        "-q",
+        "--no-tags",
+        ...(history === "heads" ? ["--depth=1"] : []),
+        address,
+        branch
+          ? `+refs/heads/${branch}:refs/heads/${branch}`
+          : `+${INSTALLS_PREFIX}*:${INSTALLS_PREFIX}*`,
+      ],
+      { timeoutMs: PUSH_LIMIT_MS },
+    );
+  } catch (caught) {
+    throw new BackupRefusal(
+      m.backupUnreadable({ reason: String((caught as Error).message).split("\n")[0] ?? "" }),
+    );
+  }
+}
+
+async function readInstalls(scratch: string): Promise<BackupInstall[]> {
+  const rows = await git(scratch, [
+    "for-each-ref",
+    "--format=%(refname)%09%(objectname)%09%(committerdate:unix)",
+    INSTALLS_PREFIX,
+  ]);
+  const installs: BackupInstall[] = [];
+  for (const row of rows.split("\n").filter(Boolean)) {
+    const [ref = "", commit = "", seconds = "0"] = row.split("\t");
+    const files = (await git(scratch, ["ls-tree", "-r", "--name-only", commit])).split("\n");
+    installs.push({
+      branch: ref.slice("refs/heads/".length),
+      commit,
+      at: Number(seconds) * 1000,
+      panels: panelsIn(files.filter(Boolean)),
+    });
+  }
+  return installs.sort((a, b) => b.at - a.at);
+}
+
+/** Every install the repository holds, newest first, with the panel folders its head carries. */
+export function listInstalls(address: string): Promise<BackupInstall[]> {
+  return inScratch(async (scratch) => {
+    await fetchInstalls(scratch, address, "heads");
+    return readInstalls(scratch);
+  });
+}
+
+export type RestoreResult = {
+  restored: string[];
+  /** Panels the workspace already has, left exactly as they are. */
+  kept: string[];
+  commit?: string;
+};
+
+/**
+ * Copies the picked panels of one install into the workspace in one app
+ * commit. A panel the workspace already has stays as it is: a restore adds
+ * and never overwrites. The network reads happen apart; `exclusive` runs only
+ * the steps that write the workspace, where its other git writes run.
+ */
+export function restorePanels(
+  dir: string,
+  address: string,
+  pick: { branch: string; panels: readonly string[] },
+  workspace: {
+    exists: (id: string) => Promise<boolean>;
+    exclusive: <T>(write: () => Promise<T>) => Promise<T>;
+  },
+): Promise<RestoreResult> {
+  return inScratch(async (scratch) => {
+    if (!pick.branch.startsWith("installs/")) throw new BackupRefusal(m.backupNotInstall());
+    await fetchInstalls(scratch, address, "whole", pick.branch);
+    const install = (await readInstalls(scratch)).find((row) => row.branch === pick.branch);
+    if (!install) throw new BackupRefusal(m.backupNoInstall());
+    for (const id of pick.panels) {
+      if (!install.panels.includes(id)) throw new BackupRefusal(m.backupNoPanel({ id }));
+    }
+    return workspace.exclusive(async () => {
+      const restored: string[] = [];
+      const kept: string[] = [];
+      for (const id of pick.panels) (await workspace.exists(id) ? kept : restored).push(id);
+      if (restored.length === 0) return { restored, kept };
+      await git(dir, ["fetch", "-q", "--no-tags", scratch, `refs/heads/${pick.branch}`]);
+      await git(dir, ["checkout", "FETCH_HEAD", "--", ...restored]);
+      await git(dir, [
+        ...APP_GIT_IDENTITY,
+        "commit",
+        "-q",
+        "-m",
+        `restore ${restored.join(", ")} from a backup`,
+      ]);
+      return { restored, kept, commit: await git(dir, ["rev-parse", "HEAD"]) };
+    });
+  });
+}

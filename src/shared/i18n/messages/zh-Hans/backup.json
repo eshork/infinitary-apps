@@ -1,0 +1,17 @@
+{
+  "backupAlreadyHere": "这些面板已经在这里，所以没有复制任何内容。",
+  "backupAttached": "正在备份到 {name}。",
+  "backupBadAddress": "请提供 owner/name 形式的 GitHub 仓库，或 git 可以推送到的地址。",
+  "backupChooseRepository": "请先选择一个仓库。",
+  "backupDone": "已备份。",
+  "backupNoInstall": "该安装已不在仓库中。",
+  "backupNoPanel": "该安装中没有面板 {id}。",
+  "backupNoRepository": "GitHub 上没有找到你的账号可见的仓库 {name}。",
+  "backupNotAttached": "尚未关联仓库。",
+  "backupNotInstall": "这不是一个安装。",
+  "backupPublic": "{name} 是公开的：任何人都能读取你的面板。仍要关联吗？",
+  "backupRestored": "已恢复 {panels}。",
+  "backupRestoredKept": "已恢复 {panels}。{kept} 保持原样。",
+  "backupSignInFirst": "请先在设置中登录 GitHub。",
+  "backupUnreadable": "无法读取该仓库：{reason}"
+}

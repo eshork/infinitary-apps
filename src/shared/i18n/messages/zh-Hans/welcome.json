@@ -30,6 +30,9 @@
   "welcomeStarterFolderWords": "在这个文件夹里工作：",
   "welcomeStarterNew": "新建一个项目",
   "welcomeStarterNewWords": "新建一个项目，名称是：",
+  "welcomeStarterRestore": "恢复它们",
+  "welcomeStarterRestoreLead": "以前备份过你的面板？",
+  "welcomeStarterRestoreWords": "从我的备份恢复我的面板",
   "welcomeStartersLead": "要开始，请点击一个开头语，然后把句子补完：",
   "welcomeTasks": "每个请求都会在这里留下记录。",
   "welcomeTitle": "我们如何协作"

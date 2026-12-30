@@ -397,6 +397,7 @@ export class PersonalExtensions {
             : {}),
           log: this.log,
           commitLater: (commit) => void this.serialWrite(commit),
+          ...(this.options.excludeManaged?.() ? { excludeManaged: true } : {}),
         }),
       );
     } catch (error) {
@@ -851,7 +852,13 @@ export class PersonalExtensions {
   private serialWrite<T>(write: () => Promise<T>): Promise<T> {
     const run = this.writes.then(write, write);
     this.writes = run.catch(() => {});
+    void this.writes.then(() => this.options.afterWrite?.());
     return run;
+  }
+
+  /** The workspace's git write queue, for the one other writer: the backup's attach and restore. */
+  exclusiveWrite<T>(write: () => Promise<T>): Promise<T> {
+    return this.serialWrite(write);
   }
 
   /**

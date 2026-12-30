@@ -30,6 +30,7 @@ import { RemoveQuestion } from "../plugins/RemoveQuestion";
 import { railFolds } from "../plugins/railFolds";
 import { railStore, useRailLayout } from "../plugins/railStore";
 import { AddedPanelGroup } from "./AddedPanelGroup";
+import { BackupGroup } from "./BackupGroup";
 import { CommunityDoor } from "./CommunityDoor";
 import { RowKeptLine } from "./PanelRowRemove";
 import { ProjectPanelGroup } from "./ProjectPanelRows";
@@ -660,6 +661,7 @@ export function PanelsTab() {
       </p>
       <AddedPanelGroup />
       <ProjectPanelGroup />
+      <BackupGroup />
       <CommunityDoor to="community-panels" />
       <div style={{ marginTop: SECTION_GAP }}>
         <Button

@@ -171,6 +171,12 @@ export type AppPaths = {
    * the repo registry reserves for it.
    */
   personalWorkspaceDir: string;
+  /**
+   * What this computer keeps of the panels backup: the repository, the
+   * install's id and the last push (`core/backup/record.ts`). It stays with
+   * the computer, so a home move leaves a moved first mate unattached.
+   */
+  panelsBackupFile: string;
   /** Compiled personal-extension modules, content-addressed, served to panel frames. */
   personalCacheDir: string;
   /**
@@ -262,6 +268,7 @@ export function appPathsFor(userData: string): AppPaths {
     worktreeSeedsDir: join(userData, "worktree-seeds"),
     fleetDir: join(userData, "fleet"),
     personalWorkspaceDir: join(userData, "fleet", PERSONAL_WORKSPACE_NAME),
+    panelsBackupFile: join(userData, "panels-backup.json"),
     personalCacheDir: join(userData, "cache", "personal"),
     panelFilesDir: join(userData, "panel-files"),
     pluginsDir: join(userData, "plugins"),
