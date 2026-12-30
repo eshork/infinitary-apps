@@ -168,16 +168,18 @@ describe("PanelsBackup", () => {
     writeFileSync(hook, `#!/bin/sh\necho start >> "${pushes}"\nsleep 1\necho end >> "${pushes}"\n`);
     chmodSync(hook, 0o755);
     const write = queue();
+    const seen = () =>
+      existsSync(pushes) ? readFileSync(pushes, "utf8").split("\n").filter(Boolean) : [];
     const backup = await backupOf(dir, root, { write });
     await backup.attach({ how: "repository", value: remote });
     await until(() => backup.view().working);
+    await until(() => seen().length >= 1);
     // A commit through the workspace's own queue, while the push waits on the remote.
     await write(() => commitPanel(dir, "notes", "export default null;"));
+    expect(seen()).toEqual(["start"]);
     expect(backup.view().working).toBe(true);
     // Its write is heard while the push runs, so a second push follows the first.
     backup.noteWrite();
-    const seen = () =>
-      existsSync(pushes) ? readFileSync(pushes, "utf8").split("\n").filter(Boolean) : [];
     await until(() => seen().length >= 4, 20_000);
     await until(() => !backup.view().working, 20_000);
     expect(seen()).toEqual(["start", "end", "start", "end"]);

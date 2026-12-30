@@ -1,9 +1,12 @@
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
+import * as m from "@shared/i18n/messages.generated";
 import { scratchDir } from "../helpers/scratchDirs";
 import { type LaunchedApp, launchApp } from "./launch";
 import { seedPersonalWorkspace } from "./personalFixtures";
+import { settingsSection } from "./settings";
+import { pressKey } from "./windowKeys";
 
 /**
  * Backing up the panels (docs/personal-panels.md, "Backing up your panels"):
@@ -101,5 +104,59 @@ test("backs up the panels, then restores them where there are none", async () =>
     await expect.poll(() => mountedIds(second), { timeout: 30_000 }).toContain("open-items");
   } finally {
     await second.close();
+  }
+});
+
+/**
+ * Settings, Panels drives the same backup by keys (docs/keyboard.md, "An
+ * end-to-end journey drives the feature by keys"): attach a repository typed
+ * as an address, choose another, and stop. The repository is a bare folder,
+ * since the GitHub route needs a sign-in no isolated run holds.
+ */
+test("attaches, changes and stops the backup from Settings by keys", async () => {
+  const remote = scratchDir("infinitary-e2e-backup-keys-remote-");
+  git(remote, "init", "--bare", "--initial-branch=main", ".");
+  const other = scratchDir("infinitary-e2e-backup-keys-other-");
+  git(other, "init", "--bare", "--initial-branch=main", ".");
+
+  const dir = scratchDir("infinitary-e2e-backup-keys-");
+  seedPersonalWorkspace(dir, join(process.cwd(), "tests", "fixtures", "personal"));
+  const app = await launchApp({ userDataDir: dir, withMockProvider: true });
+  try {
+    const { page } = app;
+    const press = async (name: string) => {
+      await pressKey(page.getByRole("button", { name, exact: true }), "Enter");
+    };
+    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByRole("tab", { name: "Panels", exact: true }).click();
+    const backup = settingsSection(page, "panels").locator("[data-panels-backup]");
+    await expect(backup).toContainText(m.settingsBackupLead());
+
+    await backup.getByLabel(m.settingsBackupRepositoryHint()).fill(remote);
+    await press(m.settingsBackupAttach());
+    await expect(backup).toContainText(m.settingsBackupAttachedTo({ name: remote }));
+    await expect(
+      backup.getByRole("button", { name: m.settingsBackupStop(), exact: true }),
+    ).toBeVisible();
+
+    await press(m.settingsBackupChoose());
+    await backup.getByLabel(m.settingsBackupRepositoryHint()).fill(other);
+    await press(m.settingsBackupAttach());
+    await expect(backup).toContainText(m.settingsBackupAttachedTo({ name: other }));
+    await expect
+      .poll(() => page.evaluate(() => window.infinitary.backup.view()), { timeout: 30_000 })
+      .toMatchObject({
+        failure: null,
+        lastBackup: { branch: expect.stringMatching(/^installs\//) },
+      });
+    expect(git(other, "for-each-ref", "refs/heads/installs")).toMatch(/refs\/heads\/installs\//);
+
+    await press(m.settingsBackupStop());
+    await expect(backup).toContainText(m.settingsBackupLead());
+    expect(await page.evaluate(() => window.infinitary.backup.view())).toMatchObject({
+      repository: null,
+    });
+  } finally {
+    await app.close();
   }
 });
