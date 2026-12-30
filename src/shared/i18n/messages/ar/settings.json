@@ -416,6 +416,7 @@
   "settingsBackupLead": "ينسخ لوحاتك وسجلّها إلى مستودع خاص تختاره، بعد نحو 10 دقائق من أي تغيير. لا يغادر شيء هذا الكمبيوتر حتى تربط مستودعًا.",
   "settingsBackupNever": "لا توجد نسخة احتياطية بعد",
   "settingsBackupNoInstalls": "لا يحتوي هذا المستودع على نسخ احتياطية بعد.",
+  "settingsBackupOpen": "فتح النسخ الاحتياطي",
   "settingsBackupPrivate": "خاص",
   "settingsBackupPublic": "عام",
   "settingsBackupRepository": "المستودع",

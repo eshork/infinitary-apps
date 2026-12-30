@@ -398,6 +398,7 @@
   "settingsBackupLead": "Kopiuje Twoje panele i ich historię do wybranego prywatnego repozytorium około 10 minut po zmianie. Nic nie opuszcza tego komputera, dopóki go nie podłączysz.",
   "settingsBackupNever": "Brak kopii",
   "settingsBackupNoInstalls": "To repozytorium nie zawiera jeszcze kopii.",
+  "settingsBackupOpen": "Otwórz kopię zapasową",
   "settingsBackupPrivate": "prywatne",
   "settingsBackupPublic": "publiczne",
   "settingsBackupRepository": "Repozytorium",

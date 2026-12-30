@@ -9,6 +9,7 @@ import { APP_GIT_IDENTITY, git, gitFolderOf } from "../workspace/git";
  * clone carries, so a restored workspace starts with the app's own seed.
  */
 
+// i18n-exempt: a line in the workspace's own git exclude file, which the agents read and stay English
 const COMMENT = "# Infinitary's own files: written back at every start, never backed up";
 
 /** Adds each path to `.git/info/exclude`; answers whether the file changed. */

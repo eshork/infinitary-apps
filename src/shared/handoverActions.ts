@@ -337,20 +337,19 @@ export const handoverLines = {
     change: null,
     current: null,
     value: z.strictObject({}),
+    // i18n-exempt: words served to the first mate, which stay English
     line: "Offer to back up the captain's panels when they ask: app_change offers one card whose button opens Settings → Panels, Backup, where only their Attach click chooses an existing repository or creates a private one with the app's GitHub sign-in, and nothing leaves the computer before it. A public repository asks again.",
     alwaysTrail: true,
     toRequest: () => [],
     readValue: () => ({}),
+    // i18n-exempt: an Activity line in the source language
     done: () => "offered to back up the panels",
     offer: () => ({
       cardId: "app-backup-repository",
-      title: "Back up your panels",
-      paragraphs: [
-        "Your panels and their history go to a repository you choose, about 10 minutes after each change. Nothing leaves this computer until you attach one.",
-        "It opens in Settings → Panels, under Back up your panels. What you do there stays yours.",
-      ],
-      label: "Open Backup",
-      decline: "Not now",
+      title: m.settingsBackupTitle(),
+      paragraphs: [m.settingsBackupLead()],
+      label: m.settingsBackupOpen(),
+      decline: m.integrationsMcpOfferNotNow(),
       arrival: { section: "panels", item: "panels-backup", fromHome: true },
     }),
   },
@@ -361,20 +360,19 @@ export const handoverLines = {
     change: null,
     current: null,
     value: z.strictObject({}),
+    // i18n-exempt: words served to the first mate, which stay English
     line: "Offer to restore the captain's panels from a backup when they ask: app_change offers one card whose button opens Settings → Panels, Backup, where they pick an install and its panels and Restore copies them back in one commit; panels already there stay as they are and each asks for its permissions again.",
     alwaysTrail: true,
     toRequest: () => [],
     readValue: () => ({}),
+    // i18n-exempt: an Activity line in the source language
     done: () => "offered to restore the panels",
     offer: () => ({
       cardId: "app-backup-restore",
-      title: "Restore your panels",
-      paragraphs: [
-        "Pick the panels to copy back from a backup. Panels already here stay as they are, and each asks for its permissions again.",
-        "It opens in Settings → Panels, under Back up your panels. What you do there stays yours.",
-      ],
-      label: "Open Restore",
-      decline: "Not now",
+      title: m.settingsBackupRestoreGo(),
+      paragraphs: [m.settingsBackupRestoreLead()],
+      label: m.settingsBackupOpen(),
+      decline: m.integrationsMcpOfferNotNow(),
       arrival: { section: "panels", item: "panels-backup", fromHome: true },
     }),
   },

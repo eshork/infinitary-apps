@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { settingFrom } from "@shared/envSettings";
-import { GITHUB_COM, installSshHostName, type KnownForgeHost } from "@shared/forge";
+import { installSshHostName, type KnownForgeHost } from "@shared/forge";
 import { saidLine } from "@shared/i18n/said";
 import { speakChoice } from "@shared/i18n/start";
 import { parseOfferingKey } from "@shared/modelSlots";
@@ -10,6 +10,7 @@ import { closeInterruptedSetups } from "./accounts/clientSetup";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
 import { startHomeAccountUpkeep } from "./accounts/homeAccountUpkeep";
 import { initAttachmentsDir } from "./attachments";
+import { backupGitHub } from "./backup/githubFor";
 import { afterDueTimers, recoverAtBoot, sweepAtBoot } from "./bootRecovery";
 import { startHomeBrowsers } from "./browser/homeBrowsers";
 import { openTaskChannel } from "./browser/homeTaskBrowsers";
@@ -57,7 +58,6 @@ import { type KeysReady, keysReadyGate } from "./integrations/keysReady";
 import { startHomeKnowledge } from "./knowledge/homeKnowledge";
 import { madeItems } from "./listings/madeItems";
 import { startShare } from "./listings/shareFromApp";
-import { ShareGitHub } from "./listings/shareGitHub";
 import { homeShareHost } from "./listings/shareHost";
 import { SETTINGS_READ_GAP_TICKS } from "./models/accountStore";
 import { startHomeObserve } from "./observe/homeObserve";
@@ -788,12 +788,7 @@ async function buildServices(
     backup: {
       kind: (host.app.flavor ?? (host.app.packaged ? "release" : "dev")) === "dev" ? "dev" : "live",
       computerName: homeName,
-      github: () => {
-        const api = forgeSignIns.isSignedIn(GITHUB_COM)
-          ? forges.accountForge(GITHUB_COM).api
-          : undefined;
-        return api ? new ShareGitHub(api) : undefined;
-      },
+      github: backupGitHub(forges),
     },
     clock: ticker,
     emit,

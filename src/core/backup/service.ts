@@ -1,8 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { stat } from "node:fs/promises";
 import { join } from "node:path";
-import { formatList } from "@shared/i18n/format";
-import * as m from "@shared/i18n/messages.generated";
 import type {
   BackupAnswer,
   BackupAttach,
@@ -10,24 +8,16 @@ import type {
   BackupRestore,
   BackupView,
 } from "@shared/backup";
+import { formatList } from "@shared/i18n/format";
+import * as m from "@shared/i18n/messages.generated";
 import type { ShareGitHub } from "../listings/shareGitHub";
 import { appManagedPaths } from "../personal/workspace";
 import { excludePaths, untrackPaths } from "../personal/workspaceExclude";
 import { gitFailure } from "../workspace/git";
-import {
-  type InstallKind,
-  installBranch,
-  machineSegment,
-  newInstallId,
-} from "./branch";
+import { type InstallKind, installBranch, machineSegment, newInstallId } from "./branch";
 import { mainCommit, pushCommit, rootCommit } from "./push";
 import type { BackupRecord, BackupRecordFile } from "./record";
-import {
-  BackupRefusal,
-  githubName,
-  plainAddress,
-  type ResolvedRepository,
-} from "./repository";
+import { BackupRefusal, githubName, plainAddress, type ResolvedRepository } from "./repository";
 import { listInstalls, restorePanels } from "./restore";
 
 /** About ten minutes after a commit the workspace's main goes to the repository. */
@@ -110,6 +100,7 @@ export class PanelsBackup {
         await untrackPaths(
           this.options.workspaceDir,
           appManagedPaths(),
+          // i18n-exempt: a commit message in the workspace's git history, read by the agents
           "stop tracking the app's own files",
         );
       });
@@ -118,7 +109,9 @@ export class PanelsBackup {
         repository,
         install: held?.install ?? newInstallId(this.options.kind),
         base,
-        ...(hardware === null ? { machineSalt: held?.machineSalt ?? randomBytes(8).toString("hex") } : {}),
+        ...(hardware === null
+          ? { machineSalt: held?.machineSalt ?? randomBytes(8).toString("hex") }
+          : {}),
       };
       this.options.record.write(record);
       this.options.changed?.();
@@ -161,8 +154,7 @@ export class PanelsBackup {
           ),
         exclusive: (write) => this.options.write(write),
       });
-      if (result.restored.length === 0)
-        return { ok: false, text: m.backupAlreadyHere() };
+      if (result.restored.length === 0) return { ok: false, text: m.backupAlreadyHere() };
       const panels = formatList(result.restored);
       return {
         ok: true,
@@ -179,6 +171,7 @@ export class PanelsBackup {
   private answered(caught: unknown): BackupAnswer {
     if (caught instanceof BackupRefusal)
       return { ok: false, text: caught.message, ...(caught.asks ? { asks: caught.asks } : {}) };
+    // i18n-exempt: a log line for the person reading logs, which stays English
     this.options.log?.(`panels backup: ${String(caught)}`);
     return { ok: false, text: gitFailure(caught) };
   }
@@ -198,6 +191,7 @@ export class PanelsBackup {
       if (!github) throw new BackupRefusal(m.backupSignInFirst());
       const made = await github.createRepository(
         ask.name ?? "infinitary-panels-backup",
+        // i18n-exempt: the new repository's description on GitHub, read there by anyone with access
         "A private backup of Infinitary panels",
         { private: true },
       );
@@ -213,8 +207,7 @@ export class PanelsBackup {
       return githubRepository(found);
     }
     const address = plainAddress(ask.value);
-    if (!address)
-      throw new BackupRefusal(m.backupBadAddress());
+    if (!address) throw new BackupRefusal(m.backupBadAddress());
     return { address, id: address, name: address, private: null };
   }
 
@@ -265,6 +258,7 @@ export class PanelsBackup {
       });
     } catch (caught) {
       const text = caught instanceof BackupRefusal ? caught.message : gitFailure(caught);
+      // i18n-exempt: a log line for the person reading logs, which stays English
       this.options.log?.(`panels backup stopped: ${text}`);
       this.options.record.write({ ...record, failure: { at: this.options.now(), text } });
     } finally {

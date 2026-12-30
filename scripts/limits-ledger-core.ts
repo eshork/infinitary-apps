@@ -3,6 +3,13 @@ import { outside, physical, record } from "./limits-ledger.ts";
 
 /** The part of LIMITS for `src/core`. */
 export const CORE_LIMITS: Record<string, Record<string, LimitEntry>> = {
+  // A push of the panels backup that never answers would hold the one push
+  // slot for good, so it ends and Settings says it stopped.
+  "src/core/backup/push.ts": {
+    PUSH_LIMIT_MS: physical(
+      "a push that has not answered in ten minutes ends and the backup stops with its reason in Settings; the captain's Try again pushes once more",
+    ),
+  },
   // A task browser's guard opens each connection to a local server with one
   // line of a secret, a port and an address, under 100 bytes in all
   // (docs/task-browser.md, "Where a page may go").

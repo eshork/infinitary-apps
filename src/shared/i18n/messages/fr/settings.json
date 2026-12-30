@@ -389,6 +389,7 @@
   "settingsBackupLead": "Copie vos panneaux et leur historique dans un dépôt privé de votre choix, environ 10 minutes après une modification. Rien ne quitte cet ordinateur avant que vous en rattachiez un.",
   "settingsBackupNever": "Aucune sauvegarde pour l'instant",
   "settingsBackupNoInstalls": "Ce dépôt ne contient pas encore de sauvegarde.",
+  "settingsBackupOpen": "Ouvrir la sauvegarde",
   "settingsBackupPrivate": "privé",
   "settingsBackupPublic": "public",
   "settingsBackupRepository": "Dépôt",

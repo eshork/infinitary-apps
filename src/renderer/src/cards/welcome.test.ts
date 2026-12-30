@@ -79,10 +79,12 @@ describe("approved welcome document", () => {
           "Move my projects over",
           "Move my projects over from the kunchenguid/firstmate folder at ",
         ],
+        ["Restore them", "Restore my panels from my backup"],
       ]);
       expect([
         ...WELCOME_STARTERS.map((starter) => starter.label),
         WELCOME_FIRSTMATE_STARTER.label,
+        "Restore them",
       ]).toEqual(starters.map((button) => words(button)));
       const firstmateRow = DomUtils.findOne(
         (node) => node.attribs["data-welcome-firstmate"] !== undefined,
@@ -149,7 +151,7 @@ describe("approved welcome document", () => {
       (node) => node.attribs["data-inf-draft"] !== undefined,
       document.children,
     );
-    expect(starters.filter(drawn)).toHaveLength(4);
+    expect(starters.filter(drawn)).toHaveLength(5);
   });
 
   it("keeps the legacy welcome note shape for saved welcome card tests, without a dead answer field", () => {

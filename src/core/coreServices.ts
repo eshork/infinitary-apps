@@ -28,6 +28,7 @@ import type {
 } from "@shared/usageReadArgs";
 import type { UsageWrapped, UsageWrappedRefusal } from "@shared/usageWrapped";
 import type { AxiChannel } from "./axi/channel";
+import type { PanelsBackup } from "./backup/service";
 import type { Batches } from "./batches/batches";
 import type { HomeBrowserDoor } from "./browsers/homeBrowserDoor";
 import type { Calls } from "./call/calls";
@@ -77,7 +78,6 @@ import type { SettingPressCards } from "./orchestrator/settingPressCards";
 import type { TeamQueueLeft } from "./orchestrator/teamQueueLeft";
 import type { Ticker } from "./orchestrator/ticker";
 import type { AppPaths } from "./paths";
-import type { PanelsBackup } from "./backup/service";
 import type { PanelMountsHolder } from "./personal/panelMounts";
 import type { PersonalExtensions } from "./personal/personalExtensions";
 import type { LaunchWatch } from "./personal/safeMode";

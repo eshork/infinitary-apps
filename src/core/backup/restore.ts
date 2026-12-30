@@ -2,10 +2,10 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import * as m from "@shared/i18n/messages.generated";
-import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { isPanel } from "../personal/liveWorkspace";
-import { PUSH_LIMIT_MS } from "./push";
+import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { INSTALLS_PREFIX } from "./branch";
+import { PUSH_LIMIT_MS } from "./push";
 import { BackupRefusal } from "./repository";
 
 export type BackupInstall = {
@@ -28,7 +28,12 @@ export function panelsIn(files: readonly string[]): string[] {
     top.set(id, [...(top.get(id) ?? []), file.slice(at + 1)]);
   }
   return [...top]
-    .filter(([id, inside]) => isPanel(id, inside.filter((name) => !name.includes("/"))))
+    .filter(([id, inside]) =>
+      isPanel(
+        id,
+        inside.filter((name) => !name.includes("/")),
+      ),
+    )
     .map(([id]) => id)
     .sort();
 }
@@ -138,7 +143,7 @@ export function restorePanels(
     return workspace.exclusive(async () => {
       const restored: string[] = [];
       const kept: string[] = [];
-      for (const id of pick.panels) (await workspace.exists(id) ? kept : restored).push(id);
+      for (const id of pick.panels) ((await workspace.exists(id)) ? kept : restored).push(id);
       if (restored.length === 0) return { restored, kept };
       await git(dir, ["fetch", "-q", "--no-tags", scratch, `refs/heads/${pick.branch}`]);
       await git(dir, ["checkout", "FETCH_HEAD", "--", ...restored]);
@@ -147,6 +152,7 @@ export function restorePanels(
         "commit",
         "-q",
         "-m",
+        // i18n-exempt: a commit message in the workspace's git history, read by the agents
         `restore ${restored.join(", ")} from a backup`,
       ]);
       return { restored, kept, commit: await git(dir, ["rev-parse", "HEAD"]) };

@@ -14,7 +14,6 @@ import { hostEnv } from "../hostEnv";
 import type { IntegrationsService, OfferingPanels, PanelAsks } from "../integrations";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
 import type { ShareGitHub } from "../listings/shareGitHub";
-import { physicalComputerId } from "../placed/placementFacts";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { PersonalLiveDelegate } from "../orchestrator/crewSupervisorOptions";
 import type { Ticker } from "../orchestrator/ticker";
@@ -23,6 +22,7 @@ import { PanelLog } from "../panels/panelLog";
 import { PanelRuntimes } from "../panels/panelRuntimes";
 import { PanelStops } from "../panels/panelStops";
 import type { AppPaths } from "../paths";
+import { physicalComputerId } from "../placed/placementFacts";
 import type { PluginRecords } from "../plugins/pluginRecords";
 import type { ShellPreferencesService } from "../preferences/shellPreferences";
 import type { ProjectPanels } from "../projectFiles/projectPanels";
@@ -162,7 +162,7 @@ export async function startHomePersonal(options: {
   });
   // Read before the panels start: a workspace a backup is attached to keeps
   // the app's own files out of git from its first seed.
-  const backupRecord = new BackupRecordFile(paths.panelsBackupFile);
+  const backupRecord = await BackupRecordFile.open(paths.panelsBackupFile);
   let backup: PanelsBackup | undefined;
   const personal = await PersonalExtensions.start({
     excludeManaged: () => backupRecord.attached(),

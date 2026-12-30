@@ -1,7 +1,7 @@
+import type { BackupAnswer, BackupInstalls, BackupView } from "@shared/backup";
 import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import type { BackupAnswer, BackupInstalls, BackupView } from "@shared/backup";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { Button, Input } from "../design";
 import { SECTION_GAP, SectionLabel, SettingError, SettingRow } from "./settingRows";
 
@@ -25,7 +25,9 @@ export function BackupRestore({
     try {
       const found = await window.infinitary.backup.installs(repository);
       setInstalls(found.installs);
-      setText(found.ok && found.installs.length > 0 ? null : found.text || m.settingsBackupNoInstalls());
+      setText(
+        found.ok && found.installs.length > 0 ? null : found.text || m.settingsBackupNoInstalls(),
+      );
     } catch (caught) {
       setText(caught instanceof Error ? caught.message : String(caught));
     } finally {
@@ -116,14 +118,18 @@ export function BackupGroup() {
   const [busy, setBusy] = useState(false);
   const [restoring, setRestoring] = useState(false);
 
-  const read = () =>
-    window.infinitary.backup
-      .view()
-      .then(setView)
-      .catch(() => {});
+  const field = useId();
+  const read = useCallback(
+    () =>
+      window.infinitary.backup
+        .view()
+        .then(setView)
+        .catch(() => {}),
+    [],
+  );
   useEffect(() => {
     void read();
-  }, []);
+  }, [read]);
 
   const run = async (ask: () => Promise<BackupAnswer>) => {
     setBusy(true);
@@ -156,7 +162,11 @@ export function BackupGroup() {
         : m.settingsBackupNever();
 
   return (
-    <section data-panels-backup="" aria-label={m.settingsBackupTitle()} style={{ marginTop: SECTION_GAP }}>
+    <section
+      data-panels-backup=""
+      aria-label={m.settingsBackupTitle()}
+      style={{ marginTop: SECTION_GAP }}
+    >
       <SectionLabel>{m.settingsBackupTitle()}</SectionLabel>
       <SettingRow
         id="panels-backup"
@@ -171,9 +181,10 @@ export function BackupGroup() {
             restoring && <BackupRestore />
           ) : (
             <div style={{ display: "grid", gap: "var(--space-2)" }}>
-              <label>
+              <label htmlFor={field}>
                 {m.settingsBackupRepository()}
                 <Input
+                  id={field}
                   mono
                   value={value}
                   placeholder={m.settingsBackupRepositoryHint()}
@@ -222,7 +233,9 @@ export function BackupGroup() {
                     size="sm"
                     pending={busy}
                     pendingLabel={m.settingsBackupCreating()}
-                    onClick={() => void run(() => window.infinitary.backup.attach({ how: "create" }))}
+                    onClick={() =>
+                      void run(() => window.infinitary.backup.attach({ how: "create" }))
+                    }
                   >
                     {m.settingsBackupCreate()}
                   </Button>
@@ -235,7 +248,16 @@ export function BackupGroup() {
           </div>
         }
       />
-      <SettingError error={answer && !answer.ok && answer.asks !== "public" ? answer.text : answer?.asks ? answer.text : null} surface="backup" />
+      <SettingError
+        error={
+          answer && !answer.ok && answer.asks !== "public"
+            ? answer.text
+            : answer?.asks
+              ? answer.text
+              : null
+        }
+        surface="backup"
+      />
     </section>
   );
 }

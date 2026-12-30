@@ -1,4 +1,4 @@
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 
 /** What this computer keeps of its backup: where it goes, which install it is, how the last push went. */
@@ -32,28 +32,52 @@ function isRecord(value: unknown): value is BackupRecord {
  * The one file the backup keeps, in the data folder and apart from the
  * workspace so a backup commits nothing of its own. It stays with this
  * computer: a home move does not carry it, so a moved first mate asks again
- * before its panels go anywhere.
+ * before its panels go anywhere. Read once at start; the copy in memory is
+ * the truth and each write reaches the file in order behind it.
  */
 export class BackupRecordFile {
-  constructor(private readonly path: string) {}
+  private held: BackupRecord | null;
+  private saving: Promise<void> = Promise.resolve();
 
-  read(): BackupRecord | null {
+  private constructor(
+    private readonly path: string,
+    held: BackupRecord | null,
+  ) {
+    this.held = held;
+  }
+
+  static async open(path: string): Promise<BackupRecordFile> {
     try {
-      const parsed: unknown = JSON.parse(readFileSync(this.path, "utf8"));
-      return isRecord(parsed) ? parsed : null;
+      const parsed: unknown = JSON.parse(await readFile(path, "utf8"));
+      return new BackupRecordFile(path, isRecord(parsed) ? parsed : null);
     } catch {
-      return null;
+      return new BackupRecordFile(path, null);
     }
   }
 
+  read(): BackupRecord | null {
+    return this.held;
+  }
+
   attached(): boolean {
-    return this.read() !== null;
+    return this.held !== null;
   }
 
   write(record: BackupRecord): void {
-    mkdirSync(dirname(this.path), { recursive: true });
-    const next = `${this.path}.next`;
-    writeFileSync(next, `${JSON.stringify(record, null, 2)}\n`, "utf8");
-    renameSync(next, this.path);
+    this.held = record;
+    const text = `${JSON.stringify(record, null, 2)}\n`;
+    this.saving = this.saving
+      .then(async () => {
+        await mkdir(dirname(this.path), { recursive: true });
+        const next = `${this.path}.next`;
+        await writeFile(next, text, "utf8");
+        await rename(next, this.path);
+      })
+      .catch(() => {});
+  }
+
+  /** Resolves once every write so far is in the file. */
+  flush(): Promise<void> {
+    return this.saving;
   }
 }

@@ -953,7 +953,8 @@ A withdrawal only pauses, never changing a file, and a paused item serves nothin
 Settings → Panels → Backup copies the panels workspace to a repository the captain chooses.
 Nothing leaves the computer, and nothing in the workspace changes, before their Attach click.
 They attach an existing repository (`owner/name` or an address git can push to) or create a private one with the app's GitHub sign-in; a public repository asks again.
-The catalog lines `backup-repository` and `backup-restore` each propose a host card that opens that row, and the welcome screen's "Backed up your panels before?" line asks the first mate for the same Restore.
+The catalog lines `backup-repository` and `backup-restore` each propose a host card that opens that row,
+and the welcome screen's "Backed up your panels before?" line asks the first mate for the same Restore.
 
 **The branch.**
 Each install pushes to its own `refs/heads/installs/<machine>/<install>`.

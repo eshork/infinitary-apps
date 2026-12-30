@@ -5,8 +5,8 @@ import { scratchDir } from "../../../tests/helpers/scratchDirs";
 import { seedPersonalWorkspace } from "../personal/workspace";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { machineSegment, nameSlug } from "./branch";
-import { PanelsBackup } from "./service";
 import { BackupRecordFile } from "./record";
+import { PanelsBackup } from "./service";
 
 // These tests chain real git and are not about the utility-QoS clamp, so what
 // the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
@@ -33,7 +33,7 @@ async function commitPanel(dir: string, id: string, text: string) {
   await git(dir, [...APP_GIT_IDENTITY, "commit", "-q", "-m", `change ${id}`, "--only", "--", id]);
 }
 
-function backupOf(
+async function backupOf(
   dir: string,
   root: string,
   overrides: Partial<ConstructorParameters<typeof PanelsBackup>[0]> = {},
@@ -41,7 +41,7 @@ function backupOf(
   let chain: Promise<unknown> = Promise.resolve();
   return new PanelsBackup({
     workspaceDir: dir,
-    record: new BackupRecordFile(join(root, "panels-backup.json")),
+    record: await BackupRecordFile.open(join(root, "panels-backup.json")),
     kind: "live",
     computerName: () => "Eric's MacBook Pro",
     hardwareId: async () => HARDWARE,
@@ -74,16 +74,28 @@ describe("branch names", () => {
     const a = machineSegment({ computerName: "Mac", hardwareId: HARDWARE, repositoryId: "101" });
     expect(a).toMatch(/^mac-[0-9a-f]{4}$/);
     // The hash finds the computer again after a rename, and differs per repository.
-    expect(machineSegment({ computerName: "Renamed", hardwareId: HARDWARE, repositoryId: "101" }))
-      .toMatch(new RegExp(`^renamed-${a.slice(4)}$`));
-    expect(machineSegment({ computerName: "Mac", hardwareId: HARDWARE, repositoryId: "102" })).not.toBe(a);
+    expect(
+      machineSegment({ computerName: "Renamed", hardwareId: HARDWARE, repositoryId: "101" }),
+    ).toMatch(new RegExp(`^renamed-${a.slice(4)}$`));
+    expect(
+      machineSegment({ computerName: "Mac", hardwareId: HARDWARE, repositoryId: "102" }),
+    ).not.toBe(a);
   });
 });
+
+// This file chains real git and is not about the utility-QoS clamp, so what
+// the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
+vi.mock("../utilityQos", async (importOriginal) =>
+  (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
+);
+
+// Its slowest case, the stalled push, runs in about 3 s; five times, rounded up to 5 s.
+vi.setConfig({ testTimeout: 15_000 });
 
 describe("PanelsBackup", () => {
   it("pushes nothing and changes nothing in the workspace before a repository is attached", async () => {
     const { root, dir, remote } = await workspace();
-    const backup = backupOf(dir, root);
+    const backup = await backupOf(dir, root);
     const tracked = await git(dir, ["ls-files"]);
     await commitPanel(dir, "clock", "export default null;");
     backup.noteWrite();
@@ -100,7 +112,7 @@ describe("PanelsBackup", () => {
     await commitPanel(dir, "clock", "export default null;");
     const before = await git(dir, ["ls-files", "--", ".claude/skills/infinitary-design"]);
     expect(before.split("\n").length).toBeGreaterThan(50);
-    const backup = backupOf(dir, root);
+    const backup = await backupOf(dir, root);
     const answer = await backup.attach({ how: "repository", value: remote });
     expect(answer.ok).toBe(true);
     await until(() => backup.view().lastBackup !== null);
@@ -120,7 +132,7 @@ describe("PanelsBackup", () => {
 
   it("commits a heal after untracking: the app's files stay out, new panels go in", async () => {
     const { root, dir, remote } = await workspace();
-    const backup = backupOf(dir, root);
+    const backup = await backupOf(dir, root);
     await backup.attach({ how: "repository", value: remote });
     // The app rewrites a managed file at the next start, as a new version would.
     writeFileSync(join(dir, "AGENTS.md"), "scribbled over");
@@ -144,7 +156,7 @@ describe("PanelsBackup", () => {
     const hook = join(remote, "hooks", "pre-receive");
     writeFileSync(hook, "#!/bin/sh\nsleep 2\n");
     chmodSync(hook, 0o755);
-    const backup = backupOf(dir, root);
+    const backup = await backupOf(dir, root);
     await backup.attach({ how: "repository", value: remote });
     await until(() => backup.view().working);
     const started = Date.now();
@@ -159,7 +171,7 @@ describe("PanelsBackup", () => {
   it("stops on a refusal, says why, and never forces", async () => {
     const { root, dir, remote } = await workspace();
     await commitPanel(dir, "clock", "export default null;");
-    const backup = backupOf(dir, root);
+    const backup = await backupOf(dir, root);
     await backup.attach({ how: "repository", value: remote });
     await until(() => backup.view().lastBackup !== null);
     const branch = `refs/heads/${backup.view().lastBackup?.branch}`;
@@ -189,7 +201,7 @@ describe("PanelsBackup", () => {
   it("starts its own branch when the workspace was made anew", async () => {
     const { root, dir, remote } = await workspace();
     await commitPanel(dir, "clock", "export default null;");
-    const backup = backupOf(dir, root);
+    const backup = await backupOf(dir, root);
     await backup.attach({ how: "repository", value: remote });
     await until(() => backup.view().lastBackup !== null);
     const first = backup.view().lastBackup?.branch;
@@ -209,14 +221,14 @@ describe("restore", () => {
     const { root, dir, remote } = await workspace();
     await commitPanel(dir, "clock", "export default 'clock';");
     await commitPanel(dir, "notes", "export default 'notes';");
-    const backup = backupOf(dir, root);
+    const backup = await backupOf(dir, root);
     await backup.attach({ how: "repository", value: remote });
     await until(() => backup.view().lastBackup !== null);
     backup.dispose();
 
     // A new computer: a fresh workspace and no record.
     const fresh = await workspace();
-    const other = backupOf(fresh.dir, fresh.root);
+    const other = await backupOf(fresh.dir, fresh.root);
     const listed = await other.installs(remote);
     expect(listed.installs).toHaveLength(1);
     expect(listed.installs[0]?.panels).toEqual(["clock", "notes"]);
@@ -236,10 +248,10 @@ describe("restore", () => {
 
   it("refuses an address that runs a command", async () => {
     const { root, dir } = await workspace();
-    const backup = backupOf(dir, root);
+    const backup = await backupOf(dir, root);
     const answer = await backup.attach({ how: "repository", value: "ext::sh -c touch% /tmp/x" });
     expect(answer.ok).toBe(false);
-    expect(answer.text).toMatch(/owner\/name or an address/);
+    expect(answer.text).toMatch(/owner\/name, or an address/);
     backup.dispose();
   });
 });

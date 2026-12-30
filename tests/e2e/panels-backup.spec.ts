@@ -1,0 +1,77 @@
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
+import { expect, test } from "@playwright/test";
+import { scratchDir } from "../helpers/scratchDirs";
+import { type LaunchedApp, launchApp } from "./launch";
+import { seedPersonalWorkspace } from "./personalFixtures";
+
+/**
+ * Backing up the panels (docs/personal-panels.md, "Backing up your panels"):
+ * attach a repository from Settings' own request, see the install branch
+ * arrive in it, then restore the panels on a computer that has none. The
+ * repository is a bare folder on this computer, an address git pushes to as
+ * it does to any other.
+ */
+
+const git = (cwd: string, ...args: string[]) =>
+  execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+
+const mountedIds = (app: LaunchedApp) =>
+  app.page.evaluate(() =>
+    window.infinitary.plugins.personal.list().then((s) => s.extensions.map((e) => e.id)),
+  );
+
+test("backs up the panels, then restores them where there are none", async () => {
+  const remote = scratchDir("infinitary-e2e-backup-remote-");
+  git(remote, "init", "--bare", "--initial-branch=main", ".");
+
+  const source = scratchDir("infinitary-e2e-backup-source-");
+  seedPersonalWorkspace(source, join(process.cwd(), "tests", "fixtures", "personal"));
+  const first = await launchApp({ userDataDir: source, withMockProvider: true });
+  try {
+    await expect.poll(() => mountedIds(first), { timeout: 30_000 }).toContain("open-items");
+    expect(await first.page.evaluate(() => window.infinitary.backup.view())).toMatchObject({
+      repository: null,
+      lastBackup: null,
+    });
+    expect(git(remote, "for-each-ref", "refs/heads/installs")).toBe("");
+
+    const answer = await first.page.evaluate(
+      (value) => window.infinitary.backup.attach({ how: "repository", value }),
+      remote,
+    );
+    expect(answer.ok).toBe(true);
+    await expect
+      .poll(() => first.page.evaluate(() => window.infinitary.backup.view()), { timeout: 30_000 })
+      .toMatchObject({
+        failure: null,
+        lastBackup: { branch: expect.stringMatching(/^installs\//) },
+      });
+  } finally {
+    await first.close();
+  }
+  expect(git(remote, "for-each-ref", "--format=%(refname)", "refs/heads/installs")).toMatch(
+    /^refs\/heads\/installs\/[^/]+\/(live|dev)[0-9a-f]{4}$/,
+  );
+
+  const wiped = scratchDir("infinitary-e2e-backup-wiped-");
+  const second = await launchApp({ userDataDir: wiped, withMockProvider: true });
+  try {
+    expect(await mountedIds(second)).toEqual([]);
+    const found = await second.page.evaluate(
+      (repository) => window.infinitary.backup.installs(repository),
+      remote,
+    );
+    expect(found.installs).toHaveLength(1);
+    expect(found.installs[0]?.panels).toContain("open-items");
+    const restored = await second.page.evaluate(
+      ({ repository, branch }) =>
+        window.infinitary.backup.restore({ repository, branch, panels: ["open-items"] }),
+      { repository: remote, branch: found.installs[0]?.branch ?? "" },
+    );
+    expect(restored.ok).toBe(true);
+    await expect.poll(() => mountedIds(second), { timeout: 30_000 }).toContain("open-items");
+  } finally {
+    await second.close();
+  }
+});

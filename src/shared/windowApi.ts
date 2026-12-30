@@ -1,11 +1,4 @@
 import type { AddedPanelView, AddedUpdateAnswer } from "./addedItems";
-import type {
-  BackupAnswer,
-  BackupAttach,
-  BackupInstalls,
-  BackupRestore,
-  BackupView,
-} from "./backup";
 import type { AdminOffer, AdminResult, AdminSource } from "./adminStep";
 import type { ApprovalMode, CrewActionsView } from "./approvalMode";
 import type { ChosenFile, DroppedPath, SentPictureOwner, SentPictureRead } from "./attachments";
@@ -19,6 +12,13 @@ import type {
   AutomationWatchPreview,
   AutomationWatchPreviewOptions,
 } from "./automation";
+import type {
+  BackupAnswer,
+  BackupAttach,
+  BackupInstalls,
+  BackupRestore,
+  BackupView,
+} from "./backup";
 import type { BatchAnswer } from "./batches";
 import type { CallAsk, SharedCall } from "./callShare";
 import type { CaptureKinds, CaptureStarted } from "./capture";

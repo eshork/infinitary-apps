@@ -371,6 +371,7 @@
   "settingsBackupLead": "在更改后约 10 分钟，把你的面板及其历史复制到你选择的私有仓库。关联仓库之前，任何内容都不会离开这台电脑。",
   "settingsBackupNever": "尚无备份",
   "settingsBackupNoInstalls": "该仓库中还没有备份。",
+  "settingsBackupOpen": "打开备份",
   "settingsBackupPrivate": "私有",
   "settingsBackupPublic": "公开",
   "settingsBackupRepository": "仓库",
