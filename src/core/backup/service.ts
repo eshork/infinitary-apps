@@ -28,8 +28,8 @@ import {
   BackupRefusal,
   githubName,
   plainAddress,
-  refusePassword,
   type ResolvedRepository,
+  refusePassword,
 } from "./repository";
 import { listInstalls, restorePanels } from "./restore";
 

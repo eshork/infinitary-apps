@@ -501,7 +501,9 @@ describe("the panels backup's cards", () => {
       }),
     ).toThrow(/carries a password/);
     expect(() =>
-      at.press.propose("backup-restore", { repository: "https://sam:ghp_x7Kq92@github.com/octo-org/panels" }),
+      at.press.propose("backup-restore", {
+        repository: "https://sam:ghp_x7Kq92@github.com/octo-org/panels",
+      }),
     ).toThrow();
     expect(at.cards.size).toBe(0);
   });

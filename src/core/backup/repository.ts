@@ -39,7 +39,8 @@ export function githubName(value: string): string | undefined {
 
 /** Refuses an address whose authority carries a password or token, on GitHub or anywhere else. */
 export function refusePassword(value: string): void {
-  if (/^[a-z]+:\/\/[^/@\s]*:[^/@\s]*@/i.test(value.trim())) throw new BackupRefusal(m.backupPassword());
+  if (/^[a-z]+:\/\/[^/@\s]*:[^/@\s]*@/i.test(value.trim()))
+    throw new BackupRefusal(m.backupPassword());
 }
 
 /**
