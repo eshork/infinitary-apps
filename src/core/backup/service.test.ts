@@ -400,12 +400,15 @@ describe("which repository may be attached", () => {
   it("refuses an address that carries a password, and keeps it off the record", async () => {
     const { root, dir } = await workspace();
     const backup = await backupOf(dir, root);
-    const answer = await backup.attach({
-      how: "repository",
-      value: "https://sam:ghp_x7Kq92@git.example.com/sam/panels.git",
-    });
-    expect(answer.ok).toBe(false);
-    expect(answer.text).not.toContain("ghp_x7Kq92");
+    for (const value of [
+      "https://sam:ghp_x7Kq92@git.example.com/sam/panels.git",
+      "https://sam:ghp_x7Kq92@github.com/sam/panels",
+    ]) {
+      const answer = await backup.attach({ how: "repository", value });
+      expect(answer.ok).toBe(false);
+      expect(answer.text).toContain("carries a password");
+      expect(answer.text).not.toContain("ghp_x7Kq92");
+    }
     expect(backup.view().repository).toBeNull();
     backup.dispose();
   });

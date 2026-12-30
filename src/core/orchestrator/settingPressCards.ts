@@ -145,18 +145,24 @@ export class SettingPressCards {
    * Reads what a card's words need and the home cannot read at once, before
    * `propose`: the installs a Restore card lists. A listing that fails says why.
    */
-  async prepare(action: string, raw: unknown): Promise<void> {
+  async prepare(action: string, raw: unknown, forCard = false): Promise<void> {
     if (action !== "backup-restore") return;
     if (!this.backup) return;
     const value = parseWithZodRefusal(ACTIONS[action].value, raw, { prefix: "value" }) as {
       repository?: string;
     };
     const { repository } = value;
-    if (!repository && this.view()?.repository === null)
-      throw new Error(englishOf(said("backupChooseRepository")));
+    if (!repository && this.view()?.repository === null) {
+      const why = said("backupChooseRepository");
+      throw forCard ? new SettingFailed(why) : new Error(englishOf(why));
+    }
     const listed = await this.backup.installs(repository);
-    // i18n-exempt: tool answer served to the first mate, never shown to a person
-    if (!listed.ok) throw new Error(`The repository's backups could not be listed: ${listed.text}`);
+    if (!listed.ok) {
+      // The press says the listing's own reason; the first mate's tool answer stays English.
+      if (forCard) throw new SettingFailed(said("backupPressFailed", { reason: listed.text }));
+      // i18n-exempt: tool answer served to the first mate, never shown to a person
+      throw new Error(`The repository's backups could not be listed: ${listed.text}`);
+    }
     this.installs = { repository, list: [...listed.installs].sort((a, b) => b.at - a.at) };
   }
 
@@ -186,7 +192,7 @@ export class SettingPressCards {
     let title: Said | undefined;
     try {
       // A restart forgets the listing a Restore card was drawn from; it is read again before the press changes anything.
-      if (arg.action === "backup-restore") await this.prepare(arg.action, arg.value);
+      if (arg.action === "backup-restore") await this.prepare(arg.action, arg.value, true);
       const offer = this.stillStands(arg);
       title = offer.title;
       const reason = await this.change(arg, offer);

@@ -37,6 +37,11 @@ export function githubName(value: string): string | undefined {
   return GITHUB_NAME.test(named) ? named : undefined;
 }
 
+/** Refuses an address whose authority carries a password or token, on GitHub or anywhere else. */
+export function refusePassword(value: string): void {
+  if (/^[a-z]+:\/\/[^/@\s]*:[^/@\s]*@/i.test(value.trim())) throw new BackupRefusal(m.backupPassword());
+}
+
 /**
  * An address git can push to that is not on GitHub: a web or ssh address or a
  * folder on this computer. Anything else, including git's `ext::` transport
@@ -45,12 +50,10 @@ export function githubName(value: string): string | undefined {
  */
 export function plainAddress(value: string): string | undefined {
   const text = value.trim();
+  refusePassword(text);
   if (text === "" || text.startsWith("-") || /[\s\0]/.test(text)) return undefined;
   if (GITHUB_HOST.test(text)) return undefined;
-  if (/^(?:https?|ssh):\/\/[^/]+\/.+/i.test(text)) {
-    if (/^[a-z]+:\/\/[^/@]*:[^/@]*@/i.test(text)) throw new BackupRefusal(m.backupPassword());
-    return text;
-  }
+  if (/^(?:https?|ssh):\/\/[^/]+\/.+/i.test(text)) return text;
   if (/^[\w.-]+@[\w.-]+:[^\s]+$/.test(text)) return text;
   if (/^(?:\/|[A-Za-z]:[\\/])/.test(text)) return text;
   return undefined;

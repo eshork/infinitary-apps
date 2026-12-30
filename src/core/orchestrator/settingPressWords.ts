@@ -12,7 +12,7 @@ import { type Said, said } from "@shared/i18n/said";
 import type { KeptJobView } from "@shared/keptJobs";
 import type { SettingPressAction } from "@shared/settingPress";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
-import { BackupRefusal, plainAddress } from "../backup/repository";
+import { BackupRefusal, refusePassword } from "../backup/repository";
 import type { BackupInstall } from "../backup/restore";
 
 /**
@@ -242,6 +242,16 @@ function backupOf(facts: SettingFacts): BackupFacts {
   return facts.backup() ?? refuse(said("backupNotAttached"));
 }
 
+/** An address with a password never reaches a card, which windows and phones keep. */
+function keepPasswordOff(address: string): void {
+  try {
+    refusePassword(address);
+  } catch (error) {
+    if (error instanceof BackupRefusal) refuse(said("backupPassword"));
+    throw error;
+  }
+}
+
 function attachOffer(facts: SettingFacts, value: Record<string, unknown>): SettingOffer {
   const backup = backupOf(facts);
   if (backup.attached()) refuse(said("backupAlreadyAttached"));
@@ -258,13 +268,7 @@ function attachOffer(facts: SettingFacts, value: Record<string, unknown>): Setti
     });
   }
   const name = String(value.value);
-  try {
-    plainAddress(name);
-  } catch (error) {
-    // An address with a password never reaches a card, which windows and phones keep.
-    if (error instanceof BackupRefusal) refuse(said("backupPassword"));
-    throw error;
-  }
+  keepPasswordOff(name);
   return offer("app-backup-repository", value, {
     title: said("settingsBackupTitle"),
     paragraphs: [said("settingsBackupLead"), said("backupCardAttachTo", { name })],
@@ -284,6 +288,7 @@ export function installOf(
 function restoreOffer(facts: SettingFacts, value: Record<string, unknown>): SettingOffer {
   const backup = backupOf(facts);
   const from = typeof value.repository === "string" ? value.repository : undefined;
+  if (from) keepPasswordOff(from);
   const installs = backup.installsSeen(from) ?? refuse(said("backupAskAgain"));
   if (installs.length === 0) refuse(said("settingsBackupNoInstalls"));
   const target = installOf(installs, value.install) ?? refuse(said("backupNoInstall"));

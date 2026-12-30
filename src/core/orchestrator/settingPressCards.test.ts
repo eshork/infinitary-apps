@@ -394,6 +394,7 @@ describe("the panels backup's cards", () => {
   function backupDesk(
     view: { repository: { name: string } | null; signedIn: boolean },
     answer: { ok: boolean; text: string; asks?: string } = { ok: true, text: "" },
+    listing: { ok: boolean; text: string } = { ok: true, text: "" },
   ) {
     const cards = new Map<string, Pick<Card, "id" | "body" | "actions">>();
     const changes: Change[] = [];
@@ -403,7 +404,7 @@ describe("the panels backup's cards", () => {
     });
     press.bindBackup({
       view: () => view,
-      installs: async () => ({ ok: true, text: "", installs: INSTALLS }),
+      installs: async () => ({ ...listing, installs: listing.ok ? INSTALLS : [] }),
     } as unknown as PanelsBackup);
     press.bindDispatch(
       (async (channel: string, args: readonly unknown[]) => {
@@ -493,6 +494,15 @@ describe("the panels backup's cards", () => {
         value: "https://sam:ghp_x7Kq92@git.example.com/sam/panels.git",
       }),
     ).toThrow(/carries a password/);
+    expect(() =>
+      at.press.propose("backup-repository", {
+        how: "repository",
+        value: "https://sam:ghp_x7Kq92@github.com/octo-org/panels",
+      }),
+    ).toThrow(/carries a password/);
+    expect(() =>
+      at.press.propose("backup-restore", { repository: "https://sam:ghp_x7Kq92@github.com/octo-org/panels" }),
+    ).toThrow();
     expect(at.cards.size).toBe(0);
   });
 
@@ -518,6 +528,24 @@ describe("the panels backup's cards", () => {
     const body = at.cards.get(cardId)?.body ?? "";
     expect(body).toContain("from octo-org/panels");
     expect(body).not.toContain("the newest");
+  });
+
+  it("shows a listing's own reason when the press lists the repository again and cannot", async () => {
+    const listing = { ok: true, text: "" };
+    const at = backupDesk(
+      { repository: { name: "octo-org/panels" }, signedIn: true },
+      { ok: true, text: "" },
+      listing,
+    );
+    await at.press.prepare("backup-restore", {});
+    const { cardId } = at.press.propose("backup-restore", {});
+    const effect = at.cards.get(cardId)?.actions.find((action) => action.default)?.effect;
+    if (effect?.kind !== "host") throw new Error("The card has no button to press.");
+    // The repository went away after the card was drawn.
+    Object.assign(listing, { ok: false, text: "That repository is gone." });
+    await at.press.start(effect.arg);
+    expect(at.cards.get(cardId)?.body ?? "").toContain("That repository is gone.");
+    expect(at.changes).toEqual([]);
   });
 
   it("asks for the Restore card again once the listing it was drawn from is gone", async () => {

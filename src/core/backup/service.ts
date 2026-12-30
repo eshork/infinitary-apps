@@ -24,7 +24,13 @@ import {
 import { backupFailure } from "./failure";
 import { mainCommit, pushCommit, rootCommit } from "./push";
 import type { BackupRecord, BackupRecordFile } from "./record";
-import { BackupRefusal, githubName, plainAddress, type ResolvedRepository } from "./repository";
+import {
+  BackupRefusal,
+  githubName,
+  plainAddress,
+  refusePassword,
+  type ResolvedRepository,
+} from "./repository";
 import { listInstalls, restorePanels } from "./restore";
 
 /** About ten minutes after a commit the workspace's main goes to the repository. */
@@ -241,6 +247,7 @@ export class PanelsBackup {
       );
       return githubRepository(made);
     }
+    refusePassword(ask.value);
     const name = githubName(ask.value);
     if (name) {
       if (!github) throw new BackupRefusal(m.backupSignInFirst());
