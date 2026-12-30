@@ -959,6 +959,9 @@ and the welcome screen's "Backed up your panels before?" line asks the first mat
 **The branch.**
 Each install pushes to its own `refs/heads/installs/<machine>/<install>`.
 The machine segment is the computer's name as a slug plus four hex characters of the SHA-256 of its hardware id and the repository's id, so another computer starts a new branch.
+It is kept from the first push and reused while the hardware gives the same tag, so renaming the computer or one failed hardware read keeps the branch.
+The record follows a home move, and the new computer's hardware gives it a branch of its own.
+An https address that carries a password is refused, and a GitHub repository given in any of its address forms takes the same lookup and public question as `owner/name`.
 The install segment is `live` or `dev` plus four hex characters of a random id kept in the data folder (`panels-backup.json`), so the backup commits no file of its own.
 A workspace reseeded to a different root commit starts a new install id, since its history could not fast-forward the old branch.
 

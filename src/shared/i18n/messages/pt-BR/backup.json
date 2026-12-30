@@ -4,14 +4,19 @@
   "backupBadAddress": "Informe um repositório do GitHub como dono/nome, ou um endereço para onde o git possa enviar.",
   "backupChooseRepository": "Escolha um repositório primeiro.",
   "backupDone": "Backup feito.",
+  "backupFailed": "O backup parou. Tente de novo ou confira o repositório.",
+  "backupMissing": "Esse repositório não foi encontrado.",
+  "backupMoved": "A ramificação desta instalação mudou em outro lugar, então o backup parou em vez de sobrescrevê-la.",
   "backupNoInstall": "Essa instalação não está mais no repositório.",
   "backupNoPanel": "Essa instalação não tem o painel {id}.",
   "backupNoRepository": "O GitHub não mostra o repositório {name} com o seu login.",
+  "backupNoRights": "O repositório recusou o envio. Confira se o seu login pode escrever nele.",
   "backupNotAttached": "Nenhum repositório está conectado.",
   "backupNotInstall": "Isso não é uma instalação.",
+  "backupPassword": "Esse endereço traz uma senha. Entre no GitHub em Integrações e informe dono/nome.",
   "backupPublic": "{name} é público: qualquer pessoa poderia ler seus painéis. Conectar mesmo assim?",
   "backupRestored": "{panels} restaurado.",
   "backupRestoredKept": "{panels} restaurado. {kept} ficou como estava.",
   "backupSignInFirst": "Entre primeiro no GitHub em Ajustes.",
-  "backupUnreadable": "Não foi possível ler o repositório: {reason}"
+  "backupTimedOut": "O backup demorou demais e parou."
 }

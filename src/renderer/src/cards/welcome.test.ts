@@ -79,12 +79,10 @@ describe("approved welcome document", () => {
           "Move my projects over",
           "Move my projects over from the kunchenguid/firstmate folder at ",
         ],
-        ["Restore them", "Restore my panels from my backup"],
       ]);
       expect([
         ...WELCOME_STARTERS.map((starter) => starter.label),
         WELCOME_FIRSTMATE_STARTER.label,
-        "Restore them",
       ]).toEqual(starters.map((button) => words(button)));
       const firstmateRow = DomUtils.findOne(
         (node) => node.attribs["data-welcome-firstmate"] !== undefined,
@@ -151,7 +149,16 @@ describe("approved welcome document", () => {
       (node) => node.attribs["data-inf-draft"] !== undefined,
       document.children,
     );
-    expect(starters.filter(drawn)).toHaveLength(5);
+    expect(starters.filter(drawn)).toHaveLength(4);
+  });
+
+  // The captain's INA-8 design: the Restore line shows only on an install with no panels.
+  it("draws the restore line only for an install with no panels", () => {
+    const body = WELCOME_NOTE.body;
+    expect(appBodyOf(body)).not.toContain("data-welcome-restore");
+    const drawn = appBodyOf(body, true) ?? "";
+    expect(drawn).toContain("data-welcome-restore");
+    expect(drawn).toContain('data-inf-draft="Restore my panels from my backup"');
   });
 
   it("keeps the legacy welcome note shape for saved welcome card tests, without a dead answer field", () => {

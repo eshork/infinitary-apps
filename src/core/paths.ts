@@ -173,8 +173,8 @@ export type AppPaths = {
   personalWorkspaceDir: string;
   /**
    * What this computer keeps of the panels backup: the repository, the
-   * install's id and the last push (`core/backup/record.ts`). It stays with
-   * the computer, so a home move leaves a moved first mate unattached.
+   * install's id and the last push (`core/backup/record.ts`). It follows a
+   * home move with the rest of the record.
    */
   panelsBackupFile: string;
   /** Compiled personal-extension modules, content-addressed, served to panel frames. */

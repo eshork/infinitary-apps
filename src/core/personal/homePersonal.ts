@@ -306,6 +306,8 @@ export async function startHomePersonal(options: {
     now: options.clock.now,
     log,
   });
+  // Commits made before this start, or before a quit, still go.
+  if (backupRecord.attached()) backup.noteWrite();
   options.offerPanels(personal.offering);
   // A switch, a copy, an add or a removal can change which runbook panels show.
   runbooks.subscribe(() => void personal.refresh());

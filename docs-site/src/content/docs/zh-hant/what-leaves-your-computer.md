@@ -54,6 +54,12 @@ Infinitary 仍會顯示 Claude 工作的費用：Claude Code 只把它回報給�
 在設定 → **智慧等級** 中關閉 **影片生成**，就不會傳送任何內容。
 請看 [影片生成](/zh-hant/subscriptions-and-quota/#video-generation)。
 
+## 只有連結了儲存庫，你的面板才會送到儲存庫 {#your-panels-go-to-a-repository-only-if-you-attach-one}
+
+設定 → **面板** → **備份你的面板**可以把你的面板及其歷史複製到你選擇的 GitHub 儲存庫，或複製到它用你的 GitHub 登入建立的私人儲存庫。
+在你按下**連結**之前，任何內容都不會離開你的電腦，公開儲存庫會先再問一次。
+面板變更後約十分鐘，副本會傳送到該儲存庫中以你的電腦命名的分支。
+
 ## 你的專案會送到它所在的地方 {#your-projects-go-where-they-live}
 
 船員在你電腦上的專案工作副本裡工作。

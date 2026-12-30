@@ -54,6 +54,12 @@ Nada mais do seu projeto vai junto.
 Desligue **Geração de vídeos** em Ajustes → **Inteligência** e nada sai.
 Veja [Geração de vídeos](/pt-br/subscriptions-and-quota/#video-generation).
 
+## Seus painéis só vão para um repositório se você conectar um {#your-panels-go-to-a-repository-only-if-you-attach-one}
+
+Ajustes → **Painéis** → **Faça backup dos seus painéis** pode copiar seus painéis e o histórico deles para um repositório do GitHub que você escolher, ou para um privado que ele cria com o seu login do GitHub.
+Nada sai do seu computador antes de você tocar em **Conectar**, e um repositório público pergunta de novo antes.
+Cerca de dez minutos depois de um painel mudar, a cópia vai para uma ramificação desse repositório com o nome do seu computador.
+
 ## Seus projetos vão para onde eles ficam {#your-projects-go-where-they-live}
 
 Um tripulante trabalha em uma cópia de trabalho do seu projeto no seu computador.

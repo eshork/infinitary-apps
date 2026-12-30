@@ -4,14 +4,19 @@
   "backupBadAddress": "أدخل مستودع GitHub بصيغة المالك/الاسم، أو عنوانًا يستطيع git الدفع إليه.",
   "backupChooseRepository": "اختر مستودعًا أولًا.",
   "backupDone": "تم النسخ الاحتياطي.",
+  "backupFailed": "توقف النسخ الاحتياطي. حاول مجددًا أو تحقق من المستودع.",
+  "backupMissing": "تعذّر العثور على ذلك المستودع.",
+  "backupMoved": "تغيّر فرع هذا التثبيت في مكان آخر، لذا توقف النسخ الاحتياطي بدلًا من الكتابة فوقه.",
   "backupNoInstall": "لم يعد هذا التثبيت موجودًا في المستودع.",
   "backupNoPanel": "لا يحتوي هذا التثبيت على اللوحة {id}.",
   "backupNoRepository": "لا يُظهر GitHub المستودع {name} لتسجيل دخولك.",
+  "backupNoRights": "رفض المستودع الدفع. تحقق من أن تسجيل دخولك يستطيع الكتابة فيه.",
   "backupNotAttached": "لا يوجد مستودع مرتبط.",
   "backupNotInstall": "هذا ليس تثبيتًا.",
+  "backupPassword": "يحمل هذا العنوان كلمة مرور. سجّل الدخول إلى GitHub من التكاملات وأدخل المالك/الاسم.",
   "backupPublic": "المستودع {name} عام: يمكن لأي شخص قراءة لوحاتك. هل تريد ربطه على أي حال؟",
   "backupRestored": "تمت استعادة {panels}.",
   "backupRestoredKept": "تمت استعادة {panels}. بقيت {kept} كما كانت.",
   "backupSignInFirst": "سجّل الدخول إلى GitHub من الإعدادات أولًا.",
-  "backupUnreadable": "تعذّرت قراءة المستودع: {reason}"
+  "backupTimedOut": "استغرق النسخ الاحتياطي وقتًا طويلًا فتوقف."
 }

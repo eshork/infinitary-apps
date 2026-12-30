@@ -54,6 +54,12 @@ Nada más de tu proyecto va con ellas.
 Desactiva **Generación de vídeos** en Ajustes → **Inteligencia** y no sale nada.
 Consulta [Generación de vídeos](/es/subscriptions-and-quota/#video-generation).
 
+## Tus paneles solo van a un repositorio si asocias uno {#your-panels-go-to-a-repository-only-if-you-attach-one}
+
+Ajustes → **Paneles** → **Haz copia de tus paneles** puede copiar tus paneles y su historial en un repositorio de GitHub que elijas, o en uno privado que crea con tu inicio de sesión de GitHub.
+Nada sale de tu ordenador antes de pulsar **Asociar**, y un repositorio público pregunta otra vez antes.
+Unos diez minutos después de que cambie un panel, la copia va a una rama de ese repositorio con el nombre de tu ordenador.
+
 ## Tus proyectos van donde se alojan {#your-projects-go-where-they-live}
 
 Un tripulante trabaja en una copia de trabajo de tu proyecto en tu computadora.

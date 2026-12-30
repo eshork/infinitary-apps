@@ -1,10 +1,12 @@
-import { chmodSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
+import type { ShareGitHub } from "../listings/shareGitHub";
 import { seedPersonalWorkspace } from "../personal/workspace";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { machineSegment, nameSlug } from "./branch";
+import { backupFailure } from "./failure";
 import { BackupRecordFile } from "./record";
 import { PanelsBackup } from "./service";
 
@@ -33,23 +35,28 @@ async function commitPanel(dir: string, id: string, text: string) {
   await git(dir, [...APP_GIT_IDENTITY, "commit", "-q", "-m", `change ${id}`, "--only", "--", id]);
 }
 
+/** The workspace's write queue as PersonalExtensions runs it: one git write at a time. */
+function queue() {
+  let chain: Promise<unknown> = Promise.resolve();
+  return <T>(write: () => Promise<T>): Promise<T> => {
+    const run = chain.then(write, write);
+    chain = run.catch(() => {});
+    return run;
+  };
+}
+
 async function backupOf(
   dir: string,
   root: string,
   overrides: Partial<ConstructorParameters<typeof PanelsBackup>[0]> = {},
 ) {
-  let chain: Promise<unknown> = Promise.resolve();
   return new PanelsBackup({
     workspaceDir: dir,
     record: await BackupRecordFile.open(join(root, "panels-backup.json")),
     kind: "live",
     computerName: () => "Eric's MacBook Pro",
     hardwareId: async () => HARDWARE,
-    write: (write) => {
-      const run = chain.then(write, write);
-      chain = run.catch(() => {});
-      return run;
-    },
+    write: queue(),
     github: () => undefined,
     now: () => 1_798_000_000_000,
     delayMs: 20,
@@ -83,24 +90,22 @@ describe("branch names", () => {
   });
 });
 
-// This file chains real git and is not about the utility-QoS clamp, so what
-// the product spawns runs at this run's own priority (tests/helpers/unclampedQos.ts).
-vi.mock("../utilityQos", async (importOriginal) =>
-  (await import("../../../tests/helpers/unclampedQos")).unclampedQos(importOriginal),
-);
-
-// Its slowest case, the stalled push, runs in about 3 s; five times, rounded up to 5 s.
+// Its slowest case, the stalled push, runs in about 3 s; docs/test-cohorts/panels-backup.md records the 15 s.
 vi.setConfig({ testTimeout: 15_000 });
 
 describe("PanelsBackup", () => {
   it("pushes nothing and changes nothing in the workspace before a repository is attached", async () => {
     const { root, dir, remote } = await workspace();
-    const backup = await backupOf(dir, root);
+    const read = vi.fn(async () => HARDWARE);
+    const backup = await backupOf(dir, root, { hardwareId: read });
     const tracked = await git(dir, ["ls-files"]);
+    const exclude = readFileSync(join(dir, ".git", "info", "exclude"), "utf8");
     await commitPanel(dir, "clock", "export default null;");
     backup.noteWrite();
     await settle(200);
     expect(await git(remote, ["for-each-ref"])).toBe("");
+    expect(read).not.toHaveBeenCalled();
+    expect(readFileSync(join(dir, ".git", "info", "exclude"), "utf8")).toBe(exclude);
     const now = (await git(dir, ["ls-files"])).split("\n").sort();
     expect(now).toEqual([...tracked.split("\n"), "clock/panel.tsx"].sort());
     expect(backup.view()).toMatchObject({ repository: null, working: false, failure: null });
@@ -136,12 +141,16 @@ describe("PanelsBackup", () => {
     await backup.attach({ how: "repository", value: remote });
     // The app rewrites a managed file at the next start, as a new version would.
     writeFileSync(join(dir, "AGENTS.md"), "scribbled over");
+    const logged: string[] = [];
     const healed = await seedPersonalWorkspace({
       dir,
       skillsSourceDir: process.cwd(),
       excludeManaged: true,
+      log: (line) => logged.push(line),
     });
     expect(healed.healed).toEqual(["AGENTS.md"]);
+    // The old heal staged the ignored file by name, which git refuses, and only logged it.
+    expect(logged.filter((line) => line.includes("could not commit managed files"))).toEqual([]);
     expect(await git(dir, ["ls-files", "--", "AGENTS.md"])).toBe("");
     expect(await git(dir, ["status", "--porcelain"])).toBe("");
     await commitPanel(dir, "notes", "export default null;");
@@ -154,16 +163,23 @@ describe("PanelsBackup", () => {
     await commitPanel(dir, "clock", "export default null;");
     // A remote that takes a while to accept, the way a slow network does.
     const hook = join(remote, "hooks", "pre-receive");
-    writeFileSync(hook, "#!/bin/sh\nsleep 2\n");
+    const pushes = join(root, "pushes.log");
+    writeFileSync(hook, `#!/bin/sh\necho start >> "${pushes}"\nsleep 2\necho end >> "${pushes}"\n`);
     chmodSync(hook, 0o755);
-    const backup = await backupOf(dir, root);
+    const write = queue();
+    const backup = await backupOf(dir, root, { write });
     await backup.attach({ how: "repository", value: remote });
     await until(() => backup.view().working);
-    const started = Date.now();
-    await commitPanel(dir, "notes", "export default null;");
-    expect(Date.now() - started).toBeLessThan(1_500);
+    // A commit through the workspace's own queue, while the push waits on the remote.
+    await write(() => commitPanel(dir, "notes", "export default null;"));
     expect(backup.view().working).toBe(true);
+    // Its write is heard while the push runs, so a second push follows the first.
+    backup.noteWrite();
+    const seen = () =>
+      existsSync(pushes) ? readFileSync(pushes, "utf8").split("\n").filter(Boolean) : [];
+    await until(() => seen().length >= 4, 20_000);
     await until(() => !backup.view().working, 20_000);
+    expect(seen()).toEqual(["start", "end", "start", "end"]);
     expect(backup.view().failure).toBeNull();
     backup.dispose();
   });
@@ -188,7 +204,9 @@ describe("PanelsBackup", () => {
     await commitPanel(dir, "notes", "export default null;");
     backup.noteWrite();
     await until(() => backup.view().failure !== null);
-    expect(backup.view().failure).toMatch(/rejected|non-fast-forward|fetch first|failed to push/i);
+    expect(backup.view().failure).toBe(
+      "This install's branch changed somewhere else, so the backup stopped instead of overwriting it.",
+    );
     expect(await git(remote, ["rev-parse", branch])).toBe(elsewhere);
     // A stopped backup schedules nothing more until the captain asks again.
     await commitPanel(dir, "later", "export default null;");
@@ -213,6 +231,106 @@ describe("PanelsBackup", () => {
     await until(() => backup.view().lastBackup?.branch !== first);
     expect(backup.view().failure).toBeNull();
     backup.dispose();
+  });
+});
+
+describe("the branch an install writes to", () => {
+  it("keeps its branch when the computer is renamed, and when one hardware read fails", async () => {
+    const { root, dir, remote } = await workspace();
+    await commitPanel(dir, "clock", "export default null;");
+    let name = "Eric's MacBook Pro";
+    let hardware: string | null = HARDWARE;
+    const backup = await backupOf(dir, root, {
+      computerName: () => name,
+      hardwareId: async () => hardware,
+    });
+    await backup.attach({ how: "repository", value: remote });
+    await until(() => backup.view().lastBackup !== null);
+    const first = backup.view().lastBackup?.branch;
+    name = "Renamed";
+    await commitPanel(dir, "notes", "export default null;");
+    backup.noteWrite();
+    await until(
+      () => backup.view().lastBackup?.branch === first && backup.view().working === false,
+    );
+    hardware = null;
+    await commitPanel(dir, "later", "export default null;");
+    backup.noteWrite();
+    await settle(300);
+    expect(backup.view().lastBackup?.branch).toBe(first);
+    expect(await git(remote, ["for-each-ref", "--format=%(refname)", "refs/heads/installs"])).toBe(
+      `refs/heads/${first}`,
+    );
+    backup.dispose();
+  });
+
+  it("pushes a commit that landed while a push was running", async () => {
+    const { root, dir, remote } = await workspace();
+    await commitPanel(dir, "clock", "export default null;");
+    const hook = join(remote, "hooks", "pre-receive");
+    writeFileSync(hook, "#!/bin/sh\nsleep 1\n");
+    chmodSync(hook, 0o755);
+    const backup = await backupOf(dir, root);
+    await backup.attach({ how: "repository", value: remote });
+    await until(() => backup.view().working);
+    await commitPanel(dir, "notes", "export default null;");
+    backup.noteWrite();
+    const head = await git(dir, ["rev-parse", "HEAD"]);
+    await until(
+      async () => (await git(remote, ["for-each-ref", "--format=%(objectname)"])) === head,
+    );
+    expect(backup.view().failure).toBeNull();
+    backup.dispose();
+  });
+});
+
+describe("which repository may be attached", () => {
+  /** GitHub answering that the repository is public, as a stand-in for the sign-in's reading. */
+  const publicRepository = {
+    repository: async (name: string) => ({ id: 7, fullName: name, private: false }),
+  } as unknown as ShareGitHub;
+
+  it.each([
+    "acme/panels",
+    "git@github.com:acme/panels.git",
+    "ssh://git@github.com/acme/panels",
+    "http://github.com/acme/panels",
+  ])(
+    "asks before attaching a public repository given as %s, and changes nothing meanwhile",
+    async (value) => {
+      const { root, dir } = await workspace();
+      const backup = await backupOf(dir, root, { github: () => publicRepository });
+      const asked = await backup.attach({ how: "repository", value });
+      expect(asked).toMatchObject({ ok: false, asks: "public" });
+      expect(backup.view().repository).toBeNull();
+      expect(await git(dir, ["ls-files", "--", "AGENTS.md"])).not.toBe("");
+      backup.dispose();
+    },
+  );
+
+  it("refuses an address that carries a password, and keeps it off the record", async () => {
+    const { root, dir } = await workspace();
+    const backup = await backupOf(dir, root);
+    const answer = await backup.attach({
+      how: "repository",
+      value: "https://eric:ghp_x7Kq92@git.example.com/eric/panels.git",
+    });
+    expect(answer.ok).toBe(false);
+    expect(answer.text).not.toContain("ghp_x7Kq92");
+    expect(backup.view().repository).toBeNull();
+    backup.dispose();
+  });
+});
+
+describe("what a stopped backup says", () => {
+  it("says a rejected push in a sentence of its own, without git's line", () => {
+    const failure = Object.assign(new Error("Command failed: git push /tmp/x"), {
+      stderr: " ! [rejected]        abc -> refs/heads/installs/m/live-1 (non-fast-forward)",
+    });
+    const said = backupFailure(failure);
+    expect(said).toBe(
+      "This install's branch changed somewhere else, so the backup stopped instead of overwriting it.",
+    );
   });
 });
 

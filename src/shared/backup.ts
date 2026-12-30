@@ -27,7 +27,7 @@ export const backupAttachSchema = z.discriminatedUnion("how", [
     allowPublic: z.boolean().optional(),
   }),
   /** A new private repository under the app's GitHub sign-in. */
-  z.strictObject({ how: z.literal("create"), name: z.string().trim().min(1).max(100).optional() }),
+  z.strictObject({ how: z.literal("create") }),
 ]);
 export type BackupAttach = z.infer<typeof backupAttachSchema>;
 
@@ -42,6 +42,10 @@ export type BackupAnswer = z.infer<typeof backupAnswerSchema>;
 export const backupInstallSchema = z.strictObject({
   branch: z.string().max(300),
   commit: z.string().max(80),
+  /** The computer's name as its branch spells it. */
+  computer: z.string().max(100),
+  /** A development build's install, which Restore says apart from the released app's. */
+  development: z.boolean(),
   at: z.number(),
   panels: z.array(z.string().max(200)).max(2_000),
 });

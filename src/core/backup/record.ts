@@ -8,6 +8,8 @@ export type BackupRecord = {
   install: string;
   /** The workspace's first commit: another one means the workspace was made anew. */
   base: string;
+  /** This computer's segment of the branch, kept from the first push so a rename keeps the branch. */
+  machine?: string;
   /** Stands in for the hardware id where the computer gives none. */
   machineSalt?: string;
   lastPush?: { at: number; commit: string; branch: string };
@@ -30,9 +32,9 @@ function isRecord(value: unknown): value is BackupRecord {
 
 /**
  * The one file the backup keeps, in the data folder and apart from the
- * workspace so a backup commits nothing of its own. It stays with this
- * computer: a home move does not carry it, so a moved first mate asks again
- * before its panels go anywhere. Read once at start; the copy in memory is
+ * workspace so a backup commits nothing of its own. It moves with the rest
+ * of the record, and the new computer's hardware gives it its own branch.
+ * Read once at start; the copy in memory is
  * the truth and each write reaches the file in order behind it.
  */
 export class BackupRecordFile {
@@ -74,10 +76,5 @@ export class BackupRecordFile {
         await rename(next, this.path);
       })
       .catch(() => {});
-  }
-
-  /** Resolves once every write so far is in the file. */
-  flush(): Promise<void> {
-    return this.saving;
   }
 }

@@ -189541,6 +189541,13 @@
                   "type": "string",
                   "maxLength": 80
                 },
+                "computer": {
+                  "type": "string",
+                  "maxLength": 100
+                },
+                "development": {
+                  "type": "boolean"
+                },
                 "at": {
                   "type": "number"
                 },
@@ -189556,6 +189563,8 @@
               "required": [
                 "branch",
                 "commit",
+                "computer",
+                "development",
                 "at",
                 "panels"
               ]
@@ -189605,11 +189614,6 @@
                   "how": {
                     "type": "string",
                     "const": "create"
-                  },
-                  "name": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 100
                   }
                 },
                 "required": [

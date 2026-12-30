@@ -4,14 +4,19 @@
   "backupBadAddress": "請提供 owner/name 形式的 GitHub 儲存庫，或 git 可以推送到的位址。",
   "backupChooseRepository": "請先選擇一個儲存庫。",
   "backupDone": "已備份。",
+  "backupFailed": "備份已停止。請重試，或檢查該儲存庫。",
+  "backupMissing": "找不到該儲存庫。",
+  "backupMoved": "此安裝的分支在別處發生了變化，所以備份停止而沒有覆蓋它。",
   "backupNoInstall": "該安裝已不在儲存庫中。",
   "backupNoPanel": "該安裝中沒有面板 {id}。",
   "backupNoRepository": "GitHub 上找不到你的帳號可見的儲存庫 {name}。",
+  "backupNoRights": "儲存庫拒絕了推送。請檢查你的登入是否有寫入權限。",
   "backupNotAttached": "尚未連結儲存庫。",
   "backupNotInstall": "這不是一個安裝。",
+  "backupPassword": "該位址帶有密碼。請在「整合」中登入 GitHub，並改用 owner/name。",
   "backupPublic": "{name} 是公開的：任何人都能讀取你的面板。仍要連結嗎？",
   "backupRestored": "已還原 {panels}。",
   "backupRestoredKept": "已還原 {panels}。{kept} 維持原樣。",
   "backupSignInFirst": "請先在設定中登入 GitHub。",
-  "backupUnreadable": "無法讀取該儲存庫：{reason}"
+  "backupTimedOut": "備份耗時過長，已停止。"
 }

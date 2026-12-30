@@ -54,6 +54,12 @@ Nichts anderes aus deinem Projekt geht mit.
 Schalte **Videoerzeugung** in den Einstellungen → **Intelligenz** aus, und nichts geht raus.
 Siehe [Videoerzeugung](/de/subscriptions-and-quota/#video-generation).
 
+## Deine Panels gehen nur in ein Repository, das du verbindest {#your-panels-go-to-a-repository-only-if-you-attach-one}
+
+Einstellungen → **Panels** → **Deine Panels sichern** kann deine Panels und ihren Verlauf in ein GitHub-Repository deiner Wahl kopieren oder in ein privates, das es mit deiner GitHub-Anmeldung erstellt.
+Vor dem Drücken von **Verbinden** verlässt nichts deinen Computer, und ein öffentliches Repository fragt vorher noch einmal nach.
+Etwa zehn Minuten nach einer Änderung geht die Kopie an einen Branch dieses Repositories, der nach deinem Computer benannt ist.
+
 ## Deine Projekte gehen dorthin, wo sie liegen {#your-projects-go-where-they-live}
 
 Ein Crewmitglied arbeitet in einer Arbeitskopie deines Projekts auf deinem Computer.

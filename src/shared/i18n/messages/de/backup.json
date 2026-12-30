@@ -4,14 +4,19 @@
   "backupBadAddress": "Gib ein GitHub-Repository als Besitzer/Name an oder eine Adresse, an die git pushen kann.",
   "backupChooseRepository": "Wähle zuerst ein Repository.",
   "backupDone": "Gesichert.",
+  "backupFailed": "Die Sicherung wurde angehalten. Versuche es erneut oder prüfe das Repository.",
+  "backupMissing": "Dieses Repository wurde nicht gefunden.",
+  "backupMoved": "Der Branch dieser Installation hat sich woanders geändert, deshalb wurde die Sicherung angehalten, statt ihn zu überschreiben.",
   "backupNoInstall": "Diese Installation ist nicht mehr im Repository.",
   "backupNoPanel": "Diese Installation enthält kein Panel {id}.",
   "backupNoRepository": "GitHub zeigt mit deiner Anmeldung kein Repository {name}.",
+  "backupNoRights": "Das Repository hat den Push abgelehnt. Prüfe, ob deine Anmeldung dort schreiben darf.",
   "backupNotAttached": "Es ist kein Repository verbunden.",
   "backupNotInstall": "Das ist keine Installation.",
+  "backupPassword": "Diese Adresse enthält ein Passwort. Melde dich unter Integrationen bei GitHub an und gib Besitzer/Name an.",
   "backupPublic": "{name} ist öffentlich: Jeder könnte deine Panels lesen. Trotzdem verbinden?",
   "backupRestored": "{panels} wiederhergestellt.",
   "backupRestoredKept": "{panels} wiederhergestellt. {kept} blieb unverändert.",
   "backupSignInFirst": "Melde dich zuerst in den Einstellungen bei GitHub an.",
-  "backupUnreadable": "Das Repository konnte nicht gelesen werden: {reason}"
+  "backupTimedOut": "Die Sicherung dauerte zu lange und wurde angehalten."
 }

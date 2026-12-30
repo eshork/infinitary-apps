@@ -29,11 +29,12 @@ export function machineSegment(input: {
   hardwareId: string;
   repositoryId: string;
 }): string {
-  const tag = createHash("sha256")
-    .update(`${input.hardwareId}\n${input.repositoryId}`)
-    .digest("hex")
-    .slice(0, 4);
-  return `${nameSlug(input.computerName)}-${tag}`;
+  return `${nameSlug(input.computerName)}-${machineTag(input.hardwareId, input.repositoryId)}`;
+}
+
+/** The four hex that find a computer in a repository's branch list. */
+export function machineTag(hardwareId: string, repositoryId: string): string {
+  return createHash("sha256").update(`${hardwareId}\n${repositoryId}`).digest("hex").slice(0, 4);
 }
 
 /** A new install's id: its kind and four hex that tell two installs on one computer apart. */

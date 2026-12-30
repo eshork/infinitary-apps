@@ -4,14 +4,19 @@
   "backupBadAddress": "Zadejte repozitář GitHub jako vlastník/název nebo adresu, na kterou může git odesílat.",
   "backupChooseRepository": "Nejdřív vyberte repozitář.",
   "backupDone": "Zálohováno.",
+  "backupFailed": "Záloha se zastavila. Zkuste to znovu nebo zkontrolujte repozitář.",
+  "backupMissing": "Tento repozitář se nepodařilo najít.",
+  "backupMoved": "Větev této instalace se změnila jinde, takže se záloha zastavila místo přepsání.",
   "backupNoInstall": "Tato instalace už v repozitáři není.",
   "backupNoPanel": "Tato instalace neobsahuje panel {id}.",
   "backupNoRepository": "GitHub pro vaše přihlášení neukazuje repozitář {name}.",
+  "backupNoRights": "Repozitář odmítl odeslání. Zkontrolujte, že vaše přihlášení do něj může zapisovat.",
   "backupNotAttached": "Není připojen žádný repozitář.",
   "backupNotInstall": "To není instalace.",
+  "backupPassword": "Tato adresa obsahuje heslo. Přihlaste se ke GitHubu v Integracích a zadejte vlastník/název.",
   "backupPublic": "{name} je veřejný: kdokoli by mohl číst vaše panely. Přesto připojit?",
   "backupRestored": "Obnoveno: {panels}.",
   "backupRestoredKept": "Obnoveno: {panels}. {kept} zůstalo beze změny.",
   "backupSignInFirst": "Nejdřív se v nastavení přihlaste ke GitHubu.",
-  "backupUnreadable": "Repozitář se nepodařilo přečíst: {reason}"
+  "backupTimedOut": "Záloha trvala příliš dlouho a zastavila se."
 }

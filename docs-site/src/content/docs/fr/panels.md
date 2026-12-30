@@ -193,6 +193,14 @@ Quand une version plus récente demande à lire ou à faire plus, la version que
 Appuyez sur le point, puis sur **Autoriser**, pour voir la nouvelle carte ; **L’ajouter** affiche la version plus récente.
 Retirer le dépôt d’Infinitary emporte ses panneaux avec leurs données enregistrées.
 
+## Sauvegarder vos panneaux {#back-up-your-panels}
+
+**Réglages**, **Panneaux**, **Sauvegarder vos panneaux** copie vos panneaux et leur historique dans un dépôt GitHub, pour qu'un ordinateur perdu ne les emporte pas.
+Choisissez l'un de vos dépôts, ou créez-en un privé avec votre connexion GitHub ; un dépôt public redemande avant.
+Rien n'est envoyé avant d'appuyer sur **Rattacher**.
+Chaque installation garde sa propre branche dans le dépôt, donc deux ordinateurs ne s'écrasent jamais.
+**Restaurer** liste les installations d'un dépôt avec leurs panneaux ; choisissez les panneaux à recopier, et un panneau que vous avez déjà reste tel quel.
+
 ## Désactiver vos panneaux {#turn-your-panels-off}
 
 **Réglages**, **Général**, **Vos panneaux** désactive d’un coup tous les panneaux que votre second a construits pour vous, y compris les panneaux de vos projets.

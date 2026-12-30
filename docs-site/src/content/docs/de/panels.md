@@ -193,6 +193,14 @@ Wenn eine neuere Version mehr lesen oder tun will, wird weiter die Version angez
 Drück den Punkt und dann **Erlauben**, um die neue Karte zu sehen; **Hinzufügen** zeigt die neuere Version.
 Wenn du das Repository aus Infinitary entfernst, verschwinden seine Panels mit ihren gespeicherten Daten.
 
+## Deine Panels sichern {#back-up-your-panels}
+
+**Einstellungen**, **Panels**, **Deine Panels sichern** kopiert deine Panels und ihren Verlauf in ein GitHub-Repository, damit ein verlorener Computer sie nicht mitnimmt.
+Wähle eines deiner Repositories oder erstelle mit deiner GitHub-Anmeldung ein privates; ein öffentliches Repository fragt vorher noch einmal nach.
+Vor dem Drücken von **Verbinden** wird nichts gesendet.
+Jede Installation hat ihren eigenen Branch im Repository, sodass zwei Computer sich nie überschreiben.
+**Wiederherstellen** listet die Installationen eines Repositories mit ihren Panels; wähle die Panels, die zurückkopiert werden, und ein Panel, das du schon hast, bleibt unverändert.
+
 ## Deine Panels ausschalten {#turn-your-panels-off}
 
 Mit **Einstellungen**, **Allgemein**, **Deine Panels** schaltest du alle Panels auf einmal aus, die dein erster Offizier für dich gebaut hat, auch die Panels aus deinen Projekten.

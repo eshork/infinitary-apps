@@ -4,14 +4,19 @@
   "backupBadAddress": "Hãy nhập kho GitHub dạng chủ-sở-hữu/tên, hoặc một địa chỉ mà git có thể đẩy tới.",
   "backupChooseRepository": "Hãy chọn một kho trước.",
   "backupDone": "Đã sao lưu.",
+  "backupFailed": "Sao lưu đã dừng. Hãy thử lại hoặc kiểm tra kho.",
+  "backupMissing": "Không tìm thấy kho đó.",
+  "backupMoved": "Nhánh của bản cài đặt này đã thay đổi ở nơi khác, nên sao lưu dừng lại thay vì ghi đè.",
   "backupNoInstall": "Bản cài đặt đó không còn trong kho.",
   "backupNoPanel": "Bản cài đặt đó không có bảng {id}.",
   "backupNoRepository": "GitHub không hiển thị kho {name} với tài khoản đăng nhập của bạn.",
+  "backupNoRights": "Kho đã từ chối lần đẩy. Hãy kiểm tra tài khoản đăng nhập của bạn có quyền ghi vào kho.",
   "backupNotAttached": "Chưa gắn kho nào.",
   "backupNotInstall": "Đó không phải là một bản cài đặt.",
+  "backupPassword": "Địa chỉ đó chứa mật khẩu. Hãy đăng nhập GitHub trong Tích hợp và nhập chủ-sở-hữu/tên.",
   "backupPublic": "{name} là kho công khai: ai cũng có thể đọc các bảng của bạn. Vẫn gắn chứ?",
   "backupRestored": "Đã khôi phục {panels}.",
   "backupRestoredKept": "Đã khôi phục {panels}. {kept} được giữ nguyên.",
   "backupSignInFirst": "Hãy đăng nhập GitHub trong Cài đặt trước.",
-  "backupUnreadable": "Không đọc được kho: {reason}"
+  "backupTimedOut": "Sao lưu mất quá lâu và đã dừng."
 }

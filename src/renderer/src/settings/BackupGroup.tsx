@@ -1,23 +1,69 @@
 import type { BackupAnswer, BackupInstalls, BackupView } from "@shared/backup";
 import { formatDateTime } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Button, Input } from "../design";
 import { SECTION_GAP, SectionLabel, SettingError, SettingRow } from "./settingRows";
 
 type Installs = BackupInstalls["installs"];
 
-/** The installs a repository holds, each with its panels to pick, and the Restore that copies them back. */
-export function BackupRestore({
-  repository,
-  onDone,
+/** How often an open row asks again, so a push that ends or stops shows without reopening Settings. */
+const VIEW_POLL_MS = 3_000;
+
+const asText = (caught: unknown) => (caught instanceof Error ? caught.message : String(caught));
+
+/** One install's panels as a single Tab stop: the arrows move between them and Space ticks one. */
+function PanelPicks({
+  panels,
+  picked,
+  onToggle,
 }: {
-  repository?: string | undefined;
-  onDone?: (answer: BackupAnswer) => void;
+  panels: readonly string[];
+  picked: readonly string[];
+  onToggle: (panel: string) => void;
 }) {
+  const [active, setActive] = useState(0);
+  const boxes = useRef<(HTMLInputElement | null)[]>([]);
+  const move = (to: number) => {
+    const next = Math.max(0, Math.min(panels.length - 1, to));
+    setActive(next);
+    boxes.current[next]?.focus();
+  };
+  return (
+    <fieldset style={{ display: "grid", gap: "var(--space-1)", border: "none", margin: 0, padding: 0 }}>
+      {panels.map((panel, index) => (
+        <label key={panel} style={{ display: "flex", gap: "var(--space-2)" }}>
+          <input
+            ref={(node) => {
+              boxes.current[index] = node;
+            }}
+            type="checkbox"
+            tabIndex={index === active ? 0 : -1}
+            checked={picked.includes(panel)}
+            onChange={() => onToggle(panel)}
+            onFocus={() => setActive(index)}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+                event.preventDefault();
+                move(index + 1);
+              } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
+                event.preventDefault();
+                move(index - 1);
+              }
+            }}
+          />
+          {panel}
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+/** The installs a repository holds, each with its panels to pick, and the Restore that copies them back. */
+export function BackupRestore({ repository }: { repository?: string | undefined }) {
   const [installs, setInstalls] = useState<Installs | null>(null);
   const [picked, setPicked] = useState<Record<string, string[]>>({});
-  const [text, setText] = useState<string | null>(null);
+  const [answer, setAnswer] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   const find = async () => {
@@ -25,11 +71,13 @@ export function BackupRestore({
     try {
       const found = await window.infinitary.backup.installs(repository);
       setInstalls(found.installs);
-      setText(
-        found.ok && found.installs.length > 0 ? null : found.text || m.settingsBackupNoInstalls(),
+      setAnswer(
+        found.ok && found.installs.length > 0
+          ? null
+          : { ok: false, text: found.text || m.settingsBackupNoInstalls() },
       );
     } catch (caught) {
-      setText(caught instanceof Error ? caught.message : String(caught));
+      setAnswer({ ok: false, text: asText(caught) });
     } finally {
       setBusy(false);
     }
@@ -40,15 +88,15 @@ export function BackupRestore({
     if (panels.length === 0) return;
     setBusy(true);
     try {
-      const answer = await window.infinitary.backup.restore({
-        ...(repository ? { repository } : {}),
-        branch,
-        panels,
-      });
-      setText(answer.text);
-      onDone?.(answer);
+      setAnswer(
+        await window.infinitary.backup.restore({
+          ...(repository ? { repository } : {}),
+          branch,
+          panels,
+        }),
+      );
     } catch (caught) {
-      setText(caught instanceof Error ? caught.message : String(caught));
+      setAnswer({ ok: false, text: asText(caught) });
     } finally {
       setBusy(false);
     }
@@ -65,49 +113,70 @@ export function BackupRestore({
 
   return (
     <div data-backup-restore="" style={{ display: "grid", gap: "var(--space-3)" }}>
-      <Button
-        variant="secondary"
-        size="sm"
-        pending={busy}
-        pendingLabel={m.settingsBackupFinding()}
-        onClick={() => void find()}
-      >
-        {m.settingsBackupFind()}
-      </Button>
+      <div>
+        <Button
+          variant="secondary"
+          size="sm"
+          pending={busy}
+          pendingLabel={m.settingsBackupFinding()}
+          onClick={() => void find()}
+        >
+          {m.settingsBackupFind()}
+        </Button>
+      </div>
       {installs && installs.length > 0 && <p>{m.settingsBackupRestoreLead()}</p>}
-      {installs?.map((install) => (
-        <fieldset key={install.branch} data-backup-install={install.branch}>
-          <legend>
-            {m.settingsBackupInstall({
-              branch: install.branch,
-              when: formatDateTime(install.at),
-            })}
-          </legend>
-          {install.panels.map((panel) => (
-            <label key={panel} style={{ display: "flex", gap: "var(--space-2)" }}>
-              <input
-                type="checkbox"
-                checked={(picked[install.branch] ?? []).includes(panel)}
-                onChange={() => toggle(install.branch, panel)}
-              />
-              {panel}
-            </label>
-          ))}
-          <Button
-            variant="primary"
-            size="sm"
-            disabled={(picked[install.branch] ?? []).length === 0}
-            pending={busy}
-            pendingLabel={m.settingsBackupRestoring()}
-            onClick={() => void restore(install.branch)}
+      {installs?.map((install) => {
+        const words = install.development ? m.settingsBackupInstallDev : m.settingsBackupInstall;
+        return (
+          <fieldset
+            key={install.branch}
+            data-backup-install={install.branch}
+            style={{
+              border: "none",
+              margin: 0,
+              padding: 0,
+              display: "grid",
+              gap: "var(--space-2)",
+            }}
           >
-            {m.settingsBackupRestoreGo()}
-          </Button>
-        </fieldset>
-      ))}
-      <SettingError error={text} surface="backup-restore" />
+            <legend style={{ padding: 0 }}>
+              {words({ computer: install.computer, when: formatDateTime(install.at) })}
+            </legend>
+            <PanelPicks
+              panels={install.panels}
+              picked={picked[install.branch] ?? []}
+              onToggle={(panel) => toggle(install.branch, panel)}
+            />
+            <div>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={(picked[install.branch] ?? []).length === 0}
+                pending={busy}
+                pendingLabel={m.settingsBackupRestoring()}
+                onClick={() => void restore(install.branch)}
+              >
+                {m.settingsBackupRestoreGo()}
+              </Button>
+            </div>
+          </fieldset>
+        );
+      })}
+      <Said answer={answer} surface="backup-restore" />
     </div>
   );
+}
+
+/** An answer in the row: plain words when it went through, the row's error line when it did not. */
+function Said({
+  answer,
+  surface,
+}: {
+  answer: { ok: boolean; text: string } | null;
+  surface: string;
+}) {
+  if (answer?.ok) return <p role="status">{answer.text}</p>;
+  return <SettingError error={answer?.text ?? null} surface={surface} />;
 }
 
 /** Settings, Panels' Backup (docs/personal-panels.md, "Backing up your panels"). */
@@ -117,8 +186,8 @@ export function BackupGroup() {
   const [answer, setAnswer] = useState<BackupAnswer | null>(null);
   const [busy, setBusy] = useState(false);
   const [restoring, setRestoring] = useState(false);
-
   const field = useId();
+
   const read = useCallback(
     () =>
       window.infinitary.backup
@@ -129,6 +198,8 @@ export function BackupGroup() {
   );
   useEffect(() => {
     void read();
+    const poll = setInterval(() => void read(), VIEW_POLL_MS);
+    return () => clearInterval(poll);
   }, [read]);
 
   const run = async (ask: () => Promise<BackupAnswer>) => {
@@ -136,7 +207,7 @@ export function BackupGroup() {
     try {
       setAnswer(await ask());
     } catch (caught) {
-      setAnswer({ ok: false, text: caught instanceof Error ? caught.message : String(caught) });
+      setAnswer({ ok: false, text: asText(caught) });
     } finally {
       setBusy(false);
       await read();
@@ -173,7 +244,7 @@ export function BackupGroup() {
         title={
           view.repository
             ? m.settingsBackupAttachedTo({ name: view.repository.name })
-            : m.settingsBackupTitle()
+            : m.settingsBackupRepository()
         }
         description={view.repository ? status : m.settingsBackupLead()}
         below={
@@ -181,18 +252,15 @@ export function BackupGroup() {
             restoring && <BackupRestore />
           ) : (
             <div style={{ display: "grid", gap: "var(--space-2)" }}>
-              <label htmlFor={field}>
-                {m.settingsBackupRepository()}
-                <Input
-                  id={field}
-                  mono
-                  value={value}
-                  placeholder={m.settingsBackupRepositoryHint()}
-                  autoComplete="off"
-                  spellCheck={false}
-                  onChange={(event) => setValue(event.target.value)}
-                />
-              </label>
+              <label htmlFor={field}>{m.settingsBackupRepositoryHint()}</label>
+              <Input
+                mono
+                id={field}
+                value={value}
+                autoComplete="off"
+                spellCheck={false}
+                onChange={(event) => setValue(event.target.value)}
+              />
               {!view.signedIn && <p>{m.settingsBackupSignInFirst()}</p>}
               {answer?.asks === "public" && (
                 <Button variant="danger" size="sm" onClick={() => void attach(true)}>
@@ -248,16 +316,7 @@ export function BackupGroup() {
           </div>
         }
       />
-      <SettingError
-        error={
-          answer && !answer.ok && answer.asks !== "public"
-            ? answer.text
-            : answer?.asks
-              ? answer.text
-              : null
-        }
-        surface="backup"
-      />
+      {answer && (answer.asks || !answer.ok) && <Said answer={answer} surface="backup" />}
     </section>
   );
 }

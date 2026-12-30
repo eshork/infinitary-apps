@@ -54,6 +54,12 @@ Rien d’autre de votre projet ne les accompagne.
 Désactivez **Génération de vidéos** dans Réglages → **Intelligence** et rien ne part.
 Voir [Génération de vidéos](/fr/subscriptions-and-quota/#video-generation).
 
+## Vos panneaux ne vont dans un dépôt que si vous en rattachez un {#your-panels-go-to-a-repository-only-if-you-attach-one}
+
+Réglages → **Panneaux** → **Sauvegarder vos panneaux** peut copier vos panneaux et leur historique dans un dépôt GitHub de votre choix, ou dans un dépôt privé qu'il crée avec votre connexion GitHub.
+Rien ne quitte votre ordinateur avant d'appuyer sur **Rattacher**, et un dépôt public redemande avant.
+Environ dix minutes après la modification d'un panneau, la copie part vers une branche de ce dépôt nommée d'après votre ordinateur.
+
 ## Vos projets vont là où ils sont hébergés {#your-projects-go-where-they-live}
 
 Un équipier travaille dans une copie de travail de votre projet sur votre ordinateur.

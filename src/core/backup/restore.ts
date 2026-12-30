@@ -5,6 +5,7 @@ import * as m from "@shared/i18n/messages.generated";
 import { isPanel } from "../personal/liveWorkspace";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { INSTALLS_PREFIX } from "./branch";
+import { backupFailure } from "./failure";
 import { PUSH_LIMIT_MS } from "./push";
 import { BackupRefusal } from "./repository";
 
@@ -12,6 +13,10 @@ export type BackupInstall = {
   /** The branch without `refs/heads/`, which a restore names back. */
   branch: string;
   commit: string;
+  /** The computer's name as its branch spells it, without the tag after it. */
+  computer: string;
+  /** A development build's install. */
+  development: boolean;
   /** The head commit's date, in ms. */
   at: number;
   /** The panel folders the branch holds. */
@@ -76,9 +81,7 @@ async function fetchInstalls(
       { timeoutMs: PUSH_LIMIT_MS },
     );
   } catch (caught) {
-    throw new BackupRefusal(
-      m.backupUnreadable({ reason: String((caught as Error).message).split("\n")[0] ?? "" }),
-    );
+    throw new BackupRefusal(backupFailure(caught));
   }
 }
 
@@ -92,9 +95,13 @@ async function readInstalls(scratch: string): Promise<BackupInstall[]> {
   for (const row of rows.split("\n").filter(Boolean)) {
     const [ref = "", commit = "", seconds = "0"] = row.split("\t");
     const files = (await git(scratch, ["ls-tree", "-r", "--name-only", commit])).split("\n");
+    const branch = ref.slice("refs/heads/".length);
+    const [, machine = "", install = ""] = branch.split("/");
     installs.push({
-      branch: ref.slice("refs/heads/".length),
+      branch,
       commit,
+      computer: machine.replace(/-[0-9a-f]{4}$/, ""),
+      development: install.startsWith("dev-"),
       at: Number(seconds) * 1000,
       panels: panelsIn(files.filter(Boolean)),
     });
@@ -114,7 +121,6 @@ export type RestoreResult = {
   restored: string[];
   /** Panels the workspace already has, left exactly as they are. */
   kept: string[];
-  commit?: string;
 };
 
 /**
@@ -155,7 +161,7 @@ export function restorePanels(
         // i18n-exempt: a commit message in the workspace's git history, read by the agents
         `restore ${restored.join(", ")} from a backup`,
       ]);
-      return { restored, kept, commit: await git(dir, ["rev-parse", "HEAD"]) };
+      return { restored, kept };
     });
   });
 }

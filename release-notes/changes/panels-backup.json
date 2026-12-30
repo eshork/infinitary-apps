@@ -7,7 +7,7 @@
       "body": "Settings, Panels now has Back up your panels. Attach a GitHub repository, or create a private one with your GitHub sign-in, and about ten minutes after a panel changes your panels and their history are copied to a branch of that repository. Nothing leaves your computer before you attach one, and a public repository asks again. Restore on the same page, or on the welcome screen, lists the backups in a repository and copies the panels you pick back in one step; each restored panel asks for its permissions again.",
       "area": "settings",
       "noPicture": "Not yet photographed; the live proof of this change takes the pictures.",
-      "noDocsSite": "No docs site page covers panels backup yet; docs/personal-panels.md describes it.",
+      "docsSite": ["panels", "what-leaves-your-computer"],
       "provenance": {
         "origin": "change"
       }

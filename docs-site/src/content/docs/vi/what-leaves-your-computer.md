@@ -54,6 +54,12 @@ Không có gì khác từ dự án của bạn đi kèm.
 Tắt **Tạo video** trong Cài đặt → **Trí tuệ** thì không có gì được gửi đi.
 Xem [Tạo video](/vi/subscriptions-and-quota/#video-generation).
 
+## Các bảng chỉ đi vào kho khi bạn gắn một kho {#your-panels-go-to-a-repository-only-if-you-attach-one}
+
+Cài đặt → **Bảng** → **Sao lưu các bảng của bạn** có thể sao chép các bảng và lịch sử của chúng vào kho GitHub bạn chọn, hoặc kho riêng tư do nó tạo bằng tài khoản GitHub của bạn.
+Không có gì rời khỏi máy trước khi bạn nhấn **Gắn**, và kho công khai sẽ hỏi lại trước.
+Khoảng mười phút sau khi một bảng thay đổi, bản sao đi vào một nhánh của kho đó mang tên máy của bạn.
+
 ## Dự án của bạn đến nơi lưu trữ dự án {#your-projects-go-where-they-live}
 
 Thủy thủ làm việc trong một bản sao làm việc của dự án trên máy tính của bạn.

@@ -12,19 +12,18 @@ import { APP_GIT_IDENTITY, git, gitFolderOf } from "../workspace/git";
 // i18n-exempt: a line in the workspace's own git exclude file, which the agents read and stay English
 const COMMENT = "# Infinitary's own files: written back at every start, never backed up";
 
-/** Adds each path to `.git/info/exclude`; answers whether the file changed. */
-export async function excludePaths(dir: string, paths: readonly string[]): Promise<boolean> {
+/** Adds each path to `.git/info/exclude`. */
+export async function excludePaths(dir: string, paths: readonly string[]): Promise<void> {
   const file = join(await gitFolderOf(dir), "info", "exclude");
   const text = await readFile(file, "utf8").catch(() => "");
   const held = new Set(text.split("\n"));
   // A leading slash anchors the pattern to the workspace's top level.
   const wanted = paths.map((path) => `/${path}`).filter((line) => !held.has(line));
-  if (wanted.length === 0) return false;
+  if (wanted.length === 0) return;
   await mkdir(join(file, ".."), { recursive: true });
   const lead = text === "" || text.endsWith("\n") ? "" : "\n";
   const comment = held.has(COMMENT) ? "" : `${COMMENT}\n`;
   await writeFile(file, `${text}${lead}${comment}${wanted.join("\n")}\n`, "utf8");
-  return true;
 }
 
 /**
@@ -46,21 +45,20 @@ export async function ignoredAmong(dir: string, paths: readonly string[]): Promi
 
 /**
  * Takes `paths` out of the index in one app commit, leaving every file on
- * disk. Answers whether a commit was made. Runs where the workspace's other
+ * disk, committing only when the index differs. Runs where the workspace's other
  * git writes do, since it takes the index lock.
  */
 export async function untrackPaths(
   dir: string,
   paths: readonly string[],
   message: string,
-): Promise<boolean> {
+): Promise<void> {
   await git(dir, ["rm", "-r", "--cached", "--ignore-unmatch", "-q", "--", ...paths]);
   try {
     await git(dir, ["diff", "--cached", "--quiet"]);
-    return false;
+    return;
   } catch {
     // Exit 1: the index differs from HEAD, by the removals made just above.
   }
   await git(dir, [...APP_GIT_IDENTITY, "commit", "-q", "-m", message]);
-  return true;
 }

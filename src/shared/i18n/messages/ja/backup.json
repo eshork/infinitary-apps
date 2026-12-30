@@ -4,14 +4,19 @@
   "backupBadAddress": "owner/name 形式の GitHub リポジトリか、git がプッシュできるアドレスを指定してください。",
   "backupChooseRepository": "先にリポジトリを選んでください。",
   "backupDone": "バックアップしました。",
+  "backupFailed": "バックアップが止まりました。もう一度試すか、リポジトリを確認してください。",
+  "backupMissing": "そのリポジトリが見つかりませんでした。",
+  "backupMoved": "このインストールのブランチが別の場所で変わったため、上書きせずにバックアップを止めました。",
   "backupNoInstall": "そのインストールはもうリポジトリにありません。",
   "backupNoPanel": "そのインストールにパネル {id} はありません。",
   "backupNoRepository": "あなたのサインインで見える {name} というリポジトリは GitHub にありません。",
+  "backupNoRights": "リポジトリがプッシュを拒否しました。サインインに書き込み権限があるか確認してください。",
   "backupNotAttached": "リポジトリが接続されていません。",
   "backupNotInstall": "それはインストールではありません。",
+  "backupPassword": "そのアドレスにはパスワードが含まれています。連携で GitHub にサインインし、owner/name を指定してください。",
   "backupPublic": "{name} は公開です。誰でもあなたのパネルを読めます。それでも接続しますか？",
   "backupRestored": "{panels} を復元しました。",
   "backupRestoredKept": "{panels} を復元しました。{kept} はそのままです。",
   "backupSignInFirst": "先に設定で GitHub にサインインしてください。",
-  "backupUnreadable": "リポジトリを読み取れませんでした: {reason}"
+  "backupTimedOut": "バックアップに時間がかかりすぎて止まりました。"
 }

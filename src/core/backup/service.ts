@@ -13,8 +13,14 @@ import * as m from "@shared/i18n/messages.generated";
 import type { ShareGitHub } from "../listings/shareGitHub";
 import { appManagedPaths } from "../personal/workspace";
 import { excludePaths, untrackPaths } from "../personal/workspaceExclude";
-import { gitFailure } from "../workspace/git";
-import { type InstallKind, installBranch, machineSegment, newInstallId } from "./branch";
+import {
+  type InstallKind,
+  installBranch,
+  machineSegment,
+  machineTag,
+  newInstallId,
+} from "./branch";
+import { backupFailure } from "./failure";
 import { mainCommit, pushCommit, rootCommit } from "./push";
 import type { BackupRecord, BackupRecordFile } from "./record";
 import { BackupRefusal, githubName, plainAddress, type ResolvedRepository } from "./repository";
@@ -22,6 +28,9 @@ import { listInstalls, restorePanels } from "./restore";
 
 /** About ten minutes after a commit the workspace's main goes to the repository. */
 export const BACKUP_DELAY_MS = 10 * 60 * 1000;
+
+// i18n-exempt: the name a new repository gets on GitHub
+const DEFAULT_REPOSITORY_NAME = "infinitary-panels-backup";
 
 export type PanelsBackupOptions = {
   workspaceDir: string;
@@ -53,6 +62,8 @@ export class PanelsBackup {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private pushing = false;
   private again = false;
+  /** A workspace write landed while a push ran, so the push's end sets the timer. */
+  private changedMeanwhile = false;
   private disposed = false;
 
   constructor(private readonly options: PanelsBackupOptions) {}
@@ -75,7 +86,11 @@ export class PanelsBackup {
   /** A workspace write finished: an attached backup pushes about ten minutes on. */
   noteWrite(): void {
     const record = this.options.record.read();
-    if (this.disposed || !record || record.failure || this.timer || this.pushing) return;
+    if (this.disposed || !record || record.failure || this.timer) return;
+    if (this.pushing) {
+      this.changedMeanwhile = true;
+      return;
+    }
     this.timer = setTimeout(() => {
       this.timer = undefined;
       void this.pushNow();
@@ -173,7 +188,7 @@ export class PanelsBackup {
       return { ok: false, text: caught.message, ...(caught.asks ? { asks: caught.asks } : {}) };
     // i18n-exempt: a log line for the person reading logs, which stays English
     this.options.log?.(`panels backup: ${String(caught)}`);
-    return { ok: false, text: gitFailure(caught) };
+    return { ok: false, text: backupFailure(caught) };
   }
 
   private async addressFor(repository: string | undefined): Promise<string> {
@@ -190,7 +205,7 @@ export class PanelsBackup {
     if (ask.how === "create") {
       if (!github) throw new BackupRefusal(m.backupSignInFirst());
       const made = await github.createRepository(
-        ask.name ?? "infinitary-panels-backup",
+        DEFAULT_REPOSITORY_NAME,
         // i18n-exempt: the new repository's description on GitHub, read there by anyone with access
         "A private backup of Infinitary panels",
         { private: true },
@@ -209,6 +224,25 @@ export class PanelsBackup {
     const address = plainAddress(ask.value);
     if (!address) throw new BackupRefusal(m.backupBadAddress());
     return { address, id: address, name: address, private: null };
+  }
+
+  /**
+   * This computer's segment of the branch. It is kept from the first push
+   * and reused while a fresh read of the hardware gives the same tag, so
+   * renaming the computer does not start a branch; another computer's tag
+   * differs, and it starts its own. A failed read keeps what is kept.
+   */
+  private async machine(record: BackupRecord): Promise<string> {
+    const read = await this.options.hardwareId();
+    if (read === null && record.machine) return record.machine;
+    const hardware = read ?? record.machineSalt ?? "";
+    const tag = machineTag(hardware, record.repository.id);
+    if (record.machine?.endsWith(`-${tag}`)) return record.machine;
+    return machineSegment({
+      computerName: this.options.computerName(),
+      hardwareId: hardware,
+      repositoryId: record.repository.id,
+    });
   }
 
   /**
@@ -241,15 +275,9 @@ export class PanelsBackup {
             : { ...fresh, base: root, install: newInstallId(this.options.kind) };
       }
       if (record.lastPush?.commit === commit) return;
-      const hardware = (await this.options.hardwareId()) ?? record.machineSalt ?? "";
-      const branch = installBranch(
-        machineSegment({
-          computerName: this.options.computerName(),
-          hardwareId: hardware,
-          repositoryId: record.repository.id,
-        }),
-        record.install,
-      );
+      const machine = await this.machine(record);
+      record = { ...record, machine };
+      const branch = installBranch(machine, record.install);
       await pushCommit(dir, record.repository.address, commit, branch);
       const { failure: _cleared, ...kept } = record;
       this.options.record.write({
@@ -257,7 +285,7 @@ export class PanelsBackup {
         lastPush: { at: this.options.now(), commit, branch: branch.slice("refs/heads/".length) },
       });
     } catch (caught) {
-      const text = caught instanceof BackupRefusal ? caught.message : gitFailure(caught);
+      const text = backupFailure(caught);
       // i18n-exempt: a log line for the person reading logs, which stays English
       this.options.log?.(`panels backup stopped: ${text}`);
       this.options.record.write({ ...record, failure: { at: this.options.now(), text } });
@@ -267,6 +295,9 @@ export class PanelsBackup {
       if (this.again) {
         this.again = false;
         void this.pushNow();
+      } else if (this.changedMeanwhile) {
+        this.changedMeanwhile = false;
+        this.noteWrite();
       }
     }
   }

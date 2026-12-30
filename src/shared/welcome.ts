@@ -330,7 +330,7 @@ const PRESENTATION_SCRIPT = `<script>
 </script>`;
 
 /** Each starter is a button the frame bridge carries to the message box (`data-inf-draft`). */
-const startersHtml = () => {
+const startersHtml = (restore: boolean) => {
   const firstmate = firstmateStarter();
   return `<p>${m.welcomeStartersLead()}</p>
 <div style="display:flex;flex-wrap:wrap;gap:var(--space-2)">${starters()
@@ -340,21 +340,24 @@ const startersHtml = () => {
     )
     .join("")}</div>
 <div data-welcome-firstmate style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3);padding-top:var(--space-2);border-top:1px solid var(--line-1);color:var(--fg-3);font-size:var(--text-sm)"><span>${firstmate.lead}</span><button type="button" data-inf-draft="${firstmate.words}" data-welcome-starter="firstmate" style="color:var(--fg-2);border-color:var(--line-1)">${firstmate.label}</button></div>
-<div data-welcome-restore style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2);color:var(--fg-3);font-size:var(--text-sm)"><span>${m.welcomeStarterRestoreLead()}</span><button type="button" data-inf-draft="${m.welcomeStarterRestoreWords()}" style="color:var(--fg-2);border-color:var(--line-1)">${m.welcomeStarterRestore()}</button></div>`;
+${restore ? `<div data-welcome-restore style="display:flex;align-items:center;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-2);color:var(--fg-3);font-size:var(--text-sm)"><span>${m.welcomeStarterRestoreLead()}</span><button type="button" data-inf-draft="${m.welcomeStarterRestoreWords()}" style="color:var(--fg-2);border-color:var(--line-1)">${m.welcomeStarterRestore()}</button></div>` : ""}`;
 };
 
 /** The mark a saved welcome body carries, so a window draws it again in its own language. */
 export const WELCOME_BODY_MARK = 'data-inf-app-body="welcome"';
 
-/** The welcome's body in the process's language. */
-export function welcomeBody(): string {
+/**
+ * The welcome's body in the process's language. Its restore line is for an
+ * install with no panels, so a window that knows it has some leaves it out.
+ */
+export function welcomeBody(options: { restore?: boolean } = {}): string {
   return `<figure ${WELCOME_BODY_MARK} aria-label="${m.welcomeFigure()}" style="margin:0 0 var(--space-3)">
 ${picture()}
 ${steps()}
 ${PRESENTATION_SCRIPT}
 ${STAGE_PART}
 </figure>
-${startersHtml()}`;
+${startersHtml(options.restore ?? false)}`;
 }
 
 /** The body the record keeps: the English one, which a window words again (`appBodyOf`). */
@@ -367,8 +370,8 @@ export const WELCOME_NOTE = { title: WELCOME_TITLE, body: WELCOME_BODY };
  * A saved card body the app wrote itself, worded again in the process's
  * language, or undefined for any other body. Only the welcome is one.
  */
-export function appBodyOf(saved: string): string | undefined {
-  return saved.includes(WELCOME_BODY_MARK) ? welcomeBody() : undefined;
+export function appBodyOf(saved: string, restore = false): string | undefined {
+  return saved.includes(WELCOME_BODY_MARK) ? welcomeBody({ restore }) : undefined;
 }
 
 /**

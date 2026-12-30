@@ -54,6 +54,12 @@ Nothing else from your project goes with them.
 Turn **Video generation** off in Settings → **Intelligence** and nothing goes.
 See [Video generation](/subscriptions-and-quota/#video-generation).
 
+## Your panels go to a repository only if you attach one
+
+Settings → **Panels** → **Back up your panels** can copy your panels and their history to a GitHub repository you choose, or to a private one it creates with your GitHub sign-in.
+Nothing leaves your computer before you press **Attach**, and a public repository asks you again first.
+About ten minutes after a panel changes, the copy goes to a branch of that repository named for your computer.
+
 ## Your projects go where they live
 
 A crewmate works in a working copy of your project on your computer.

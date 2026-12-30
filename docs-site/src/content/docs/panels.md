@@ -193,6 +193,14 @@ When a newer version asks to read or do more, the version you added keeps showin
 Press the dot, then **Allow**, to see the new card; **Add it** shows the newer version.
 Removing the repository from Infinitary takes its panels away with their saved data.
 
+## Back up your panels
+
+**Settings**, **Panels**, **Back up your panels** copies your panels and their history to a GitHub repository, so a lost computer does not lose them.
+Choose one of your repositories, or create a private one with your GitHub sign-in; a public repository asks again first.
+Nothing is sent before you press **Attach**.
+Each install keeps its own branch in the repository, so two computers never overwrite each other.
+**Restore** lists the installs a repository holds with their panels; pick the panels to copy back, and a panel you already have stays as it is.
+
 ## Turn your panels off
 
 **Settings**, **General**, **Your panels** turns off every panel your first mate built for you at once, panels from your projects included.

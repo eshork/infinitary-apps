@@ -4,14 +4,19 @@
   "backupBadAddress": "Give a GitHub repository as owner/name, or an address git can push to.",
   "backupChooseRepository": "Choose a repository first.",
   "backupDone": "Backed up.",
+  "backupFailed": "The backup stopped. Try again, or check the repository.",
+  "backupMissing": "That repository could not be found.",
+  "backupMoved": "This install's branch changed somewhere else, so the backup stopped instead of overwriting it.",
   "backupNoInstall": "That install is no longer in the repository.",
   "backupNoPanel": "That install holds no panel {id}.",
   "backupNoRepository": "GitHub shows no repository {name} for your sign-in.",
+  "backupNoRights": "The repository refused the push. Check that your sign-in can write to it.",
   "backupNotAttached": "No repository is attached.",
   "backupNotInstall": "That is not an install.",
+  "backupPassword": "That address carries a password. Sign in to GitHub in Integrations and give owner/name instead.",
   "backupPublic": "{name} is public: anyone could read your panels. Attach it anyway?",
   "backupRestored": "Restored {panels}.",
   "backupRestoredKept": "Restored {panels}. {kept} stayed as it was.",
   "backupSignInFirst": "Sign in to GitHub in Settings first.",
-  "backupUnreadable": "The repository could not be read: {reason}"
+  "backupTimedOut": "The backup took too long and stopped."
 }

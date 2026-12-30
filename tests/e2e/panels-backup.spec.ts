@@ -50,8 +50,13 @@ test("backs up the panels, then restores them where there are none", async () =>
   } finally {
     await first.close();
   }
-  expect(git(remote, "for-each-ref", "--format=%(refname)", "refs/heads/installs")).toMatch(
-    /^refs\/heads\/installs\/[^/]+\/(live|dev)[0-9a-f]{4}$/,
+  const branch = git(remote, "for-each-ref", "--format=%(refname)", "refs/heads/installs");
+  expect(branch).toMatch(/^refs\/heads\/installs\/[^/]+\/(live|dev)-[0-9a-f]{4}$/);
+  // The app's own files stay out of what is backed up.
+  const files = git(remote, "ls-tree", "-r", "--name-only", branch).split("\n");
+  expect(files).toContain("open-items/panel.tsx");
+  expect(files.filter((file) => file === "AGENTS.md" || file.startsWith(".claude/skills"))).toEqual(
+    [],
   );
 
   const wiped = scratchDir("infinitary-e2e-backup-wiped-");
