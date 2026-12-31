@@ -201,14 +201,14 @@ export async function startGitHubStub(
   const accounts = new Map<string, StubAccount>();
   const limits = appLimits();
   const signedRequests: { request: string; token: string }[] = [];
-  const listed = (list: { fullName: string; private?: boolean; push?: boolean; updatedAt?: string }[]) =>
+  const listed = (list: { fullName: string; private?: boolean; updatedAt?: string }[]) =>
     list.map((project) => ({
       full_name: project.fullName,
       clone_url: `https://${webHost}/${project.fullName}.git`,
       html_url: `https://${webHost}/${project.fullName}`,
       updated_at: project.updatedAt ?? null,
       private: project.private === true,
-      permissions: { push: project.push ?? true },
+      permissions: { push: true },
     }));
   let headOf: ((branch: string) => string) | null = null;
   let onMergeRequest: () => void = () => {};
