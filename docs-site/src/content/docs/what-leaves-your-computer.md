@@ -54,12 +54,6 @@ Nothing else from your project goes with them.
 Turn **Video generation** off in Settings → **Intelligence** and nothing goes.
 See [Video generation](/subscriptions-and-quota/#video-generation).
 
-## Your panels go to a repository only if you attach one
-
-Settings → **Panels** → **Back up your panels** can copy your panels and their history to a GitHub repository you choose, or to a private one it creates with your GitHub sign-in.
-Nothing leaves your computer before you press **Attach**, and a public repository asks you again first.
-About ten minutes after a panel changes, the copy goes to a branch of that repository named for your computer.
-
 ## Code in a cloud sandbox
 
 When you let a project's commands run in a cloud sandbox, its code, the task's files and the commands go to the provider you allowed: E2B, boat.dev or Agent37.

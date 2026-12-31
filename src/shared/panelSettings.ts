@@ -115,8 +115,6 @@ export const PANEL_SETTINGS: Record<ActionName, PanelSetting> = {
   "show-task": { unreadable: "act" },
   "show-settings": { unreadable: "act" },
   "secrets-page": { unreadable: "act" },
-  "backup-repository": { unreadable: "names" },
-  "backup-restore": { unreadable: "names" },
   "show-whats-new": { unreadable: "home" },
   direction: { unreadable: "names" },
   "start-at-login": { unreadable: "home" },

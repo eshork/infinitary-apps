@@ -54,12 +54,6 @@ Codex나 Claude로 하는 검색은 내 요금제를 통해 OpenAI나 Anthropic�
 설정 → **지능**에서 **동영상 생성**을 끄면 아무것도 가지 않아요.
 [동영상 생성](/ko/subscriptions-and-quota/#video-generation)을 보세요.
 
-## 저장소를 연결해야만 패널이 저장소로 갑니다 {#your-panels-go-to-a-repository-only-if-you-attach-one}
-
-설정 → **패널** → **패널 백업**은 패널과 그 기록을 내가 고른 GitHub 저장소나 GitHub 로그인으로 만든 비공개 저장소에 복사할 수 있습니다.
-**연결**을 누르기 전에는 아무것도 컴퓨터를 떠나지 않으며, 공개 저장소는 먼저 한 번 더 묻습니다.
-패널이 바뀌고 약 10분 뒤에 복사본이 그 저장소의, 컴퓨터 이름이 붙은 브랜치로 갑니다.
-
 ## 클라우드 샌드박스의 코드 {#code-in-a-cloud-sandbox}
 
 프로젝트의 명령을 클라우드 샌드박스에서 실행하면 그 코드와 작업의 파일, 명령이 내가 허용한 제공자인 E2B, boat.dev 또는 Agent37로 가요.

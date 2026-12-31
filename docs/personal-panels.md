@@ -951,19 +951,10 @@ A withdrawal only pauses, never changing a file, and a paused item serves nothin
 
 ## Backing up your panels
 
-Settings → Panels → Backup copies the panels workspace to a repository the captain chooses.
-Nothing leaves the computer, and nothing in the workspace changes, before their Attach click.
-They attach an existing repository (`owner/name` or an address git can push to) or create a private one with the app's GitHub sign-in; a public repository asks again.
-The catalog lines `backup-repository` and `backup-restore` each propose a host card that carries Attach or Restore itself:
-the Attach card takes `create` or an `owner/name`,
-refuses an address that carries a password and one where a repository is attached already,
-and says why when a press fails (a public repository is chosen in the Settings row,
-which asks first);
-the Restore card names the repository and the install it restores and lists the other installs that have panels (this install's own branch is left out), with their computer,
-date and panels.
-The listing is read before the card is drawn and again before the press; a card whose listing the app no longer holds asks for the card again.
-The welcome screen's "Backed up your panels before?" line, drawn only on an install with no panels, asks the first mate for that Restore card.
-Settings, Panels lists the repositories the app's GitHub sign-in can push to beside the typed name.
+The backup copies the panels workspace to a repository the captain chooses, through the requests `inf:backup:attach`, `inf:backup:restore` and their companions (`src/shared/channels/backup.ts`).
+Nothing leaves the computer, and nothing in the workspace changes, before an attach request.
+It takes an existing repository (`owner/name` or an address git can push to) or creates a private one with the app's GitHub sign-in; a public repository asks again.
+Settings, the first mate's catalog lines and the welcome screen reach these requests in a later change.
 
 **The branch.**
 Each install pushes to its own `refs/heads/installs/<machine>/<install>`.
@@ -977,9 +968,9 @@ A workspace reseeded to a different root commit starts a new install id, since i
 **One way to push.**
 About ten minutes after a commit, and once on attach, the app pushes main's commit id to the branch by address through the git endpoint with a one-operation key.
 It writes no remote and no local ref and never forces.
-A refusal stops the backup and Settings says why; Try again runs it once more.
-Choose another repository shows the field again and attaches the new one under the same install id,
-and Stop backing up forgets the attached repository and its timer (`inf:backup:stop`);
+A refusal stops the backup and the view says why; `inf:backup:retry` runs it once more.
+Attaching another repository keeps the same install id,
+and `inf:backup:stop` forgets the attached repository and its timer (`inf:backup:stop`);
 a push already running ends without writing its result back,
 and what the repository holds stays there.
 Stopping leaves the app's own files untracked in the workspace.

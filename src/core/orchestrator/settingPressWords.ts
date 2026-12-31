@@ -12,8 +12,6 @@ import { type Said, said } from "@shared/i18n/said";
 import type { KeptJobView } from "@shared/keptJobs";
 import type { SettingPressAction } from "@shared/settingPress";
 import { runsForAnotherFirstmate } from "@shared/sshConnection";
-import { BackupRefusal, refusePassword } from "../backup/repository";
-import type { BackupInstall } from "../backup/restore";
 
 /**
  * What the home reads to write a setting's card and to check its press. Every
@@ -32,19 +30,6 @@ export type SettingFacts = {
     waiting: (computerId: string | null) => number;
   };
   keptJobs: () => readonly KeptJobView[];
-  /** The panels backup; nothing before the services bind it. */
-  backup: () => BackupFacts | undefined;
-};
-
-/** What the backup's cards read of the home: the attach, the sign-in and the installs the last ask listed. */
-export type BackupFacts = {
-  attached: () => boolean;
-  signedIn: () => boolean;
-  /** The installs the last Restore ask listed for that repository (undefined: the attached one), newest first. */
-  installsSeen: (repository: string | undefined) => readonly BackupInstall[] | undefined;
-  /** The attached repository's name. */
-  repositoryName: () => string | undefined;
-  defaultName: string;
 };
 
 /** A setting the home would refuse to change, with the words that say why. */
@@ -238,84 +223,6 @@ function forgetOffer(facts: SettingFacts, value: Record<string, unknown>): Setti
   });
 }
 
-function backupOf(facts: SettingFacts): BackupFacts {
-  return facts.backup() ?? refuse(said("backupNotAttached"));
-}
-
-/** An address with a password never reaches a card, which windows and phones keep. */
-function keepPasswordOff(address: string): void {
-  try {
-    refusePassword(address);
-  } catch (error) {
-    if (error instanceof BackupRefusal) refuse(said("backupPassword"));
-    throw error;
-  }
-}
-
-function attachOffer(facts: SettingFacts, value: Record<string, unknown>): SettingOffer {
-  const backup = backupOf(facts);
-  if (backup.attached()) refuse(said("backupAlreadyAttached"));
-  if (value.how === "create") {
-    if (!backup.signedIn()) refuse(said("backupSignInFirst"));
-    return offer("app-backup-repository", value, {
-      title: said("settingsBackupTitle"),
-      paragraphs: [
-        said("settingsBackupLead"),
-        said("backupCardCreate", { name: backup.defaultName }),
-      ],
-      label: said("settingsBackupAttach"),
-      danger: false,
-    });
-  }
-  const name = String(value.value);
-  keepPasswordOff(name);
-  return offer("app-backup-repository", value, {
-    title: said("settingsBackupTitle"),
-    paragraphs: [said("settingsBackupLead"), said("backupCardAttachTo", { name })],
-    label: said("settingsBackupAttach"),
-    danger: false,
-  });
-}
-
-/** The install a Restore card restores: the one named, else the newest. */
-export function installOf(
-  installs: readonly BackupInstall[],
-  branch: unknown,
-): BackupInstall | undefined {
-  return typeof branch === "string" ? installs.find((each) => each.branch === branch) : installs[0];
-}
-
-function restoreOffer(facts: SettingFacts, value: Record<string, unknown>): SettingOffer {
-  const backup = backupOf(facts);
-  const from = typeof value.repository === "string" ? value.repository : undefined;
-  if (from) keepPasswordOff(from);
-  const installs = backup.installsSeen(from) ?? refuse(said("backupAskAgain"));
-  if (installs.length === 0) refuse(said("settingsBackupNoInstalls"));
-  const target = installOf(installs, value.install) ?? refuse(said("backupNoInstall"));
-  const lines = installs.map((each) =>
-    said(each.development ? "backupCardInstallDev" : "backupCardInstall", {
-      computer: each.computer,
-      when: { time: each.at },
-      panels: each.panels.join(", "),
-    }),
-  );
-  return offer("app-backup-restore", value, {
-    title: said("settingsBackupRestoreGo"),
-    paragraphs: [
-      said("backupCardRestoreFrom", {
-        computer: target.computer,
-        when: { time: target.at },
-        repository: from ?? backup.repositoryName() ?? "",
-      }),
-      ...lines,
-      said("backupCardRestoreLead"),
-    ],
-    label: said("settingsBackupRestoreGo"),
-    danger: false,
-    holds: [target.branch, target.commit, target.panels],
-  });
-}
-
 /**
  * A setting's card as the home's facts stand now, or `SettingRefused` where
  * Settings would refuse the change. The one owner of these cards' words,
@@ -336,9 +243,5 @@ export function settingOffer(
       return copyOffer(facts, value);
     case "kept-job-forget":
       return forgetOffer(facts, value);
-    case "backup-repository":
-      return attachOffer(facts, value);
-    case "backup-restore":
-      return restoreOffer(facts, value);
   }
 }

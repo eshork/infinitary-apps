@@ -104,12 +104,6 @@ const FONT_TITLES = {
  */
 export const SETTINGS_PLACES: readonly SettingsPlace[] = [
   {
-    section: "panels",
-    item: "panels-backup",
-    title: m.settingsBackupTitle,
-    drawnOn: "home-settings",
-  },
-  {
     section: "general",
     item: "stop-command",
     title: m.settingsCommandStopTitle,

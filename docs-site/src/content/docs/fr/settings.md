@@ -40,7 +40,6 @@ Des mots comme boîte de réception, thème ou dépenses trouvent le réglage m�
 | **Communauté** | Les procédures et panneaux que les gens partagent, et le projet sur GitHub, Discord et X | [Ci-dessous](#community) |
 
 Sur un ordinateur qui pilote votre second depuis ailleurs, Apparence, Clavier et Panneaux appartiennent à cet ordinateur, et les autres sections à l’ordinateur où vit votre second.
-Seul **Sauvegarder vos panneaux**, dans Panneaux, agit sur l’ordinateur où vit votre second.
 Voir [Vos autres ordinateurs](/fr/your-other-computers/).
 
 ## Général {#general}

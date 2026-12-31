@@ -54,12 +54,6 @@ Nada más de tu proyecto va con ellas.
 Desactiva **Generación de vídeos** en Ajustes → **Inteligencia** y no sale nada.
 Consulta [Generación de vídeos](/es/subscriptions-and-quota/#video-generation).
 
-## Tus paneles solo van a un repositorio si asocias uno {#your-panels-go-to-a-repository-only-if-you-attach-one}
-
-Ajustes → **Paneles** → **Haz copia de tus paneles** puede copiar tus paneles y su historial en un repositorio de GitHub que elijas, o en uno privado que crea con tu inicio de sesión de GitHub.
-Nada sale de tu ordenador antes de pulsar **Asociar**, y un repositorio público pregunta otra vez antes.
-Unos diez minutos después de que cambie un panel, la copia va a una rama de ese repositorio con el nombre de tu ordenador.
-
 ## El código en un sandbox en la nube {#code-in-a-cloud-sandbox}
 
 Cuando dejas que los comandos de un proyecto se ejecuten en un sandbox en la nube, su código, los archivos de la tarea y los comandos van al proveedor que permitiste: E2B, boat.dev o Agent37.

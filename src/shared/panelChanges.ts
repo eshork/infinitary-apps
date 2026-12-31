@@ -202,14 +202,6 @@ export const PANEL_CHANGES = {
   "keep-home": ["other-computer", "Chooses which of two first mates keeps the record"],
   "kept-job-forget": ["destructive", "Forgets a kept job whose remove did not finish"],
   "secrets-page": ["credential", "Secrets stay in Settings → Secrets"],
-  "backup-repository": [
-    "other-computer",
-    "Attaching a repository sends the panels off this computer, so only the captain's click does it",
-  ],
-  "backup-restore": [
-    "destructive",
-    "Restore writes panels into the workspace, so only the captain's click does it",
-  ],
   "show-task": ["crew-only", "A panel opens a task's record through its own pointing"],
   "show-settings": ["crew-only", "A panel opens Settings through its own pointing"],
   "update-channel": true,

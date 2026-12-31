@@ -152,15 +152,6 @@ describe("approved welcome document", () => {
     expect(starters.filter(drawn)).toHaveLength(4);
   });
 
-  // The Restore line shows only on an install with no panels of its own.
-  it("draws the restore line only for an install with no panels", () => {
-    const body = WELCOME_NOTE.body;
-    expect(appBodyOf(body)).not.toContain("data-welcome-restore");
-    const drawn = appBodyOf(body, true) ?? "";
-    expect(drawn).toContain("data-welcome-restore");
-    expect(drawn).toContain('data-inf-draft="Restore my panels from my backup"');
-  });
-
   it("keeps the legacy welcome note shape for saved welcome card tests, without a dead answer field", () => {
     expect(WELCOME_NOTE.title).toBe("How we work");
     expect(WELCOME_NOTE.body).toContain('data-inf-app-body="welcome"');

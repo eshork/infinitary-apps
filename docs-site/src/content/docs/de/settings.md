@@ -40,7 +40,6 @@ Wörter wie Posteingang, Design oder Ausgaben finden die Einstellung, auch wenn 
 | **Community** | Leitfäden und Panels, die andere teilen, und das Projekt auf GitHub, Discord und X | [Unten](#community) |
 
 Auf einem Computer, der deinen ersten Offizier von anderswo steuert, gehören Erscheinungsbild, Tastatur und Panels zu diesem Computer, die anderen Bereiche zu dem Computer, auf dem dein erster Offizier lebt.
-Nur **Deine Panels sichern** in Panels wirkt auf den Computer, auf dem dein erster Offizier lebt.
 Siehe [Deine anderen Computer](/de/your-other-computers/).
 
 ## Allgemein {#general}

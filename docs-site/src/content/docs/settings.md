@@ -40,7 +40,6 @@ Words such as inbox, theme or spending find the setting even where its name lack
 | **Community** | Runbooks and panels people share, and the project on GitHub, Discord and X | [Below](#community) |
 
 On a computer that controls your first mate from elsewhere, Appearance, Keyboard and Panels belong to that computer, and the other sections to the computer where your first mate lives.
-Only **Back up your panels** in Panels acts on the computer where your first mate lives.
 See [Your other computers](/your-other-computers/).
 
 ## General

@@ -1,16 +1,8 @@
 {
-  "entries": [
+  "exclusions": [
     {
-      "id": "panels-backup",
-      "kind": "feature",
-      "title": "Back up your panels to a repository you choose",
-      "body": "Settings, Panels now has Back up your panels. Attach a GitHub repository, or create a private one with your GitHub sign-in, and about ten minutes after a panel changes your panels and their history are copied to a branch of that repository. Nothing leaves your computer before you attach one, and a public repository asks again. Restore on the same page, or on the welcome screen, lists the backups in a repository and copies the panels you pick back in one step. Restore reads only your attached repository or one you can push to; restored panels run as your own do.",
-      "area": "settings",
-      "noPicture": "Not yet photographed; the live proof of this change takes the pictures.",
-      "docsSite": ["panels", "settings", "what-leaves-your-computer"],
-      "provenance": {
-        "origin": "change"
-      }
+      "id": "panels-backup-engine",
+      "reason": "The first part of the panels backup adds the requests that attach a repository, push the panels and restore them, and nothing a person can see or press yet; Settings, the first mate's catalog lines and the welcome line follow in a later change that carries the release note."
     }
   ]
 }

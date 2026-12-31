@@ -193,14 +193,6 @@ Khi một phiên bản mới hơn muốn đọc hoặc làm nhiều hơn, phiên
 Nhấn vào chấm, rồi **Cho phép**, để xem thẻ mới; **Thêm** sẽ hiển thị phiên bản mới hơn.
 Gỡ kho lưu trữ khỏi Infinitary sẽ lấy đi các bảng của nó cùng dữ liệu đã lưu của chúng.
 
-## Sao lưu các bảng của bạn {#back-up-your-panels}
-
-**Cài đặt**, **Bảng**, **Sao lưu các bảng của bạn** sao chép các bảng và lịch sử của chúng vào một kho GitHub, để mất máy không làm mất bảng.
-Chọn một kho của bạn, hoặc tạo kho riêng tư bằng tài khoản GitHub; kho công khai sẽ hỏi lại trước.
-Không có gì được gửi trước khi bạn nhấn **Gắn**.
-Mỗi bản cài đặt có nhánh riêng trong kho, nên hai máy không bao giờ ghi đè nhau.
-**Khôi phục** liệt kê các bản cài đặt của một kho cùng các bảng của chúng; chọn các bảng cần sao chép về, và bảng bạn đã có được giữ nguyên.
-
 ## Tắt các bảng của bạn {#turn-your-panels-off}
 
 **Cài đặt**, **Chung**, **Bảng của bạn** tắt cùng lúc mọi bảng mà thuyền phó đã xây dựng cho bạn, kể cả các bảng từ các dự án của bạn.

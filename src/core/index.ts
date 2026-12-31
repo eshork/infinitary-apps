@@ -368,7 +368,6 @@ export async function startCore(given: HostCapabilities, options: CoreOptions = 
   services.projectSetups.bindDispatch(pressed);
   services.projectChanges.bindDispatch(pressed);
   services.settingPress.bindDispatch(pressed, () => standbys !== undefined && !remoteOff());
-  services.settingPress.bindBackup(services.backup);
   // Each project's address is read against git in the background, so a
   // folder or a git that does not answer never keeps the door shut: a run
   // opens its door only once this returns (INF-4622).

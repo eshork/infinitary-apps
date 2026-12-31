@@ -193,14 +193,6 @@ Quando uma versão mais nova pede para ler ou fazer mais, a versão que você ad
 Pressione o ponto e depois **Permitir** para ver o novo cartão; **Adicionar** mostra a versão mais nova.
 Remover o repositório do Infinitary leva os painéis dele embora junto com os dados salvos.
 
-## Faça backup dos seus painéis {#back-up-your-panels}
-
-**Ajustes**, **Painéis**, **Faça backup dos seus painéis** copia seus painéis e o histórico deles para um repositório do GitHub, para que perder um computador não os perca.
-Escolha um dos seus repositórios ou crie um privado com o seu login do GitHub; um repositório público pergunta de novo antes.
-Nada é enviado antes de você tocar em **Conectar**.
-Cada instalação tem sua própria ramificação no repositório, então dois computadores nunca se sobrescrevem.
-**Restaurar** lista as instalações de um repositório com os painéis delas; escolha os painéis a copiar de volta, e um painel que você já tem continua como está.
-
 ## Desativar seus painéis {#turn-your-panels-off}
 
 **Ajustes**, **Geral**, **Seus painéis** desativa de uma vez todos os painéis que seu imediato criou para você, incluindo os painéis dos seus projetos.

@@ -11,8 +11,6 @@ export const SETTING_PRESS_ACTIONS = [
   "device-scheduler",
   "standby-keep",
   "kept-job-forget",
-  "backup-repository",
-  "backup-restore",
 ] as const;
 export type SettingPressAction = (typeof SETTING_PRESS_ACTIONS)[number];
 

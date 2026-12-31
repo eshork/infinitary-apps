@@ -54,12 +54,6 @@ Không có gì khác từ dự án của bạn đi kèm.
 Tắt **Tạo video** trong Cài đặt → **Trí tuệ** thì không có gì được gửi đi.
 Xem [Tạo video](/vi/subscriptions-and-quota/#video-generation).
 
-## Các bảng chỉ đi vào kho khi bạn gắn một kho {#your-panels-go-to-a-repository-only-if-you-attach-one}
-
-Cài đặt → **Bảng** → **Sao lưu các bảng của bạn** có thể sao chép các bảng và lịch sử của chúng vào kho GitHub bạn chọn, hoặc kho riêng tư do nó tạo bằng tài khoản GitHub của bạn.
-Không có gì rời khỏi máy trước khi bạn nhấn **Gắn**, và kho công khai sẽ hỏi lại trước.
-Khoảng mười phút sau khi một bảng thay đổi, bản sao đi vào một nhánh của kho đó mang tên máy của bạn.
-
 ## Mã trong sandbox đám mây {#code-in-a-cloud-sandbox}
 
 Khi bạn để các lệnh của một dự án chạy trong sandbox đám mây, mã của dự án, các tệp của tác vụ và các lệnh đến nhà cung cấp bạn đã cho phép: E2B, boat.dev hoặc Agent37.

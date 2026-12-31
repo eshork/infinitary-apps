@@ -40,7 +40,6 @@ Palabras como bandeja, tema o gasto encuentran el ajuste aunque su nombre no las
 | **Comunidad** | Manuales y paneles que comparte la gente, y el proyecto en GitHub, Discord y X | [Abajo](#community) |
 
 En una computadora que controla a tu primer oficial desde otro lugar, Apariencia, Teclado y Paneles pertenecen a esa computadora, y las demás secciones a la computadora donde vive tu primer oficial.
-Solo **Haz copia de tus paneles**, en Paneles, actúa sobre la computadora donde vive tu primer oficial.
 Consulta [Tus otras computadoras](/es/your-other-computers/).
 
 ## General {#general}

@@ -54,12 +54,6 @@ Infinitary 仍会显示 Claude 工作的费用：Claude Code 只把它报告给�
 在设置 → **智能** 中关闭 **视频生成**，就不会发送任何内容。
 请参阅[视频生成](/zh-hans/subscriptions-and-quota/#video-generation)。
 
-## 只有关联了仓库，你的面板才会送到仓库 {#your-panels-go-to-a-repository-only-if-you-attach-one}
-
-设置 → **面板** → **备份你的面板**可以把你的面板及其历史复制到你选择的 GitHub 仓库，或复制到它用你的 GitHub 登录创建的私有仓库。
-在你点按**关联**之前，任何内容都不会离开你的电脑，公开仓库会先再问一次。
-面板更改后约十分钟，副本会发送到该仓库中以你的电脑命名的分支。
-
 ## 云沙盒中的代码 {#code-in-a-cloud-sandbox}
 
 让项目的命令在云沙盒中运行时，项目的代码、任务的文件和命令会发送到你允许的服务商：E2B、boat.dev 或 Agent37。

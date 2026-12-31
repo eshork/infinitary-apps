@@ -193,14 +193,6 @@ Cuando una versión más nueva pide leer o hacer más, la versión que agregaste
 Pulsa el punto y luego **Permitir** para ver la nueva tarjeta; **Agregar** muestra la versión más nueva.
 Quitar el repositorio de Infinitary se lleva sus paneles con sus datos guardados.
 
-## Haz copia de tus paneles {#back-up-your-panels}
-
-**Ajustes**, **Paneles**, **Haz copia de tus paneles** copia tus paneles y su historial en un repositorio de GitHub, para que perder un ordenador no los pierda.
-Elige uno de tus repositorios o crea uno privado con tu inicio de sesión de GitHub; un repositorio público pregunta otra vez antes.
-No se envía nada antes de pulsar **Asociar**.
-Cada instalación tiene su propia rama en el repositorio, así que dos ordenadores nunca se sobrescriben.
-**Restaurar** lista las instalaciones de un repositorio con sus paneles; elige los paneles que copiar de vuelta, y un panel que ya tienes se queda como está.
-
 ## Desactivar tus paneles {#turn-your-panels-off}
 
 **Configuración**, **General**, **Tus paneles** desactiva de una vez todos los paneles que tu primer oficial construyó para ti, incluidos los paneles de tus proyectos.

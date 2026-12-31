@@ -40,7 +40,6 @@ Palavras como caixa de entrada, tema ou gastos encontram o ajuste mesmo quando o
 | **Comunidade** | Manuais e painéis que as pessoas compartilham, e o projeto no GitHub, no Discord e no X | [Abaixo](#community) |
 
 Em um computador que controla seu imediato de outro lugar, Aparência, Teclado e Painéis pertencem a esse computador, e as outras seções ao computador em que seu imediato vive.
-Apenas **Faça backup dos seus painéis**, em Painéis, age sobre o computador em que seu imediato vive.
 Veja [Seus outros computadores](/pt-br/your-other-computers/).
 
 ## Geral {#general}

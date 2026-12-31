@@ -35,7 +35,6 @@ import {
   useMemo,
   useRef,
   useState,
-  useSyncExternalStore,
 } from "react";
 import { themeFrameStyle } from "../app/colorTheme";
 import { available } from "../app/focusRecovery";
@@ -45,7 +44,6 @@ import { Button } from "../design";
 import type { ViewerLog } from "../design/cards/LogReader";
 import type { ViewerDemo } from "../design/cards/PictureViewer";
 import { focusWithRing } from "../design/focus";
-import { createPanelSlot } from "../plugins/createPanelSlotStore";
 import { useFrameController } from "../plugins/frames/FrameMount";
 import { windowGesture } from "../plugins/frames/frameActivation";
 import type {
@@ -572,16 +570,10 @@ export function HtmlCardBody({ inset: chrome, lead, trail, ...saved }: BodyProps
 function useWordedBody(
   saved: Omit<BodyProps, "inset" | "lead" | "trail">,
 ): Omit<BodyProps, "inset" | "lead" | "trail"> {
-  const { ownPanel } = useSyncExternalStore(
-    createPanelSlot.subscribe,
-    createPanelSlot.facts,
-    createPanelSlot.facts,
-  );
-  const noPanels = ownPanel === false;
   const worded = useMemo(() => {
-    const app = appBodyOf(saved.body, noPanels);
+    const app = appBodyOf(saved.body);
     return app === undefined ? wordSaidBody(saved.body) : { body: app, at: () => 0 };
-  }, [saved.body, noPanels]);
+  }, [saved.body]);
   if (worded.body === saved.body) return saved;
   return {
     ...saved,

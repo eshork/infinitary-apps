@@ -30,9 +30,6 @@
   "welcomeStarterFolderWords": "次のフォルダで作業してください：",
   "welcomeStarterNew": "新しいプロジェクトを始める",
   "welcomeStarterNewWords": "次の名前で新しいプロジェクトを始めてください：",
-  "welcomeStarterRestore": "復元する",
-  "welcomeStarterRestoreLead": "以前パネルをバックアップしましたか？",
-  "welcomeStarterRestoreWords": "バックアップからパネルを復元して",
   "welcomeStartersLead": "始めるには、どれかを押して文を完成させてください：",
   "welcomeTasks": "依頼ごとに、ここに記録が作られます。",
   "welcomeTitle": "私たちの進め方"
