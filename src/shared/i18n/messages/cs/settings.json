@@ -8,10 +8,10 @@
   },
   "settingsAccountsWaiting": {
     "plural": "count",
-    "one": "{accounts} · {count} potřebuje přihlášení",
-    "few": "{accounts} · {count} potřebují přihlášení",
-    "many": "{accounts} · {count} potřebuje přihlášení",
-    "other": "{accounts} · {count} potřebuje přihlášení"
+    "one": "{accounts}\u2003{count} potřebuje přihlášení",
+    "few": "{accounts}\u2003{count} potřebují přihlášení",
+    "many": "{accounts}\u2003{count} potřebuje přihlášení",
+    "other": "{accounts}\u2003{count} potřebuje přihlášení"
   },
   "settingsAddProjectAccount": "Účet",
   "settingsAddProjectAccountAutomatic": "Ten, který ho může otevřít",
@@ -1058,10 +1058,10 @@
   "settingsDevicesStandbyAwayNone": "Zatím bez kopie",
   "settingsDevicesStandbyCatchingUp": {
     "plural": "count",
-    "one": "Kopie dohání · {count} změna",
-    "few": "Kopie dohání · {count} změny",
-    "many": "Kopie dohání · {count} změny",
-    "other": "Kopie dohání · {count} změn"
+    "one": "Kopie dohání\u2003{count} změna",
+    "few": "Kopie dohání\u2003{count} změny",
+    "many": "Kopie dohání\u2003{count} změny",
+    "other": "Kopie dohání\u2003{count} změn"
   },
   "settingsDevicesStandbyClose": "Zavřít",
   "settingsDevicesStandbyCopying": "Pořizuje se úplná kopie vašeho prvního důstojníka",
@@ -2108,10 +2108,10 @@
   "settingsPhoneAutomationLead": "Zprávy, které váš první důstojník dostává podle rozvrhu.",
   "settingsPhoneAutomationPaused": {
     "plural": "count",
-    "one": "{active} · {count} pozastavená",
-    "few": "{active} · {count} pozastavené",
-    "many": "{active} · {count} pozastavené",
-    "other": "{active} · {count} pozastavených"
+    "one": "{active}\u2003{count} pozastavená",
+    "few": "{active}\u2003{count} pozastavené",
+    "many": "{active}\u2003{count} pozastavené",
+    "other": "{active}\u2003{count} pozastavených"
   },
   "settingsPhoneAutomationUnreadable": "{summary}, nelze načíst",
   "settingsPhoneAutomationsThere": "Chcete-li automatizaci vytvořit, změnit nebo smazat, otevřete na počítači {home} Nastavení → Automatizace.",
@@ -2132,10 +2132,10 @@
   "settingsPhoneRunbooksLead": "Návody, kterými se řídí váš první důstojník a posádka. Když některý vypnete, pracují bez něj.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
-    "one": "{on} · {count} vypnutý",
-    "few": "{on} · {count} vypnuté",
-    "many": "{on} · {count} vypnutého",
-    "other": "{on} · {count} vypnutých"
+    "one": "{on}\u2003{count} vypnutý",
+    "few": "{on}\u2003{count} vypnuté",
+    "many": "{on}\u2003{count} vypnutého",
+    "other": "{on}\u2003{count} vypnutých"
   },
   "settingsPhoneRunbooksOn": {
     "plural": "count",
@@ -3174,10 +3174,10 @@
   "settingsSubscriptionsRowActions": "Akce účtu {account}",
   "settingsSubscriptionsSavedResets": {
     "plural": "count",
-    "one": "{count} uložený reset · uplatněte ho na webu {site}",
-    "few": "{count} uložené resety · uplatněte jeden na webu {site}",
-    "many": "{count} uloženého resetu · uplatněte jeden na webu {site}",
-    "other": "{count} uložených resetů · uplatněte jeden na webu {site}"
+    "one": "{count} uložený reset\u2003uplatněte ho na webu {site}",
+    "few": "{count} uložené resety\u2003uplatněte jeden na webu {site}",
+    "many": "{count} uloženého resetu\u2003uplatněte jeden na webu {site}",
+    "other": "{count} uložených resetů\u2003uplatněte jeden na webu {site}"
   },
   "settingsSubscriptionsSentThrough": "odesláno přes {host}",
   "settingsSubscriptionsSignIn": "Přihlásit se",

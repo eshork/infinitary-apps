@@ -5,7 +5,7 @@
   },
   "settingsAccountsWaiting": {
     "plural": "count",
-    "other": "{accounts} · {count} 個需要登入"
+    "other": "{accounts}\u2003{count} 個需要登入"
   },
   "settingsAddProjectAccount": "帳號",
   "settingsAddProjectAccountAutomatic": "能開啟它的帳號",
@@ -1004,7 +1004,7 @@
   "settingsDevicesStandbyAwayNone": "還沒有副本",
   "settingsDevicesStandbyCatchingUp": {
     "plural": "count",
-    "other": "副本正在追上 · {count} 處變更"
+    "other": "副本正在追上\u2003{count} 處變更"
   },
   "settingsDevicesStandbyClose": "關閉",
   "settingsDevicesStandbyCopying": "正在完整複製你的大副",
@@ -1991,7 +1991,7 @@
   "settingsPhoneAutomationLead": "依排程傳給你的大副的提示。",
   "settingsPhoneAutomationPaused": {
     "plural": "count",
-    "other": "{active} · {count} 個已暫停"
+    "other": "{active}\u2003{count} 個已暫停"
   },
   "settingsPhoneAutomationUnreadable": "{summary}，無法讀取",
   "settingsPhoneAutomationsThere": "若要建立、變更或刪除自動化，請在 {home} 上開啟「設定 → 自動化」。",
@@ -2009,7 +2009,7 @@
   "settingsPhoneRunbooksLead": "你的大副和船員遵循的指引。關閉其中一項，工作時就不會用到它。",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
-    "other": "{on} · {count} 個關閉"
+    "other": "{on}\u2003{count} 個關閉"
   },
   "settingsPhoneRunbooksOn": {
     "plural": "count",
@@ -2988,7 +2988,7 @@
   "settingsSubscriptionsRowActions": "{account} 動作",
   "settingsSubscriptionsSavedResets": {
     "plural": "count",
-    "other": "{count} 次已儲存的重設 · 在 {site} 使用"
+    "other": "{count} 次已儲存的重設\u2003在 {site} 使用"
   },
   "settingsSubscriptionsSentThrough": "經由 {host} 傳送",
   "settingsSubscriptionsSignIn": "登入",

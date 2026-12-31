@@ -8,10 +8,10 @@
   },
   "settingsAccountsWaiting": {
     "plural": "count",
-    "one": "{accounts} · {count} ждёт входа",
-    "few": "{accounts} · {count} ждут входа",
-    "many": "{accounts} · {count} ждут входа",
-    "other": "{accounts} · {count} ждут входа"
+    "one": "{accounts}\u2003{count} ждёт входа",
+    "few": "{accounts}\u2003{count} ждут входа",
+    "many": "{accounts}\u2003{count} ждут входа",
+    "other": "{accounts}\u2003{count} ждут входа"
   },
   "settingsAddProjectAccount": "Аккаунт",
   "settingsAddProjectAccountAutomatic": "Тот, который может его открыть",
@@ -1058,10 +1058,10 @@
   "settingsDevicesStandbyAwayNone": "Копии пока нет",
   "settingsDevicesStandbyCatchingUp": {
     "plural": "count",
-    "one": "Копия догоняет · {count} изменение",
-    "few": "Копия догоняет · {count} изменения",
-    "many": "Копия догоняет · {count} изменений",
-    "other": "Копия догоняет · {count} изменения"
+    "one": "Копия догоняет\u2003{count} изменение",
+    "few": "Копия догоняет\u2003{count} изменения",
+    "many": "Копия догоняет\u2003{count} изменений",
+    "other": "Копия догоняет\u2003{count} изменения"
   },
   "settingsDevicesStandbyClose": "Закрыть",
   "settingsDevicesStandbyCopying": "Создаётся полная копия вашего старпома",
@@ -2108,10 +2108,10 @@
   "settingsPhoneAutomationLead": "Сообщения, которые ваш старпом получает по расписанию.",
   "settingsPhoneAutomationPaused": {
     "plural": "count",
-    "one": "{active} · {count} на паузе",
-    "few": "{active} · {count} на паузе",
-    "many": "{active} · {count} на паузе",
-    "other": "{active} · {count} на паузе"
+    "one": "{active}\u2003{count} на паузе",
+    "few": "{active}\u2003{count} на паузе",
+    "many": "{active}\u2003{count} на паузе",
+    "other": "{active}\u2003{count} на паузе"
   },
   "settingsPhoneAutomationUnreadable": "{summary}, не удаётся прочитать",
   "settingsPhoneAutomationsThere": "Чтобы создать, изменить или удалить автоматизацию, откройте «Настройки → Автоматизация» на компьютере {home}.",
@@ -2132,10 +2132,10 @@
   "settingsPhoneRunbooksLead": "Руководства, которым следуют ваш старпом и экипаж. Выключите любое из них, чтобы работать без него.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
-    "one": "{on} · выключено: {count}",
-    "few": "{on} · выключено: {count}",
-    "many": "{on} · выключено: {count}",
-    "other": "{on} · выключено: {count}"
+    "one": "{on}\u2003выключено: {count}",
+    "few": "{on}\u2003выключено: {count}",
+    "many": "{on}\u2003выключено: {count}",
+    "other": "{on}\u2003выключено: {count}"
   },
   "settingsPhoneRunbooksOn": {
     "plural": "count",
@@ -3174,10 +3174,10 @@
   "settingsSubscriptionsRowActions": "Действия с аккаунтом {account}",
   "settingsSubscriptionsSavedResets": {
     "plural": "count",
-    "one": "{count} сохранённый сброс · используйте его на сайте {site}",
-    "few": "{count} сохранённых сброса · используйте один на сайте {site}",
-    "many": "{count} сохранённых сбросов · используйте один на сайте {site}",
-    "other": "{count} сохранённых сброса · используйте один на сайте {site}"
+    "one": "{count} сохранённый сброс\u2003используйте его на сайте {site}",
+    "few": "{count} сохранённых сброса\u2003используйте один на сайте {site}",
+    "many": "{count} сохранённых сбросов\u2003используйте один на сайте {site}",
+    "other": "{count} сохранённых сброса\u2003используйте один на сайте {site}"
   },
   "settingsSubscriptionsSentThrough": "отправляется через {host}",
   "settingsSubscriptionsSignIn": "Войти",

@@ -7,9 +7,9 @@
   },
   "settingsAccountsWaiting": {
     "plural": "count",
-    "one": "{accounts} · {count} nécessite une connexion",
-    "many": "{accounts} · {count} nécessitent une connexion",
-    "other": "{accounts} · {count} nécessitent une connexion"
+    "one": "{accounts}\u2003{count} nécessite une connexion",
+    "many": "{accounts}\u2003{count} nécessitent une connexion",
+    "other": "{accounts}\u2003{count} nécessitent une connexion"
   },
   "settingsAddProjectAccount": "Compte",
   "settingsAddProjectAccountAutomatic": "Celui qui peut l’ouvrir",
@@ -1040,9 +1040,9 @@
   "settingsDevicesStandbyAwayNone": "Pas encore de copie",
   "settingsDevicesStandbyCatchingUp": {
     "plural": "count",
-    "one": "Copie en rattrapage · {count} modification",
-    "many": "Copie en rattrapage · {count} modifications",
-    "other": "Copie en rattrapage · {count} modifications"
+    "one": "Copie en rattrapage\u2003{count} modification",
+    "many": "Copie en rattrapage\u2003{count} modifications",
+    "other": "Copie en rattrapage\u2003{count} modifications"
   },
   "settingsDevicesStandbyClose": "Fermer",
   "settingsDevicesStandbyCopying": "Copie complète de votre second en cours",
@@ -2069,9 +2069,9 @@
   "settingsPhoneAutomationLead": "Des consignes que votre second reçoit selon une planification.",
   "settingsPhoneAutomationPaused": {
     "plural": "count",
-    "one": "{active} · {count} en pause",
-    "many": "{active} · {count} en pause",
-    "other": "{active} · {count} en pause"
+    "one": "{active}\u2003{count} en pause",
+    "many": "{active}\u2003{count} en pause",
+    "other": "{active}\u2003{count} en pause"
   },
   "settingsPhoneAutomationUnreadable": "{summary}, illisible",
   "settingsPhoneAutomationsThere": "Pour créer, modifier ou supprimer une automatisation, ouvrez Réglages → Automatisation sur {home}.",
@@ -2091,9 +2091,9 @@
   "settingsPhoneRunbooksLead": "Les instructions que suivent votre second et l’équipage. Désactivez-en une pour travailler sans elle.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
-    "one": "{on} · {count} désactivée",
-    "many": "{on} · {count} désactivées",
-    "other": "{on} · {count} désactivées"
+    "one": "{on}\u2003{count} désactivée",
+    "many": "{on}\u2003{count} désactivées",
+    "other": "{on}\u2003{count} désactivées"
   },
   "settingsPhoneRunbooksOn": {
     "plural": "count",
@@ -3112,9 +3112,9 @@
   "settingsSubscriptionsRowActions": "Actions pour {account}",
   "settingsSubscriptionsSavedResets": {
     "plural": "count",
-    "one": "{count} réinitialisation enregistrée · à utiliser sur {site}",
-    "many": "{count} réinitialisations enregistrées · à utiliser sur {site}",
-    "other": "{count} réinitialisations enregistrées · à utiliser sur {site}"
+    "one": "{count} réinitialisation enregistrée\u2003à utiliser sur {site}",
+    "many": "{count} réinitialisations enregistrées\u2003à utiliser sur {site}",
+    "other": "{count} réinitialisations enregistrées\u2003à utiliser sur {site}"
   },
   "settingsSubscriptionsSentThrough": "envoyé via {host}",
   "settingsSubscriptionsSignIn": "Se connecter",

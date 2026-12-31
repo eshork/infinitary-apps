@@ -5,7 +5,7 @@
   },
   "settingsAccountsWaiting": {
     "plural": "count",
-    "other": "{accounts} · {count} cần đăng nhập"
+    "other": "{accounts}\u2003{count} cần đăng nhập"
   },
   "settingsAddProjectAccount": "Tài khoản",
   "settingsAddProjectAccountAutomatic": "Tài khoản mở được dự án",
@@ -1004,7 +1004,7 @@
   "settingsDevicesStandbyAwayNone": "Chưa có bản sao",
   "settingsDevicesStandbyCatchingUp": {
     "plural": "count",
-    "other": "Bản sao đang bắt kịp · {count} thay đổi"
+    "other": "Bản sao đang bắt kịp\u2003{count} thay đổi"
   },
   "settingsDevicesStandbyClose": "Đóng",
   "settingsDevicesStandbyCopying": "Đang tạo bản sao đầy đủ của thuyền phó",
@@ -1991,7 +1991,7 @@
   "settingsPhoneAutomationLead": "Các yêu cầu thuyền phó nhận theo lịch.",
   "settingsPhoneAutomationPaused": {
     "plural": "count",
-    "other": "{active} · {count} đang tạm dừng"
+    "other": "{active}\u2003{count} đang tạm dừng"
   },
   "settingsPhoneAutomationUnreadable": "{summary}, không thể đọc",
   "settingsPhoneAutomationsThere": "Để tạo, thay đổi hoặc xóa một tự động hóa, hãy mở Cài đặt → Tự động hóa trên {home}.",
@@ -2009,7 +2009,7 @@
   "settingsPhoneRunbooksLead": "Hướng dẫn mà thuyền phó và thủy thủ đoàn làm theo. Tắt một mục để làm việc không dùng đến nó.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
-    "other": "{on} · {count} đang tắt"
+    "other": "{on}\u2003{count} đang tắt"
   },
   "settingsPhoneRunbooksOn": {
     "plural": "count",
@@ -2988,7 +2988,7 @@
   "settingsSubscriptionsRowActions": "Thao tác cho {account}",
   "settingsSubscriptionsSavedResets": {
     "plural": "count",
-    "other": "{count} lượt đặt lại đã lưu · dùng trên {site}"
+    "other": "{count} lượt đặt lại đã lưu\u2003dùng trên {site}"
   },
   "settingsSubscriptionsSentThrough": "gửi qua {host}",
   "settingsSubscriptionsSignIn": "Đăng nhập",

@@ -6,8 +6,8 @@
   },
   "settingsAccountsWaiting": {
     "plural": "count",
-    "one": "{accounts} · {count} needs a sign-in",
-    "other": "{accounts} · {count} need a sign-in"
+    "one": "{accounts}\u2003{count} needs a sign-in",
+    "other": "{accounts}\u2003{count} need a sign-in"
   },
   "settingsAddProjectAccount": "Account",
   "settingsAddProjectAccountAutomatic": "The one that can open it",
@@ -1022,8 +1022,8 @@
   "settingsDevicesStandbyAwayNone": "No copy yet",
   "settingsDevicesStandbyCatchingUp": {
     "plural": "count",
-    "one": "Copy catching up · {count} change",
-    "other": "Copy catching up · {count} changes"
+    "one": "Copy catching up\u2003{count} change",
+    "other": "Copy catching up\u2003{count} changes"
   },
   "settingsDevicesStandbyClose": "Close",
   "settingsDevicesStandbyCopying": "Taking a full copy of your first mate",
@@ -2030,8 +2030,8 @@
   "settingsPhoneAutomationLead": "Prompts your first mate gets on a schedule.",
   "settingsPhoneAutomationPaused": {
     "plural": "count",
-    "one": "{active} · {count} paused",
-    "other": "{active} · {count} paused"
+    "one": "{active}\u2003{count} paused",
+    "other": "{active}\u2003{count} paused"
   },
   "settingsPhoneAutomationUnreadable": "{summary}, cannot be read",
   "settingsPhoneAutomationsThere": "To make, change or delete an automation, open Settings → Automation on {home}.",
@@ -2050,8 +2050,8 @@
   "settingsPhoneRunbooksLead": "Guidance your first mate and crew follow. Turn one off to work without it.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
-    "one": "{on} · {count} off",
-    "other": "{on} · {count} off"
+    "one": "{on}\u2003{count} off",
+    "other": "{on}\u2003{count} off"
   },
   "settingsPhoneRunbooksOn": {
     "plural": "count",
@@ -3050,8 +3050,8 @@
   "settingsSubscriptionsRowActions": "{account} actions",
   "settingsSubscriptionsSavedResets": {
     "plural": "count",
-    "one": "{count} saved reset · use it on {site}",
-    "other": "{count} saved resets · use one on {site}"
+    "one": "{count} saved reset\u2003use it on {site}",
+    "other": "{count} saved resets\u2003use one on {site}"
   },
   "settingsSubscriptionsSentThrough": "sent through {host}",
   "settingsSubscriptionsSignIn": "Sign in",

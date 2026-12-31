@@ -5,7 +5,7 @@
   },
   "settingsAccountsWaiting": {
     "plural": "count",
-    "other": "{accounts} · {count}개 로그인 필요"
+    "other": "{accounts}\u2003{count}개 로그인 필요"
   },
   "settingsAddProjectAccount": "계정",
   "settingsAddProjectAccountAutomatic": "열 수 있는 계정",
@@ -1004,7 +1004,7 @@
   "settingsDevicesStandbyAwayNone": "아직 사본 없음",
   "settingsDevicesStandbyCatchingUp": {
     "plural": "count",
-    "other": "사본 따라잡는 중 · 변경 {count}개"
+    "other": "사본 따라잡는 중\u2003변경 {count}개"
   },
   "settingsDevicesStandbyClose": "닫기",
   "settingsDevicesStandbyCopying": "일등항해사의 전체 사본을 만드는 중",
@@ -1991,7 +1991,7 @@
   "settingsPhoneAutomationLead": "일정에 따라 일등항해사가 받는 메시지예요.",
   "settingsPhoneAutomationPaused": {
     "plural": "count",
-    "other": "{active} · {count}개 일시 정지됨"
+    "other": "{active}\u2003{count}개 일시 정지됨"
   },
   "settingsPhoneAutomationUnreadable": "{summary}, 읽을 수 없음",
   "settingsPhoneAutomationsThere": "자동화를 만들거나 바꾸거나 삭제하려면 {home}에서 설정 → 자동화를 여세요.",
@@ -2009,7 +2009,7 @@
   "settingsPhoneRunbooksLead": "일등항해사와 선원들이 따르는 안내예요. 하나를 끄면 그 안내 없이 일해요.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
-    "other": "{on} · {count}개 꺼짐"
+    "other": "{on}\u2003{count}개 꺼짐"
   },
   "settingsPhoneRunbooksOn": {
     "plural": "count",
@@ -2982,7 +2982,7 @@
   "settingsSubscriptionsRowActions": "{account} 동작",
   "settingsSubscriptionsSavedResets": {
     "plural": "count",
-    "other": "저장된 재설정 {count}개 · {site}에서 사용"
+    "other": "저장된 재설정 {count}개\u2003{site}에서 사용"
   },
   "settingsSubscriptionsSentThrough": "{host}을(를) 거쳐 전송",
   "settingsSubscriptionsSignIn": "로그인",

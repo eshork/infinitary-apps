@@ -7,9 +7,9 @@
   },
   "settingsAccountsWaiting": {
     "plural": "count",
-    "one": "{accounts} · {count} necesita iniciar sesión",
-    "many": "{accounts} · {count} necesitan iniciar sesión",
-    "other": "{accounts} · {count} necesitan iniciar sesión"
+    "one": "{accounts}\u2003{count} necesita iniciar sesión",
+    "many": "{accounts}\u2003{count} necesitan iniciar sesión",
+    "other": "{accounts}\u2003{count} necesitan iniciar sesión"
   },
   "settingsAddProjectAccount": "Cuenta",
   "settingsAddProjectAccountAutomatic": "La que pueda abrirlo",
@@ -1040,9 +1040,9 @@
   "settingsDevicesStandbyAwayNone": "Aún no hay copia",
   "settingsDevicesStandbyCatchingUp": {
     "plural": "count",
-    "one": "Copia poniéndose al día · {count} cambio",
-    "many": "Copia poniéndose al día · {count} cambios",
-    "other": "Copia poniéndose al día · {count} cambios"
+    "one": "Copia poniéndose al día\u2003{count} cambio",
+    "many": "Copia poniéndose al día\u2003{count} cambios",
+    "other": "Copia poniéndose al día\u2003{count} cambios"
   },
   "settingsDevicesStandbyClose": "Cerrar",
   "settingsDevicesStandbyCopying": "Haciendo una copia completa de tu primer oficial",
@@ -2069,9 +2069,9 @@
   "settingsPhoneAutomationLead": "Indicaciones que tu primer oficial recibe según una programación.",
   "settingsPhoneAutomationPaused": {
     "plural": "count",
-    "one": "{active} · en pausa: {count}",
-    "many": "{active} · en pausa: {count}",
-    "other": "{active} · en pausa: {count}"
+    "one": "{active}\u2003en pausa: {count}",
+    "many": "{active}\u2003en pausa: {count}",
+    "other": "{active}\u2003en pausa: {count}"
   },
   "settingsPhoneAutomationUnreadable": "{summary}, no se puede leer",
   "settingsPhoneAutomationsThere": "Para crear, cambiar o eliminar una automatización, abre Configuración → Automatización en {home}.",
@@ -2091,9 +2091,9 @@
   "settingsPhoneRunbooksLead": "Guía que siguen tu primer oficial y tu tripulación. Desactiva un manual para trabajar sin él.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
-    "one": "{on} · desactivados: {count}",
-    "many": "{on} · desactivados: {count}",
-    "other": "{on} · desactivados: {count}"
+    "one": "{on}\u2003desactivados: {count}",
+    "many": "{on}\u2003desactivados: {count}",
+    "other": "{on}\u2003desactivados: {count}"
   },
   "settingsPhoneRunbooksOn": {
     "plural": "count",
@@ -3112,9 +3112,9 @@
   "settingsSubscriptionsRowActions": "Acciones de {account}",
   "settingsSubscriptionsSavedResets": {
     "plural": "count",
-    "one": "{count} restablecimiento guardado · úsalo en {site}",
-    "many": "{count} restablecimientos guardados · usa uno en {site}",
-    "other": "{count} restablecimientos guardados · usa uno en {site}"
+    "one": "{count} restablecimiento guardado\u2003úsalo en {site}",
+    "many": "{count} restablecimientos guardados\u2003usa uno en {site}",
+    "other": "{count} restablecimientos guardados\u2003usa uno en {site}"
   },
   "settingsSubscriptionsSentThrough": "enviado a través de {host}",
   "settingsSubscriptionsSignIn": "Iniciar sesión",

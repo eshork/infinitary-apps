@@ -5,7 +5,7 @@
   },
   "settingsAccountsWaiting": {
     "plural": "count",
-    "other": "{accounts} · {count} 个需要登录"
+    "other": "{accounts}\u2003{count} 个需要登录"
   },
   "settingsAddProjectAccount": "账户",
   "settingsAddProjectAccountAutomatic": "能打开它的账户",
@@ -1004,7 +1004,7 @@
   "settingsDevicesStandbyAwayNone": "还没有副本",
   "settingsDevicesStandbyCatchingUp": {
     "plural": "count",
-    "other": "副本正在追上 · {count} 处变化"
+    "other": "副本正在追上\u2003{count} 处变化"
   },
   "settingsDevicesStandbyClose": "关闭",
   "settingsDevicesStandbyCopying": "正在完整复制你的大副",
@@ -1991,7 +1991,7 @@
   "settingsPhoneAutomationLead": "按计划发给你的大副的提示。",
   "settingsPhoneAutomationPaused": {
     "plural": "count",
-    "other": "{active} · {count} 个已暂停"
+    "other": "{active}\u2003{count} 个已暂停"
   },
   "settingsPhoneAutomationUnreadable": "{summary}，无法读取",
   "settingsPhoneAutomationsThere": "要创建、更改或删除自动化，请在 {home} 上打开“设置” → “自动化”。",
@@ -2009,7 +2009,7 @@
   "settingsPhoneRunbooksLead": "你的大副和船员们遵循的指南。关闭其中一份，工作时就不再使用它。",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
-    "other": "{on} · {count} 个关闭"
+    "other": "{on}\u2003{count} 个关闭"
   },
   "settingsPhoneRunbooksOn": {
     "plural": "count",
@@ -2988,7 +2988,7 @@
   "settingsSubscriptionsRowActions": "{account} 操作",
   "settingsSubscriptionsSavedResets": {
     "plural": "count",
-    "other": "{count} 次已保存的重置 · 在 {site} 使用"
+    "other": "{count} 次已保存的重置\u2003在 {site} 使用"
   },
   "settingsSubscriptionsSentThrough": "经由 {host} 发送",
   "settingsSubscriptionsSignIn": "登录",

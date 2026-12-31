@@ -7,9 +7,9 @@
   },
   "settingsAccountsWaiting": {
     "plural": "count",
-    "one": "{accounts} · {count} precisa de login",
-    "many": "{accounts} · {count} precisam de login",
-    "other": "{accounts} · {count} precisam de login"
+    "one": "{accounts}\u2003{count} precisa de login",
+    "many": "{accounts}\u2003{count} precisam de login",
+    "other": "{accounts}\u2003{count} precisam de login"
   },
   "settingsAddProjectAccount": "Conta",
   "settingsAddProjectAccountAutomatic": "A que consegue abri-lo",
@@ -1040,9 +1040,9 @@
   "settingsDevicesStandbyAwayNone": "Ainda sem cópia",
   "settingsDevicesStandbyCatchingUp": {
     "plural": "count",
-    "one": "Cópia se atualizando · {count} mudança",
-    "many": "Cópia se atualizando · {count} mudanças",
-    "other": "Cópia se atualizando · {count} mudanças"
+    "one": "Cópia se atualizando\u2003{count} mudança",
+    "many": "Cópia se atualizando\u2003{count} mudanças",
+    "other": "Cópia se atualizando\u2003{count} mudanças"
   },
   "settingsDevicesStandbyClose": "Fechar",
   "settingsDevicesStandbyCopying": "Fazendo uma cópia completa do seu imediato",
@@ -2069,9 +2069,9 @@
   "settingsPhoneAutomationLead": "Pedidos que seu imediato recebe em horários agendados.",
   "settingsPhoneAutomationPaused": {
     "plural": "count",
-    "one": "{active} · {count} pausada",
-    "many": "{active} · {count} pausadas",
-    "other": "{active} · {count} pausadas"
+    "one": "{active}\u2003{count} pausada",
+    "many": "{active}\u2003{count} pausadas",
+    "other": "{active}\u2003{count} pausadas"
   },
   "settingsPhoneAutomationUnreadable": "{summary}, não pode ser lida",
   "settingsPhoneAutomationsThere": "Para criar, alterar ou apagar uma automação, abra Ajustes → Automação em {home}.",
@@ -2091,9 +2091,9 @@
   "settingsPhoneRunbooksLead": "Orientações que seu imediato e a tripulação seguem. Desative uma para trabalhar sem ela.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
-    "one": "{on} · {count} desativado",
-    "many": "{on} · {count} desativados",
-    "other": "{on} · {count} desativados"
+    "one": "{on}\u2003{count} desativado",
+    "many": "{on}\u2003{count} desativados",
+    "other": "{on}\u2003{count} desativados"
   },
   "settingsPhoneRunbooksOn": {
     "plural": "count",
@@ -3112,9 +3112,9 @@
   "settingsSubscriptionsRowActions": "Ações de {account}",
   "settingsSubscriptionsSavedResets": {
     "plural": "count",
-    "one": "{count} redefinição salva · use em {site}",
-    "many": "{count} redefinições salvas · use uma em {site}",
-    "other": "{count} redefinições salvas · use uma em {site}"
+    "one": "{count} redefinição salva\u2003use em {site}",
+    "many": "{count} redefinições salvas\u2003use uma em {site}",
+    "other": "{count} redefinições salvas\u2003use uma em {site}"
   },
   "settingsSubscriptionsSentThrough": "enviado por {host}",
   "settingsSubscriptionsSignIn": "Fazer login",

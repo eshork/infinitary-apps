@@ -5,7 +5,7 @@
   },
   "settingsAccountsWaiting": {
     "plural": "count",
-    "other": "{accounts} · {count}件はサインインが必要"
+    "other": "{accounts}\u2003{count}件はサインインが必要"
   },
   "settingsAddProjectAccount": "アカウント",
   "settingsAddProjectAccountAutomatic": "開けるアカウント",
@@ -1004,7 +1004,7 @@
   "settingsDevicesStandbyAwayNone": "まだコピーはありません",
   "settingsDevicesStandbyCatchingUp": {
     "plural": "count",
-    "other": "コピーを同期中 · 変更{count}件"
+    "other": "コピーを同期中\u2003変更{count}件"
   },
   "settingsDevicesStandbyClose": "閉じる",
   "settingsDevicesStandbyCopying": "一等航海士の完全なコピーを作成しています",
@@ -1991,7 +1991,7 @@
   "settingsPhoneAutomationLead": "スケジュールに沿って一等航海士に届くプロンプトです。",
   "settingsPhoneAutomationPaused": {
     "plural": "count",
-    "other": "{active} · {count}件が一時停止中"
+    "other": "{active}\u2003{count}件が一時停止中"
   },
   "settingsPhoneAutomationUnreadable": "{summary}、読み取れません",
   "settingsPhoneAutomationsThere": "自動化を作成、変更、削除するには、{home} で「設定 → 自動化」を開いてください。",
@@ -2009,7 +2009,7 @@
   "settingsPhoneRunbooksLead": "一等航海士と乗組員が従う手引きです。オフにすると、その手引きなしで作業します。",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
-    "other": "{on} · {count}件がオフ"
+    "other": "{on}\u2003{count}件がオフ"
   },
   "settingsPhoneRunbooksOn": {
     "plural": "count",
@@ -2988,7 +2988,7 @@
   "settingsSubscriptionsRowActions": "{account} の操作",
   "settingsSubscriptionsSavedResets": {
     "plural": "count",
-    "other": "保存済みのリセット {count} 回分 · {site} で使用"
+    "other": "保存済みのリセット {count} 回分\u2003{site} で使用"
   },
   "settingsSubscriptionsSentThrough": "{host} 経由で送信",
   "settingsSubscriptionsSignIn": "サインイン",

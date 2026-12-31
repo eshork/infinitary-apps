@@ -6,8 +6,8 @@
   },
   "settingsAccountsWaiting": {
     "plural": "count",
-    "one": "{accounts} · {count} braucht eine Anmeldung",
-    "other": "{accounts} · {count} brauchen eine Anmeldung"
+    "one": "{accounts}\u2003{count} braucht eine Anmeldung",
+    "other": "{accounts}\u2003{count} brauchen eine Anmeldung"
   },
   "settingsAddProjectAccount": "Konto",
   "settingsAddProjectAccountAutomatic": "Das Konto, das es öffnen kann",
@@ -1022,8 +1022,8 @@
   "settingsDevicesStandbyAwayNone": "Noch keine Kopie",
   "settingsDevicesStandbyCatchingUp": {
     "plural": "count",
-    "one": "Kopie holt auf · {count} Änderung",
-    "other": "Kopie holt auf · {count} Änderungen"
+    "one": "Kopie holt auf\u2003{count} Änderung",
+    "other": "Kopie holt auf\u2003{count} Änderungen"
   },
   "settingsDevicesStandbyClose": "Schließen",
   "settingsDevicesStandbyCopying": "Erstellt eine vollständige Kopie deines ersten Offiziers",
@@ -2030,8 +2030,8 @@
   "settingsPhoneAutomationLead": "Nachrichten, die dein erster Offizier nach Zeitplan bekommt.",
   "settingsPhoneAutomationPaused": {
     "plural": "count",
-    "one": "{active} · {count} pausiert",
-    "other": "{active} · {count} pausiert"
+    "one": "{active}\u2003{count} pausiert",
+    "other": "{active}\u2003{count} pausiert"
   },
   "settingsPhoneAutomationUnreadable": "{summary}, nicht lesbar",
   "settingsPhoneAutomationsThere": "Um eine Automatisierung zu erstellen, zu ändern oder zu löschen, öffne Einstellungen → Automatisierung auf {home}.",
@@ -2050,8 +2050,8 @@
   "settingsPhoneRunbooksLead": "Anleitungen, denen dein erster Offizier und deine Crew folgen. Schalte eine aus, um ohne sie zu arbeiten.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
-    "one": "{on} · {count} aus",
-    "other": "{on} · {count} aus"
+    "one": "{on}\u2003{count} aus",
+    "other": "{on}\u2003{count} aus"
   },
   "settingsPhoneRunbooksOn": {
     "plural": "count",
@@ -3050,8 +3050,8 @@
   "settingsSubscriptionsRowActions": "Aktionen für {account}",
   "settingsSubscriptionsSavedResets": {
     "plural": "count",
-    "one": "{count} gespeicherter Reset · einlösbar auf {site}",
-    "other": "{count} gespeicherte Resets · einlösbar auf {site}"
+    "one": "{count} gespeicherter Reset\u2003einlösbar auf {site}",
+    "other": "{count} gespeicherte Resets\u2003einlösbar auf {site}"
   },
   "settingsSubscriptionsSentThrough": "gesendet über {host}",
   "settingsSubscriptionsSignIn": "Anmelden",

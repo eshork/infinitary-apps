@@ -10,12 +10,12 @@
   },
   "settingsAccountsWaiting": {
     "plural": "count",
-    "zero": "{accounts} · {count} تحتاج إلى تسجيل الدخول",
-    "one": "{accounts} · {count} يحتاج إلى تسجيل الدخول",
-    "two": "{accounts} · {count} يحتاجان إلى تسجيل الدخول",
-    "few": "{accounts} · {count} تحتاج إلى تسجيل الدخول",
-    "many": "{accounts} · {count} تحتاج إلى تسجيل الدخول",
-    "other": "{accounts} · {count} تحتاج إلى تسجيل الدخول"
+    "zero": "{accounts}\u2003{count} تحتاج إلى تسجيل الدخول",
+    "one": "{accounts}\u2003{count} يحتاج إلى تسجيل الدخول",
+    "two": "{accounts}\u2003{count} يحتاجان إلى تسجيل الدخول",
+    "few": "{accounts}\u2003{count} تحتاج إلى تسجيل الدخول",
+    "many": "{accounts}\u2003{count} تحتاج إلى تسجيل الدخول",
+    "other": "{accounts}\u2003{count} تحتاج إلى تسجيل الدخول"
   },
   "settingsAddProjectAccount": "الحساب",
   "settingsAddProjectAccountAutomatic": "الحساب الذي يستطيع فتحه",
@@ -1094,12 +1094,12 @@
   "settingsDevicesStandbyAwayNone": "لا نسخة بعد",
   "settingsDevicesStandbyCatchingUp": {
     "plural": "count",
-    "zero": "النسخة تلحق · لا تغييرات",
-    "one": "النسخة تلحق · تغيير واحد",
-    "two": "النسخة تلحق · تغييران",
-    "few": "النسخة تلحق · {count} تغييرات",
-    "many": "النسخة تلحق · {count} تغييرًا",
-    "other": "النسخة تلحق · {count} تغيير"
+    "zero": "النسخة تلحق\u2003لا تغييرات",
+    "one": "النسخة تلحق\u2003تغيير واحد",
+    "two": "النسخة تلحق\u2003تغييران",
+    "few": "النسخة تلحق\u2003{count} تغييرات",
+    "many": "النسخة تلحق\u2003{count} تغييرًا",
+    "other": "النسخة تلحق\u2003{count} تغيير"
   },
   "settingsDevicesStandbyClose": "إغلاق",
   "settingsDevicesStandbyCopying": "جارٍ أخذ نسخة كاملة من نائب القبطان",
@@ -2186,12 +2186,12 @@
   "settingsPhoneAutomationLead": "رسائل يتلقاها نائب القبطان وفق جدول.",
   "settingsPhoneAutomationPaused": {
     "plural": "count",
-    "zero": "{active} · موقوفة مؤقتًا: {count}",
-    "one": "{active} · موقوفة مؤقتًا: {count}",
-    "two": "{active} · موقوفة مؤقتًا: {count}",
-    "few": "{active} · موقوفة مؤقتًا: {count}",
-    "many": "{active} · موقوفة مؤقتًا: {count}",
-    "other": "{active} · موقوفة مؤقتًا: {count}"
+    "zero": "{active}\u2003موقوفة مؤقتًا: {count}",
+    "one": "{active}\u2003موقوفة مؤقتًا: {count}",
+    "two": "{active}\u2003موقوفة مؤقتًا: {count}",
+    "few": "{active}\u2003موقوفة مؤقتًا: {count}",
+    "many": "{active}\u2003موقوفة مؤقتًا: {count}",
+    "other": "{active}\u2003موقوفة مؤقتًا: {count}"
   },
   "settingsPhoneAutomationUnreadable": "{summary}، تتعذّر قراءتها",
   "settingsPhoneAutomationsThere": "لإنشاء أتمتة أو تغييرها أو حذفها، افتح الإعدادات ← الأتمتة على {home}.",
@@ -2214,12 +2214,12 @@
   "settingsPhoneRunbooksLead": "إرشادات يتبعها نائب القبطان والطاقم. أوقف أحدها للعمل من دونه.",
   "settingsPhoneRunbooksOff": {
     "plural": "count",
-    "zero": "{on} · معطّلة: {count}",
-    "one": "{on} · معطّلة: {count}",
-    "two": "{on} · معطّلة: {count}",
-    "few": "{on} · معطّلة: {count}",
-    "many": "{on} · معطّلة: {count}",
-    "other": "{on} · معطّلة: {count}"
+    "zero": "{on}\u2003معطّلة: {count}",
+    "one": "{on}\u2003معطّلة: {count}",
+    "two": "{on}\u2003معطّلة: {count}",
+    "few": "{on}\u2003معطّلة: {count}",
+    "many": "{on}\u2003معطّلة: {count}",
+    "other": "{on}\u2003معطّلة: {count}"
   },
   "settingsPhoneRunbooksOn": {
     "plural": "count",
@@ -3298,12 +3298,12 @@
   "settingsSubscriptionsRowActions": "إجراءات {account}",
   "settingsSubscriptionsSavedResets": {
     "plural": "count",
-    "zero": "إعادات تعيين محفوظة: {count} · استخدم واحدة على {site}",
-    "one": "إعادة تعيين محفوظة واحدة · استخدمها على {site}",
-    "two": "إعادتا تعيين محفوظتان · استخدم واحدة على {site}",
-    "few": "إعادات تعيين محفوظة: {count} · استخدم واحدة على {site}",
-    "many": "إعادات تعيين محفوظة: {count} · استخدم واحدة على {site}",
-    "other": "إعادات تعيين محفوظة: {count} · استخدم واحدة على {site}"
+    "zero": "إعادات تعيين محفوظة: {count}\u2003استخدم واحدة على {site}",
+    "one": "إعادة تعيين محفوظة واحدة\u2003استخدمها على {site}",
+    "two": "إعادتا تعيين محفوظتان\u2003استخدم واحدة على {site}",
+    "few": "إعادات تعيين محفوظة: {count}\u2003استخدم واحدة على {site}",
+    "many": "إعادات تعيين محفوظة: {count}\u2003استخدم واحدة على {site}",
+    "other": "إعادات تعيين محفوظة: {count}\u2003استخدم واحدة على {site}"
   },
   "settingsSubscriptionsSentThrough": "مُرسَل عبر {host}",
   "settingsSubscriptionsSignIn": "تسجيل الدخول",
