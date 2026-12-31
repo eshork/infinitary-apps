@@ -59,6 +59,7 @@ async function startGitHubWithRepositories() {
   github.setProjects([
     { fullName: "octo/panels", private: true },
     { fullName: "octo/other", private: true },
+    { fullName: "octo/open", private: false },
   ]);
   const env = { ...github.env, INFINITARY_GIT_UPSTREAM_URL: host.origin };
   return { repositories, env };
@@ -143,10 +144,11 @@ test("backs up the panels, then restores them where there are none", async () =>
 
     await press(second, m.settingsBackupRestore());
     await press(second, m.settingsBackupFind());
-    // Only the first install has pushed; the wiped one has nothing to back up yet.
-    const saved = backup.locator("[data-backup-install]");
+    // The wiped install's own branch may already be listed beside the first install's.
+    const saved = backup
+      .locator("[data-backup-install]")
+      .filter({ has: second.page.getByRole("checkbox", { name: "open-items" }) });
     await expect(saved).toHaveCount(1, { timeout: 60_000 });
-    await expect(saved.getByRole("checkbox", { name: "open-items" })).toBeVisible();
     await pressKey(saved.getByRole("checkbox", { name: "open-items" }), "Space");
     await press(second, m.settingsBackupRestoreGo());
     await expect(backup).toContainText(m.backupRestored({ panels: "open-items" }));
@@ -159,8 +161,8 @@ test("backs up the panels, then restores them where there are none", async () =>
 /**
  * Settings, Panels drives the same backup by keys (docs/keyboard.md, "An
  * end-to-end journey drives the feature by keys"): pick a repository from
- * the sign-in's own list, choose another, and stop; a stopped backup sends
- * nothing more.
+ * the sign-in's own list, choose another, and stop; a public repository asks
+ * first and nothing reaches it before the answer.
  */
 test("attaches, changes and stops the backup from Settings by keys", async () => {
   test.setTimeout(180_000);
@@ -181,7 +183,18 @@ test("attaches, changes and stops the backup from Settings by keys", async () =>
       m.settingsBackupPick(),
       "octo/panels",
       "octo/other",
+      "octo/open",
     ]);
+    // A public repository asks again, and nothing reaches it until that is answered.
+    await backup.getByLabel(m.settingsBackupRepositoryHint()).fill("octo/open");
+    await press(app, m.settingsBackupAttach());
+    await expect(
+      backup.getByRole("button", { name: m.settingsBackupAttachAnyway(), exact: true }),
+    ).toBeVisible();
+    expect(host?.seen.filter((each) => each.url.startsWith("/octo/open.git"))).toEqual([]);
+    expect(await page.evaluate(() => window.infinitary.backup.view())).toMatchObject({
+      repository: null,
+    });
     await pick.selectOption("octo/panels");
     await press(app, m.settingsBackupAttach());
     await expect(backup).toContainText(m.settingsBackupAttachedTo({ name: "octo/panels" }));
