@@ -186,7 +186,14 @@ export class PanelsBackup {
   async installs(repository?: string): Promise<BackupInstalls> {
     try {
       const address = await this.addressFor(repository);
-      return { ok: true, text: "", installs: await listInstalls(address) };
+      const record = this.options.record.read();
+      const own =
+        record?.machine && record.install ? installBranch(record.machine, record.install) : null;
+      // This install's own branch holds only what is already here, and an empty head has nothing to copy.
+      const installs = (await listInstalls(address)).filter(
+        (each) => each.panels.length > 0 && `refs/heads/${each.branch}` !== own,
+      );
+      return { ok: true, text: "", installs };
     } catch (caught) {
       const { text } = this.answered(caught);
       return { ok: false, text, installs: [] };

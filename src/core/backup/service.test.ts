@@ -463,6 +463,17 @@ describe("restore", () => {
     other.dispose();
   });
 
+  it("leaves this install's own branch and installs with no panels out of the list", async () => {
+    const { root, dir, remote } = await workspace();
+    await commitPanel(dir, "clock", "export default 'clock';");
+    const backup = await backupOf(dir, root);
+    await backup.attach({ how: "repository", value: remote });
+    await until(() => backup.view().lastBackup !== null);
+    // Only this install's own branch exists, and it holds the panel already here.
+    expect((await backup.installs(remote)).installs).toEqual([]);
+    backup.dispose();
+  });
+
   it("refuses a repository that is neither attached nor one the sign-in can push to", async () => {
     const { root, dir, remote } = await workspace();
     const readOnly = {

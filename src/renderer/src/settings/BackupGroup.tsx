@@ -310,9 +310,12 @@ export function BackupGroup() {
               />
               {!view.signedIn && <p>{m.settingsBackupSignInFirst()}</p>}
               {answer?.asks === "public" && (
-                <Button variant="danger" size="sm" onClick={() => void attach(true)}>
-                  {m.settingsBackupAttachAnyway()}
-                </Button>
+                <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
+                  <p>{answer.text}</p>
+                  <Button variant="danger" size="sm" onClick={() => void attach(true)}>
+                    {m.settingsBackupAttachAnyway()}
+                  </Button>
+                </div>
               )}
               {restoring && <BackupRestore repository={value.trim() || undefined} />}
             </div>
@@ -387,7 +390,7 @@ export function BackupGroup() {
           </div>
         }
       />
-      {answer && <Said answer={answer} surface="backup" />}
+      {answer && answer.asks !== "public" && <Said answer={answer} surface="backup" />}
     </section>
   );
 }
