@@ -10,7 +10,6 @@ import { closeInterruptedSetups } from "./accounts/clientSetup";
 import { startHomeAccountCards } from "./accounts/homeAccountCards";
 import { startHomeAccountUpkeep } from "./accounts/homeAccountUpkeep";
 import { initAttachmentsDir } from "./attachments";
-import { backupGitHub } from "./backup/githubFor";
 import { afterDueTimers, recoverAtBoot, sweepAtBoot } from "./bootRecovery";
 import { startHomeBrowsers } from "./browser/homeBrowsers";
 import { openTaskChannel } from "./browser/homeTaskBrowsers";
@@ -772,9 +771,7 @@ async function buildServices(
     },
   });
   forges.attachIntegrations(() => integrations.changed());
-  // Personal extensions: seed the workspace, compile what is there, watch it
-  // (personal/homePersonal.ts); started before the supervisor because the
-  // live build loop (Step 4) is the supervisor's delegate.
+  // Personal extensions (personal/homePersonal.ts), started before the supervisor, whose delegate is the live build loop.
   const homePersonal = await startHomePersonal({
     host,
     paths,
@@ -797,11 +794,7 @@ async function buildServices(
     runbooks,
     projectPanels,
     projectRunbooks,
-    backup: {
-      kind: (host.app.flavor ?? (host.app.packaged ? "release" : "dev")) === "dev" ? "dev" : "live",
-      computerName: homeName,
-      github: backupGitHub(forges),
-    },
+    backup: { computerName: homeName, forges },
     clock: ticker,
     emit,
   });

@@ -4,16 +4,16 @@ import { join } from "node:path";
 import { knownPanels } from "@shared/panelArrangement";
 import type { PersonalSnapshot } from "@shared/personal/manifest";
 import { isProjectPanelSliceOf } from "@shared/projectPanels";
-import type { InstallKind } from "../backup/branch";
+import { backupGitHub } from "../backup/githubFor";
 import { BackupRecordFile } from "../backup/record";
 import { PanelsBackup } from "../backup/service";
 import type { CoreEventSink } from "../events";
 import { protectedPlaces } from "../files/fileReach";
+import type { HomeForges } from "../forge/homeForges";
 import type { HostCapabilities } from "../host";
 import { hostEnv } from "../hostEnv";
 import type { IntegrationsService, OfferingPanels, PanelAsks } from "../integrations";
 import type { KnowledgeService } from "../knowledge/knowledgeService";
-import type { ShareGitHub } from "../listings/shareGitHub";
 import type { CrewSupervisor } from "../orchestrator/crewSupervisor";
 import type { PersonalLiveDelegate } from "../orchestrator/crewSupervisorOptions";
 import type { Ticker } from "../orchestrator/ticker";
@@ -127,11 +127,7 @@ export async function startHomePersonal(options: {
   projectPanels?: Pick<ProjectPanels, "serving" | "subscribe" | "bindHome">;
   projectRunbooks?: Pick<ProjectRunbooks, "panelEntries" | "subscribe" | "bindPlace">;
   /** What the panels backup reads of this computer and its GitHub sign-in (docs/personal-panels.md, "Backing up your panels"). */
-  backup: {
-    kind: InstallKind;
-    computerName: () => string;
-    github: () => ShareGitHub | undefined;
-  };
+  backup: { computerName: () => string; forges: Pick<HomeForges, "signIns" | "accountForge"> };
   /** The app's clock and tick period, which sets how long a panel's reads fail before they show. */
   clock: Pick<Ticker, "now" | "periodMs">;
   emit: CoreEventSink;
@@ -298,11 +294,11 @@ export async function startHomePersonal(options: {
   backup = new PanelsBackup({
     workspaceDir: paths.personalWorkspaceDir,
     record: backupRecord,
-    kind: options.backup.kind,
+    kind: (host.app.flavor ?? (host.app.packaged ? "release" : "dev")) === "dev" ? "dev" : "live",
     computerName: options.backup.computerName,
     hardwareId: physicalComputerId,
     write: (write) => personal.exclusiveWrite(write),
-    github: options.backup.github,
+    github: backupGitHub(options.backup.forges),
     now: options.clock.now,
     log,
   });
