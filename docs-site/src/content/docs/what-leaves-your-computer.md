@@ -60,6 +60,13 @@ Settings → **Panels** → **Back up your panels** can copy your panels and the
 Nothing leaves your computer before you press **Attach**, and a public repository asks you again first.
 About ten minutes after a panel changes, the copy goes to a branch of that repository named for your computer.
 
+## Code in a cloud sandbox
+
+When you let a project's commands run in a cloud sandbox, its code, the task's files and the commands go to the provider you allowed: E2B, boat.dev or Agent37.
+They go to your own account there, and only after you allow it for that project.
+Your sign-ins stay on your computer, and a secret goes into a sandbox only for a run you allow.
+See [Cloud sandboxes](/projects/#cloud-sandboxes).
+
 ## Your projects go where they live
 
 A crewmate works in a working copy of your project on your computer.

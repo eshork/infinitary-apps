@@ -60,6 +60,13 @@ Cài đặt → **Bảng** → **Sao lưu các bảng của bạn** có thể sa
 Không có gì rời khỏi máy trước khi bạn nhấn **Gắn**, và kho công khai sẽ hỏi lại trước.
 Khoảng mười phút sau khi một bảng thay đổi, bản sao đi vào một nhánh của kho đó mang tên máy của bạn.
 
+## Mã trong sandbox đám mây {#code-in-a-cloud-sandbox}
+
+Khi bạn để các lệnh của một dự án chạy trong sandbox đám mây, mã của dự án, các tệp của tác vụ và các lệnh đến nhà cung cấp bạn đã cho phép: E2B, boat.dev hoặc Agent37.
+Chúng đến tài khoản của chính bạn ở đó, và chỉ sau khi bạn cho phép điều này cho dự án ấy.
+Các lần đăng nhập của bạn ở lại trên máy tính của bạn, và một bí mật chỉ vào sandbox cho một lần chạy bạn cho phép.
+Xem [Sandbox đám mây](/vi/projects/#cloud-sandboxes).
+
 ## Dự án của bạn đến nơi lưu trữ dự án {#your-projects-go-where-they-live}
 
 Thủy thủ làm việc trong một bản sao làm việc của dự án trên máy tính của bạn.

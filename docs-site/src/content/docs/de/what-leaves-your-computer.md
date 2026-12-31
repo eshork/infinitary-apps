@@ -60,6 +60,13 @@ Einstellungen → **Panels** → **Deine Panels sichern** kann deine Panels und 
 Vor dem Drücken von **Verbinden** verlässt nichts deinen Computer, und ein öffentliches Repository fragt vorher noch einmal nach.
 Etwa zehn Minuten nach einer Änderung geht die Kopie an einen Branch dieses Repositories, der nach deinem Computer benannt ist.
 
+## Code in einer Cloud-Sandbox {#code-in-a-cloud-sandbox}
+
+Wenn du die Befehle eines Projekts in einer Cloud-Sandbox laufen lässt, gehen sein Code, die Dateien der Aufgabe und die Befehle an den Anbieter, den du erlaubt hast: E2B, boat.dev oder Agent37.
+Sie gehen in dein eigenes Konto dort, und erst, nachdem du es für dieses Projekt erlaubt hast.
+Deine Anmeldungen bleiben auf deinem Computer, und ein Geheimnis kommt nur für einen Lauf in eine Sandbox, den du erlaubst.
+Siehe [Cloud-Sandboxes](/de/projects/#cloud-sandboxes).
+
 ## Deine Projekte gehen dorthin, wo sie liegen {#your-projects-go-where-they-live}
 
 Ein Crewmitglied arbeitet in einer Arbeitskopie deines Projekts auf deinem Computer.

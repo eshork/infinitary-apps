@@ -60,6 +60,13 @@ Réglages → **Panneaux** → **Sauvegarder vos panneaux** peut copier vos pann
 Rien ne quitte votre ordinateur avant d'appuyer sur **Rattacher**, et un dépôt public redemande avant.
 Environ dix minutes après la modification d'un panneau, la copie part vers une branche de ce dépôt nommée d'après votre ordinateur.
 
+## Le code dans une sandbox cloud {#code-in-a-cloud-sandbox}
+
+Quand vous laissez les commandes d’un projet s’exécuter dans une sandbox cloud, son code, les fichiers de la tâche et les commandes vont au fournisseur que vous avez autorisé : E2B, boat.dev ou Agent37.
+Ils vont dans votre propre compte chez lui, et seulement après votre autorisation pour ce projet.
+Vos connexions restent sur votre ordinateur, et un secret n’entre dans une sandbox que pour une exécution que vous autorisez.
+Voir [Sandbox cloud](/fr/projects/#cloud-sandboxes).
+
 ## Vos projets vont là où ils sont hébergés {#your-projects-go-where-they-live}
 
 Un équipier travaille dans une copie de travail de votre projet sur votre ordinateur.
