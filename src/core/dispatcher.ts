@@ -1173,11 +1173,8 @@ export function createCoreDispatcher(options: CoreDispatcherOptions): CoreDispat
     "inf:tasks:opened": (taskId) => ({ opened: services.tasks.markOpened(taskId) }),
 
     ...browserHandlers(services),
-
     ...backupHandlers(services),
-
     ...projectHandlers(services),
-
     "inf:quota:snapshot": () => services.quota.latest() ?? null,
 
     // Settings' Refresh and command search's Recheck allowance are the
