@@ -958,7 +958,7 @@ the Attach card takes `create` or an `owner/name`,
 refuses an address that carries a password and one where a repository is attached already,
 and says why when a press fails (a public repository is chosen in the Settings row,
 which asks first);
-the Restore card names the repository and the install it restores and lists every install with its computer,
+the Restore card names the repository and the install it restores and lists the other installs that have panels (this install's own branch is left out), with their computer,
 date and panels.
 The listing is read before the card is drawn and again before the press; a card whose listing the app no longer holds asks for the card again.
 The welcome screen's "Backed up your panels before?" line, drawn only on an install with no panels, asks the first mate for that Restore card.

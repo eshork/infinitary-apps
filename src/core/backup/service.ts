@@ -187,8 +187,13 @@ export class PanelsBackup {
     try {
       const address = await this.addressFor(repository);
       const record = this.options.record.read();
+      // A reseeded workspace shares no history with the recorded branch, which then holds panels it lost.
+      const sameWorkspace =
+        record !== null && (await rootCommit(this.options.workspaceDir)) === record.base;
       const own =
-        record?.machine && record.install ? installBranch(record.machine, record.install) : null;
+        sameWorkspace && record.machine && record.install
+          ? installBranch(record.machine, record.install)
+          : null;
       // This install's own branch holds only what is already here, and an empty head has nothing to copy.
       const installs = (await listInstalls(address)).filter(
         (each) => each.panels.length > 0 && `refs/heads/${each.branch}` !== own,

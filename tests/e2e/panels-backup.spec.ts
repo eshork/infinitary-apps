@@ -144,7 +144,6 @@ test("backs up the panels, then restores them where there are none", async () =>
 
     await press(second, m.settingsBackupRestore());
     await press(second, m.settingsBackupFind());
-    // The wiped install's own branch may already be listed beside the first install's.
     const saved = backup
       .locator("[data-backup-install]")
       .filter({ has: second.page.getByRole("checkbox", { name: "open-items" }) });

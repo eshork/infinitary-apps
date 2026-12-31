@@ -311,7 +311,7 @@ export function BackupGroup() {
               {!view.signedIn && <p>{m.settingsBackupSignInFirst()}</p>}
               {answer?.asks === "public" && (
                 <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
-                  <p>{answer.text}</p>
+                  <p role="status">{answer.text}</p>
                   <Button variant="danger" size="sm" onClick={() => void attach(true)}>
                     {m.settingsBackupAttachAnyway()}
                   </Button>

@@ -463,15 +463,37 @@ describe("restore", () => {
     other.dispose();
   });
 
-  it("leaves this install's own branch and installs with no panels out of the list", async () => {
+  it("lists only the other installs that have panels, and a reseeded workspace's old branch", async () => {
     const { root, dir, remote } = await workspace();
+    // Another computer's install that backed up nothing but the seed, and one that holds a panel.
+    for (const panel of [null, "notes"]) {
+      const other = await workspace();
+      if (panel) await commitPanel(other.dir, panel, "export default 'notes';");
+      const away = await backupOf(other.dir, other.root);
+      await away.attach({ how: "repository", value: remote });
+      await until(() => away.view().lastBackup !== null);
+      away.dispose();
+    }
     await commitPanel(dir, "clock", "export default 'clock';");
     const backup = await backupOf(dir, root);
     await backup.attach({ how: "repository", value: remote });
     await until(() => backup.view().lastBackup !== null);
-    // Only this install's own branch exists, and it holds the panel already here.
-    expect((await backup.installs(remote)).installs).toEqual([]);
+    const own = backup.view().lastBackup?.branch;
+    const listed = (await backup.installs(remote)).installs;
+    // Its own branch holds only what is already here, and the empty install has nothing to copy.
+    expect(listed.map((each) => each.panels)).toEqual([["notes"]]);
+    expect(listed.map((each) => each.branch)).not.toContain(own);
     backup.dispose();
+
+    // A workspace made anew after a wipe keeps the record but shares no history with that branch,
+    // so the branch holds the panels it lost and is offered.
+    const file = join(root, "panels-backup.json");
+    const kept = JSON.parse(readFileSync(file, "utf8"));
+    writeFileSync(file, JSON.stringify({ ...kept, base: "0".repeat(40) }));
+    const reseeded = await backupOf(dir, root);
+    const after = (await reseeded.installs(remote)).installs;
+    expect(after.map((each) => each.branch)).toContain(own);
+    reseeded.dispose();
   });
 
   it("refuses a repository that is neither attached nor one the sign-in can push to", async () => {
