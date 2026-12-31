@@ -23,7 +23,7 @@ export const backupChannels = {
     request: z.tuple([]),
     response: backupViewSchema,
   },
-  // The repositories the app's GitHub sign-in can push to, for Settings to pick from.
+  // The repositories the app's GitHub sign-in can push to, for a window to offer.
   "inf:backup:repositories": {
     effect: "read",
     surface: "core",

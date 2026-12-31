@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * The panels backup as Settings and the host's cards see it
+ * The panels backup as a window reads it
  * (docs/personal-panels.md, "Backing up your panels").
  */
 export const backupViewSchema = z.strictObject({

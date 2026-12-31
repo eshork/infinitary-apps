@@ -171,7 +171,7 @@ export class PanelsBackup {
     return failure ? { ok: false, text: failure.text } : { ok: true, text: m.backupDone() };
   }
 
-  /** The repositories the app's GitHub sign-in can push to, for Settings to pick from; none while signed out. */
+  /** The repositories the app's GitHub sign-in can push to, for a window to offer; none while signed out. */
   async repositories(): Promise<BackupRepositories> {
     const github = this.options.github();
     if (!github) return { ok: true, text: "", repositories: [] };

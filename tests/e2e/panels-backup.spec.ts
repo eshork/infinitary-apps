@@ -16,7 +16,8 @@ import { seedPersonalWorkspace } from "./personalFixtures";
  * app's git endpoint (`INFINITARY_GIT_UPSTREAM_URL`), under a github.com
  * address and a made-up GitHub sign-in, so a backup takes the route a real one
  * does: the repository list and lookup, the public question, push rights and
- * the endpoint's one-operation key.
+ * the endpoint's one-operation key. The backup is driven through its requests
+ * on `window.infinitary.backup`; Settings and the cards come in a later part.
  */
 
 const git = (cwd: string, ...args: string[]) =>
@@ -43,7 +44,7 @@ test.afterEach(async () => {
   github = undefined;
 });
 
-/** GitHub's repositories `octo/panels` and `octo/other`, bare, behind the endpoint's stand-in upstream. */
+/** GitHub's repositories `octo/panels`, bare, and the public `octo/open`, behind the endpoint's stand-in upstream. */
 async function startGitHubWithRepositories() {
   const root = scratchDir("infinitary-e2e-backup-host-");
   const bare = (name: string) => {
@@ -52,7 +53,7 @@ async function startGitHubWithRepositories() {
     git(dir, "init", "--bare", "--initial-branch=main", ".");
     return dir;
   };
-  const repositories = { panels: bare("panels"), other: bare("other") };
+  const repositories = { panels: bare("panels") };
   host = await startGitHttpHost((authorization) => {
     const decoded = Buffer.from((authorization ?? "").replace(/^Basic /, ""), "base64").toString();
     return decoded.endsWith(`:${GITHUB_STUB_KEY}`);
@@ -61,7 +62,6 @@ async function startGitHubWithRepositories() {
   github = await startGitHubStub();
   github.setProjects([
     { fullName: "octo/panels", private: true },
-    { fullName: "octo/other", private: true },
     { fullName: "octo/open", private: false },
   ]);
   const env = { ...github.env, INFINITARY_GIT_UPSTREAM_URL: host.origin };
@@ -98,6 +98,20 @@ test("backs up the panels, then restores them where there are none", async () =>
     );
     expect(git(remote, "for-each-ref", "refs/heads/installs")).toBe("");
 
+    // The list holds the repositories the sign-in can push to, with their privacy.
+    expect(await first.page.evaluate(() => window.infinitary.backup.repositories())).toMatchObject({
+      ok: true,
+      repositories: [
+        { fullName: "octo/panels", private: true },
+        { fullName: "octo/open", private: false },
+      ],
+    });
+    // A public repository asks first, and nothing reaches it before that is answered.
+    expect(await attach(first, "octo/open")).toMatchObject({ ok: false, asks: "public" });
+    expect(host?.seen.filter((each) => each.url.startsWith("/octo/open.git"))).toEqual([]);
+    expect(await first.page.evaluate(() => window.infinitary.backup.view())).toMatchObject({
+      repository: null,
+    });
     expect(await attach(first, "octo/panels")).toMatchObject({ ok: true });
     await expect
       .poll(() => first.page.evaluate(() => window.infinitary.backup.view()), { timeout: 60_000 })

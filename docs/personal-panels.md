@@ -969,7 +969,6 @@ A withdrawal only pauses, never changing a file, and a paused item serves nothin
 The backup copies the panels workspace to a repository the captain chooses, through the requests `inf:backup:attach`, `inf:backup:restore` and their companions (`src/shared/channels/backup.ts`).
 Nothing leaves the computer, and nothing in the workspace changes, before an attach request.
 It takes an existing repository (`owner/name` or an address git can push to) or creates a private one with the app's GitHub sign-in; a public repository asks again.
-Settings, the first mate's catalog lines and the welcome screen reach these requests in a later change.
 
 **The branch.**
 Each install pushes to its own `refs/heads/installs/<machine>/<install>`.
@@ -985,7 +984,7 @@ About ten minutes after a commit, and once on attach, the app pushes main's comm
 It writes no remote and no local ref and never forces.
 A refusal stops the backup and the view says why; `inf:backup:retry` runs it once more.
 Attaching another repository keeps the same install id,
-and `inf:backup:stop` forgets the attached repository and its timer (`inf:backup:stop`);
+and `inf:backup:stop` forgets the attached repository and its timer;
 a push already running ends without writing its result back,
 and what the repository holds stays there.
 Stopping leaves the app's own files untracked in the workspace.
@@ -997,7 +996,7 @@ Older commits still hold them.
 `commitHeal` stages only paths git does not ignore, so a heal after untracking never fails on an excluded path.
 
 **One way to restore.**
-Restore lists `installs/*` with each head's date and its panel folders.
+Restore lists the `installs/*` branches with each head's date and its panel folders, leaving out this install's own branch and installs with no panels.
 Restore reads only the attached repository or a GitHub repository the sign-in can push to,
 since the copied panels run with the permissions their manifests name,
 as the person's own panels do;

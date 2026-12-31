@@ -1,6 +1,6 @@
 import * as m from "@shared/i18n/messages.generated";
 
-/** A refusal whose words are for the person: the backup stops and Settings says why. */
+/** A refusal whose words are for the person: the backup stops and its view says why. */
 export class BackupRefusal extends Error {
   constructor(
     message: string,
@@ -17,7 +17,7 @@ export type ResolvedRepository = {
   address: string;
   /** GitHub's numeric id, or the address for a repository GitHub does not name. */
   id: string;
-  /** What Settings shows. */
+  /** What the backup's view shows. */
   name: string;
   /** Null for an address GitHub does not answer for. */
   private: boolean | null;
