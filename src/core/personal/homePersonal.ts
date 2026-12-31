@@ -84,7 +84,7 @@ export function homePanelFiles(
 }
 
 export async function startHomePersonal(options: {
-  host: Pick<HostCapabilities, "capture" | "panelProcess">;
+  host: Pick<HostCapabilities, "app" | "capture" | "panelProcess">;
   paths: Pick<
     AppPaths,
     | "personalWorkspaceDir"
