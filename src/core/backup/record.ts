@@ -13,7 +13,8 @@ export type BackupRecord = {
   /** Stands in for the hardware id where the computer gives none. */
   machineSalt?: string;
   lastPush?: { at: number; commit: string; branch: string };
-  failure?: { at: number; text: string };
+  /** `retrying` marks a failure the backup tries again after (a lost connection); any other stops it. */
+  failure?: { at: number; text: string; retrying?: true };
 };
 
 function isRecord(value: unknown): value is BackupRecord {

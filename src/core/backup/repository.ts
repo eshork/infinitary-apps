@@ -5,7 +5,7 @@ export class BackupRefusal extends Error {
   constructor(
     message: string,
     /** Set when the answer is a question: the person confirms and asks again. */
-    readonly asks?: "public",
+    readonly asks?: "public" | "grants",
   ) {
     super(message);
     this.name = "BackupRefusal";
@@ -39,13 +39,10 @@ export function githubName(value: string): string | undefined {
   return GITHUB_NAME.test(named) ? named : undefined;
 }
 
-/** Refuses an address with a password, or a web address on GitHub with any user part, which GitHub never needs and a token fills. */
+/** Refuses a web address with any sign-in in it, a token alone included, and another address with a password: a token goes through the app's own sign-in, never into a saved address. */
 export function refusePassword(value: string): void {
   const text = value.trim();
-  if (
-    /^[a-z]+:\/\/[^/@\s]*:[^/@\s]*@/i.test(text) ||
-    /^https?:\/\/[^/@\s]+@(?:www\.)?github\.com(?::|\/|$)/i.test(text)
-  )
+  if (/^[a-z]+:\/\/[^/@\s]*:[^/@\s]*@/i.test(text) || /^https?:\/\/[^/\s]*@/i.test(text))
     throw new BackupRefusal(m.backupPassword());
 }
 
@@ -62,6 +59,11 @@ export function plainAddress(value: string): string | undefined {
   if (GITHUB_HOST.test(text)) return undefined;
   if (/^(?:https?|ssh):\/\/[^/]+\/.+/i.test(text)) return text;
   if (/^[\w.-]+@[\w.-]+:[^\s]+$/.test(text)) return text;
-  if (/^(?:\/|[A-Za-z]:[\\/])/.test(text)) return text;
+  if (isFolder(text)) return text;
   return undefined;
+}
+
+/** Whether a plain address is a folder on this computer, whose privacy is the computer's own. */
+export function isFolder(address: string): boolean {
+  return /^(?:\/|[A-Za-z]:[\\/])/.test(address);
 }

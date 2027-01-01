@@ -33,9 +33,10 @@ export type BackupAttach = z.infer<typeof backupAttachSchema>;
 
 export const backupAnswerSchema = z.strictObject({
   ok: z.boolean(),
-  text: z.string().max(600),
-  /** The answer is a question: confirm the repository is public and ask again. */
-  asks: z.literal("public").optional(),
+  // A restore's question names every picked panel and what it asks for.
+  text: z.string().max(4_000),
+  /** The answer is a question: confirm (the repository is public, or its privacy cannot be told; the panels ask for access) and ask again. */
+  asks: z.enum(["public", "grants"]).optional(),
 });
 export type BackupAnswer = z.infer<typeof backupAnswerSchema>;
 
@@ -62,6 +63,8 @@ export const backupRestoreSchema = z.strictObject({
   repository: z.string().trim().min(1).max(500).optional(),
   branch: z.string().min(1).max(300),
   panels: z.array(z.string().min(1).max(200)).min(1).max(2_000),
+  /** The captain read what the panels ask for and agreed; without it a restore answers with that question. */
+  confirmed: z.boolean().optional(),
 });
 export type BackupRestore = z.infer<typeof backupRestoreSchema>;
 

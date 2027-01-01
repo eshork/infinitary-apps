@@ -1,4 +1,4 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { APP_GIT_IDENTITY, git, gitFolderOf } from "../workspace/git";
 
@@ -44,21 +44,42 @@ export async function ignoredAmong(dir: string, paths: readonly string[]): Promi
 }
 
 /**
- * Takes `paths` out of the index in one app commit, leaving every file on
- * disk, committing only when the index differs. Runs where the workspace's other
- * git writes do, since it takes the index lock.
+ * Takes `paths` out of the tracked files in one app commit, leaving every
+ * file on disk, and takes nothing else: the commit is built in a scratch
+ * index from HEAD, so a panel someone staged and has not finished stays
+ * staged and out of it (`--only` would not do, since it re-adds the files
+ * it is given from disk). Runs where the workspace's other git writes do,
+ * since it moves HEAD.
  */
 export async function untrackPaths(
   dir: string,
   paths: readonly string[],
   message: string,
 ): Promise<void> {
-  await git(dir, ["rm", "-r", "--cached", "--ignore-unmatch", "-q", "--", ...paths]);
-  try {
-    await git(dir, ["diff", "--cached", "--quiet"]);
-    return;
-  } catch {
-    // Exit 1: the index differs from HEAD, by the removals made just above.
+  const head = await git(dir, ["rev-parse", "--verify", "-q", "HEAD^{commit}"]).catch(() => "");
+  if (head) {
+    const index = join(await gitFolderOf(dir), "untrack-index");
+    const env = { GIT_INDEX_FILE: index };
+    try {
+      await git(dir, ["read-tree", "HEAD"], { env });
+      await git(dir, ["rm", "-r", "--cached", "--ignore-unmatch", "-q", "--", ...paths], { env });
+      const tree = await git(dir, ["write-tree"], { env });
+      if (tree !== (await git(dir, ["rev-parse", "HEAD^{tree}"]))) {
+        const commit = await git(dir, [
+          ...APP_GIT_IDENTITY,
+          "commit-tree",
+          tree,
+          "-p",
+          head,
+          "-m",
+          message,
+        ]);
+        await git(dir, ["update-ref", "-m", `commit: ${message}`, "HEAD", commit, head]);
+      }
+    } finally {
+      await rm(index, { force: true });
+    }
   }
-  await git(dir, [...APP_GIT_IDENTITY, "commit", "-q", "-m", message]);
+  // The real index drops the same paths, and only them.
+  await git(dir, ["rm", "-r", "--cached", "--ignore-unmatch", "-q", "--", ...paths]);
 }

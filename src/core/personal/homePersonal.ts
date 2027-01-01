@@ -299,6 +299,10 @@ export async function startHomePersonal(options: {
     hardwareId: physicalComputerId,
     write: (write) => personal.exclusiveWrite(write),
     github: backupGitHub(options.backup.forges),
+    added: () => [
+      ...pluginRecords.servedPanels().map((panel) => panel.id),
+      ...pluginRecords.blockedPanels().map((panel) => panel.id),
+    ],
     now: options.clock.now,
     log,
   });

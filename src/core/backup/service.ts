@@ -9,6 +9,7 @@ import type {
   BackupRestore,
   BackupView,
 } from "@shared/backup";
+import { withoutSignIns } from "@shared/forge";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
 import type { ShareGitHub } from "../listings/shareGitHub";
@@ -21,12 +22,13 @@ import {
   machineTag,
   newInstallId,
 } from "./branch";
-import { backupFailure } from "./failure";
+import { classifyFailure } from "./failure";
 import { mainCommit, pushCommit, rootCommit } from "./push";
 import type { BackupRecord, BackupRecordFile } from "./record";
 import {
   BackupRefusal,
   githubName,
+  isFolder,
   plainAddress,
   type ResolvedRepository,
   refusePassword,
@@ -50,6 +52,8 @@ export type PanelsBackupOptions = {
   write: <T>(write: () => Promise<T>) => Promise<T>;
   /** GitHub through the app's own sign-in; undefined while signed out. */
   github: () => ShareGitHub | undefined;
+  /** The ids of panels the captain added from elsewhere, which a restored panel must not take the place of. */
+  added?: () => readonly string[];
   now: () => number;
   /** Tells the windows the view changed. */
   changed?: () => void;
@@ -69,6 +73,8 @@ export class PanelsBackup {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private pushing = false;
   private again = false;
+  /** Ends the push that is running, for a stop or another repository. */
+  private running: AbortController | undefined;
   /** A workspace write landed while a push ran, so the push's end sets the timer. */
   private changedMeanwhile = false;
   private disposed = false;
@@ -93,7 +99,8 @@ export class PanelsBackup {
   /** A workspace write finished: an attached backup pushes about ten minutes on. */
   noteWrite(): void {
     const record = this.options.record.read();
-    if (this.disposed || !record || record.failure || this.timer) return;
+    if (this.disposed || !record || (record.failure && !record.failure.retrying) || this.timer)
+      return;
     if (this.pushing) {
       this.changedMeanwhile = true;
       return;
@@ -135,6 +142,7 @@ export class PanelsBackup {
           ? { machineSalt: held?.machineSalt ?? randomBytes(8).toString("hex") }
           : {}),
       };
+      this.running?.abort();
       this.options.record.write(record);
       this.options.changed?.();
       void this.pushNow();
@@ -145,30 +153,33 @@ export class PanelsBackup {
   }
 
   /**
-   * Stops backing up: forgets the attach and the timer. A push already
-   * running ends without writing its result back (`pushNow` checks the
-   * record), and what the repository holds stays there.
+   * Stops backing up: forgets the attach and the timer, and ends a push that
+   * is running. What the repository already holds stays there.
    */
   stop(): BackupAnswer {
     if (this.timer) clearTimeout(this.timer);
     this.timer = undefined;
     this.changedMeanwhile = false;
     this.again = false;
+    this.running?.abort();
     if (!this.options.record.attached()) return { ok: false, text: m.backupNotAttached() };
     this.options.record.clear();
     this.options.changed?.();
     return { ok: true, text: m.backupStopped() };
   }
 
-  /** A push after one stopped on a refusal. */
+  /** A push after one stopped on a refusal; "Backed up." only once the workspace's main is in the repository. */
   async retry(): Promise<BackupAnswer> {
     const record = this.options.record.read();
     if (!record) return { ok: false, text: m.backupNotAttached() };
     const { failure: _stopped, ...rest } = record;
     this.options.record.write(rest);
-    await this.pushNow();
+    const outcome = await this.pushNow();
     const failure = this.options.record.read()?.failure;
-    return failure ? { ok: false, text: failure.text } : { ok: true, text: m.backupDone() };
+    if (failure) return { ok: false, text: failure.text };
+    return outcome === "backed-up"
+      ? { ok: true, text: m.backupDone() }
+      : { ok: false, text: m.backupNotSentYet() };
   }
 
   /** The repositories the app's GitHub sign-in can push to, for a window to offer; none while signed out. */
@@ -209,11 +220,14 @@ export class PanelsBackup {
     try {
       const address = await this.addressFor(ask.repository);
       const result = await restorePanels(this.options.workspaceDir, address, ask, {
+        // A panel added from elsewhere holds its id, and the workspace's own panel would win it.
         exists: (id) =>
-          stat(join(this.options.workspaceDir, id)).then(
-            () => true,
-            () => false,
-          ),
+          this.options.added?.().includes(id)
+            ? Promise.resolve(true)
+            : stat(join(this.options.workspaceDir, id)).then(
+                () => true,
+                () => false,
+              ),
         exclusive: (write) => this.options.write(write),
       });
       if (result.restored.length === 0) return { ok: false, text: m.backupAlreadyHere() };
@@ -234,8 +248,8 @@ export class PanelsBackup {
     if (caught instanceof BackupRefusal)
       return { ok: false, text: caught.message, ...(caught.asks ? { asks: caught.asks } : {}) };
     // i18n-exempt: a log line for the person reading logs, which stays English
-    this.options.log?.(`panels backup: ${String(caught)}`);
-    return { ok: false, text: backupFailure(caught) };
+    this.options.log?.(`panels backup: ${withoutSignIns(String(caught))}`);
+    return { ok: false, text: classifyFailure(caught).text };
   }
 
   private async addressFor(repository: string | undefined): Promise<string> {
@@ -285,6 +299,9 @@ export class PanelsBackup {
     }
     const address = plainAddress(ask.value);
     if (!address) throw new BackupRefusal(m.backupBadAddress());
+    // Only GitHub says whether a repository is private; a folder on this computer is private already.
+    if (!isFolder(address) && !ask.allowPublic)
+      throw new BackupRefusal(m.backupUnknownPrivacy({ name: address }), "public");
     return { address, id: address, name: address, private: null };
   }
 
@@ -315,24 +332,47 @@ export class PanelsBackup {
   }
 
   /**
+   * GitHub's answer for the attached repository, read again before each push:
+   * it may have become public since the attach, or been replaced under the
+   * same name. Nothing is sent then, and the captain is asked.
+   */
+  private async recheck(record: BackupRecord): Promise<void> {
+    const github = this.options.github();
+    const name =
+      record.repository.private === null ? undefined : githubName(record.repository.address);
+    if (!github || !name) return;
+    const found = await github.repository(name);
+    if (!found) throw new BackupRefusal(m.backupNoRepository({ name }));
+    if (String(found.id) !== record.repository.id)
+      throw new BackupRefusal(m.backupOtherRepository({ name }));
+    if (!found.private && record.repository.private !== false)
+      throw new BackupRefusal(m.backupPublic({ name: found.fullName }), "public");
+  }
+
+  /**
    * One push at a time, never inside the workspace's write queue: a push
    * waits on the network and a commit must not wait behind it. It runs on
    * a commit id, so a commit landing meanwhile is only the next push's.
+   * Answers whether main is now in the repository, a push already running
+   * or nothing to send yet.
    */
-  private async pushNow(): Promise<void> {
+  private async pushNow(): Promise<"backed-up" | "busy" | "waiting"> {
     if (this.pushing) {
       this.again = true;
-      return;
+      return "busy";
     }
     const first = this.options.record.read();
-    if (this.disposed || !first || first.failure) return;
+    if (this.disposed || !first || (first.failure && !first.failure.retrying)) return "waiting";
     this.pushing = true;
     this.options.changed?.();
+    const controller = new AbortController();
+    this.running = controller;
     let record = first;
+    let retryLater = false;
     try {
       const dir = this.options.workspaceDir;
       const commit = await mainCommit(dir);
-      if (!commit) return;
+      if (!commit) return "waiting";
       const root = await rootCommit(dir);
       // A workspace made anew after a wipe shares no history with the branch
       // this install wrote, and a push over it would rewind, so it starts its own.
@@ -343,33 +383,44 @@ export class PanelsBackup {
             ? { ...record, base: root }
             : { ...fresh, base: root, install: newInstallId(this.options.kind) };
       }
-      if (record.lastPush?.commit === commit) return;
+      if (record.lastPush?.commit === commit) return "backed-up";
       const machine = await this.machine(record);
-      if (machine === null) return;
+      if (machine === null) return "waiting";
       // A stop while the push waited on git forgets the attach for good.
-      if (!this.stillAttached(record)) return;
+      if (!this.stillAttached(record)) return "waiting";
       record = { ...record, machine };
+      await this.recheck(record);
+      if (controller.signal.aborted || !this.stillAttached(record)) return "waiting";
       const branch = installBranch(machine, record.install);
-      await pushCommit(dir, record.repository.address, commit, branch);
-      if (!this.stillAttached(record)) return;
+      await pushCommit(dir, record.repository.address, commit, branch, controller.signal);
+      if (!this.stillAttached(record)) return "waiting";
       const { failure: _cleared, ...kept } = record;
       this.options.record.write({
         ...kept,
         lastPush: { at: this.options.now(), commit, branch: branch.slice("refs/heads/".length) },
       });
+      return "backed-up";
     } catch (caught) {
-      const text = backupFailure(caught);
+      // A push ended by a stop or another attach says nothing.
+      if (controller.signal.aborted) return "waiting";
+      const { text, stops } = classifyFailure(caught);
       // i18n-exempt: a log line for the person reading logs, which stays English
-      this.options.log?.(`panels backup stopped: ${String(caught)}`);
-      if (!this.stillAttached(record)) return;
-      this.options.record.write({ ...record, failure: { at: this.options.now(), text } });
+      this.options.log?.(`panels backup failed: ${withoutSignIns(String(caught))}`);
+      if (!this.stillAttached(record)) return "waiting";
+      this.options.record.write({
+        ...record,
+        failure: { at: this.options.now(), text, ...(stops ? {} : { retrying: true as const }) },
+      });
+      retryLater = !stops;
+      return "waiting";
     } finally {
       this.pushing = false;
+      if (this.running === controller) this.running = undefined;
       this.options.changed?.();
       if (this.again) {
         this.again = false;
         void this.pushNow();
-      } else if (this.changedMeanwhile) {
+      } else if (this.changedMeanwhile || retryLater) {
         this.changedMeanwhile = false;
         this.noteWrite();
       }

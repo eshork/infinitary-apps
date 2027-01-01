@@ -27,6 +27,7 @@ export async function pushCommit(
   address: string,
   commit: string,
   branch: string,
+  signal?: AbortSignal,
 ): Promise<void> {
-  await git(dir, ["push", address, `${commit}:${branch}`], { timeoutMs: PUSH_LIMIT_MS });
+  await git(dir, ["push", address, `${commit}:${branch}`], { timeoutMs: PUSH_LIMIT_MS, signal });
 }

@@ -198888,11 +198888,14 @@
           },
           "text": {
             "type": "string",
-            "maxLength": 600
+            "maxLength": 4000
           },
           "asks": {
             "type": "string",
-            "const": "public"
+            "enum": [
+              "public",
+              "grants"
+            ]
           }
         },
         "required": [
@@ -198917,11 +198920,14 @@
           },
           "text": {
             "type": "string",
-            "maxLength": 600
+            "maxLength": 4000
           },
           "asks": {
             "type": "string",
-            "const": "public"
+            "enum": [
+              "public",
+              "grants"
+            ]
           }
         },
         "required": [
@@ -198946,11 +198952,14 @@
           },
           "text": {
             "type": "string",
-            "maxLength": 600
+            "maxLength": 4000
           },
           "asks": {
             "type": "string",
-            "const": "public"
+            "enum": [
+              "public",
+              "grants"
+            ]
           }
         },
         "required": [
@@ -198987,6 +198996,9 @@
                   "minLength": 1,
                   "maxLength": 200
                 }
+              },
+              "confirmed": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -199008,11 +199020,14 @@
           },
           "text": {
             "type": "string",
-            "maxLength": 600
+            "maxLength": 4000
           },
           "asks": {
             "type": "string",
-            "const": "public"
+            "enum": [
+              "public",
+              "grants"
+            ]
           }
         },
         "required": [

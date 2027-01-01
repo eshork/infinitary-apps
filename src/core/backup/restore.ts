@@ -1,7 +1,9 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { type PersonalManifest, personalManifestSchema } from "@shared/personal/manifest";
 import { isPanel } from "../personal/liveWorkspace";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { INSTALLS_PREFIX } from "./branch";
@@ -117,6 +119,33 @@ export function listInstalls(address: string): Promise<BackupInstall[]> {
   });
 }
 
+/** What a panel of the install's head asks for: its manifest's grants, and whether a `server.ts` runs in the background. */
+async function panelAsks(
+  scratch: string,
+  commit: string,
+  id: string,
+): Promise<{ asks: string[]; background: boolean }> {
+  const manifest: PersonalManifest = await git(scratch, ["show", `${commit}:${id}/manifest.json`])
+    .then((raw) => personalManifestSchema.safeParse(JSON.parse(raw)))
+    .then((parsed) => (parsed.success ? parsed.data : {}))
+    .catch(() => ({}));
+  const background = await git(scratch, ["cat-file", "-e", `${commit}:${id}/server.ts`]).then(
+    () => true,
+    () => false,
+  );
+  return {
+    asks: [
+      ...(manifest.reads ?? []),
+      ...(manifest.actions ?? []),
+      ...(manifest.sql ?? []),
+      ...(manifest.moves ? ["moves"] : []),
+      ...(manifest.integrations ?? []).map((use) => use.integration),
+      ...(manifest.storage ? ["storage"] : []),
+    ],
+    background,
+  };
+}
+
 export type RestoreResult = {
   restored: string[];
   /** Panels the workspace already has, left exactly as they are. */
@@ -132,7 +161,7 @@ export type RestoreResult = {
 export function restorePanels(
   dir: string,
   address: string,
-  pick: { branch: string; panels: readonly string[] },
+  pick: { branch: string; panels: readonly string[]; confirmed?: boolean },
   workspace: {
     exists: (id: string) => Promise<boolean>;
     exclusive: <T>(write: () => Promise<T>) => Promise<T>;
@@ -145,6 +174,20 @@ export function restorePanels(
     if (!install) throw new BackupRefusal(m.backupNoInstall());
     for (const id of pick.panels) {
       if (!install.panels.includes(id)) throw new BackupRefusal(m.backupNoPanel({ id }));
+    }
+    // A restored panel is served what its manifest asks for as soon as it lands, so that is asked first.
+    if (!pick.confirmed) {
+      const lines: string[] = [];
+      for (const id of pick.panels) {
+        const { asks, background } = await panelAsks(scratch, install.commit, id);
+        const named = asks.length > 0 ? formatList(asks) : m.backupNothingAsked();
+        lines.push(
+          background
+            ? m.backupPanelRuns({ id, asks: named })
+            : m.backupPanelAsks({ id, asks: named }),
+        );
+      }
+      throw new BackupRefusal(m.backupRestoreAsk({ panels: lines.join(" ") }), "grants");
     }
     return workspace.exclusive(async () => {
       const restored: string[] = [];
@@ -160,6 +203,10 @@ export function restorePanels(
         "-m",
         // i18n-exempt: a commit message in the workspace's git history, read by the agents
         `restore ${restored.join(", ")} from a backup`,
+        // Only these panels: whatever else someone has staged stays staged.
+        "--only",
+        "--",
+        ...restored,
       ]);
       return { restored, kept };
     });
