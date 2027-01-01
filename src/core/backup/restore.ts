@@ -1,9 +1,16 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
-import { type PersonalManifest, personalManifestSchema } from "@shared/personal/manifest";
+import { said, wordSaid } from "@shared/i18n/said";
+import { isPanelChange, panelChangeLabel } from "@shared/panelChanges";
+import {
+  manifestCapabilities,
+  type PersonalManifest,
+  personalManifestSchema,
+} from "@shared/personal/manifest";
+import { consentSummary } from "@shared/plugins/manifest";
+import { readsSaid } from "@shared/vocabulary";
 import { isPanel } from "../personal/liveWorkspace";
 import { APP_GIT_IDENTITY, git } from "../workspace/git";
 import { INSTALLS_PREFIX } from "./branch";
@@ -119,12 +126,15 @@ export function listInstalls(address: string): Promise<BackupInstall[]> {
   });
 }
 
-/** What a panel of the install's head asks for: its manifest's grants, and whether a `server.ts` runs in the background. */
+/**
+ * What a panel of the install's head asks for, in the words the add card uses,
+ * and whether a `server.ts` runs in the background.
+ */
 async function panelAsks(
   scratch: string,
   commit: string,
   id: string,
-): Promise<{ asks: string[]; background: boolean }> {
+): Promise<{ lines: string[]; background: boolean }> {
   const manifest: PersonalManifest = await git(scratch, ["show", `${commit}:${id}/manifest.json`])
     .then((raw) => personalManifestSchema.safeParse(JSON.parse(raw)))
     .then((parsed) => (parsed.success ? parsed.data : {}))
@@ -133,17 +143,29 @@ async function panelAsks(
     () => true,
     () => false,
   );
-  return {
-    asks: [
-      ...(manifest.reads ?? []),
-      ...(manifest.actions ?? []),
-      ...(manifest.sql ?? []),
-      ...(manifest.moves ? ["moves"] : []),
-      ...(manifest.integrations ?? []).map((use) => use.integration),
-      ...(manifest.storage ? ["storage"] : []),
-    ],
-    background,
-  };
+  // A manifest the app would refuse to serve names nothing it could grant.
+  const summary = (() => {
+    try {
+      return consentSummary(manifestCapabilities(manifest));
+    } catch {
+      return consentSummary({});
+    }
+  })();
+  const reads = readsSaid(summary.reads, summary.views);
+  const facts = [
+    reads ? said("cardConsentReadsList", { list: reads }) : said("cardConsentReadsNothing"),
+    ...summary.integrations.map((use) =>
+      said("cardConsentUsesLine", {
+        integration: use.integration,
+        names: [...(use.actions ?? []), ...(use.events ?? [])].join(", "),
+      }),
+    ),
+    ...(summary.moves ? [said("cardConsentMovesLine")] : []),
+    ...summary.actions
+      .filter(isPanelChange)
+      .map((name) => said("cardConsentChangesLine", { setting: { m: panelChangeLabel(name) } })),
+  ];
+  return { lines: facts.flatMap((fact) => wordSaid(fact) ?? []), background };
 }
 
 export type RestoreResult = {
@@ -161,7 +183,7 @@ export type RestoreResult = {
 export function restorePanels(
   dir: string,
   address: string,
-  pick: { branch: string; panels: readonly string[]; confirmed?: boolean },
+  pick: { branch: string; panels: readonly string[]; confirmed?: string },
   workspace: {
     exists: (id: string) => Promise<boolean>;
     exclusive: <T>(write: () => Promise<T>) => Promise<T>;
@@ -175,19 +197,24 @@ export function restorePanels(
     for (const id of pick.panels) {
       if (!install.panels.includes(id)) throw new BackupRefusal(m.backupNoPanel({ id }));
     }
-    // A restored panel is served what its manifest asks for as soon as it lands, so that is asked first.
-    if (!pick.confirmed) {
+    // A restored panel is served what its manifest asks for as soon as it lands, so that is asked
+    // first, and the yes names the commit it was asked about: a branch that moved since asks again.
+    if (pick.confirmed !== install.commit) {
       const lines: string[] = [];
       for (const id of pick.panels) {
-        const { asks, background } = await panelAsks(scratch, install.commit, id);
-        const named = asks.length > 0 ? formatList(asks) : m.backupNothingAsked();
+        const { lines: asks, background } = await panelAsks(scratch, install.commit, id);
+        const named = asks.join("; ");
         lines.push(
           background
             ? m.backupPanelRuns({ id, asks: named })
             : m.backupPanelAsks({ id, asks: named }),
         );
       }
-      throw new BackupRefusal(m.backupRestoreAsk({ panels: lines.join(" ") }), "grants");
+      throw new BackupRefusal(
+        m.backupRestoreAsk({ panels: lines.join(" ") }),
+        "grants",
+        install.commit,
+      );
     }
     return workspace.exclusive(async () => {
       const restored: string[] = [];

@@ -1016,9 +1016,11 @@ since the copied panels run with the permissions their manifests name,
 as the person's own panels do;
 it refuses any other repository and says why.
 A restore answers with a question first,
-naming each picked panel's grants and whether it runs background work (`server.ts`),
+naming each picked panel's permissions in the words the add card uses and whether it runs background work (`server.ts`),
 since a restored panel is served what its manifest asks for as soon as it lands;
-the request goes through with `confirmed`.
+the question carries the commit it read, at most 100 panels are picked at once,
+and the request goes through with `confirmed` set to that commit.
+A branch that moved since asks again with the new commit.
 The picked panels are copied into the workspace in one commit that takes only their paths,
 so other staged work stays out;
 a panel folder already there,

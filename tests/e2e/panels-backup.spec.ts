@@ -147,20 +147,19 @@ test("backs up the panels, then restores them where there are none", async () =>
     expect(saved).toHaveLength(1);
     const branch = saved[0]?.branch ?? "";
     // A restored panel is served what it asks for at once, so the request asks first.
-    expect(
-      await second.page.evaluate(
-        (which) => window.infinitary.backup.restore({ branch: which, panels: ["open-items"] }),
-        branch,
-      ),
-    ).toMatchObject({ ok: false, asks: "grants" });
+    const asked = await second.page.evaluate(
+      (which) => window.infinitary.backup.restore({ branch: which, panels: ["open-items"] }),
+      branch,
+    );
+    expect(asked).toMatchObject({ ok: false, asks: "grants" });
     const restored = await second.page.evaluate(
-      (which) =>
+      ([which, commit]) =>
         window.infinitary.backup.restore({
           branch: which,
           panels: ["open-items"],
-          confirmed: true,
+          confirmed: commit,
         }),
-      branch,
+      [branch, asked.commit ?? ""] as const,
     );
     expect(restored).toMatchObject({ ok: true });
     await expect.poll(() => mountedIds(second), { timeout: 30_000 }).toContain("open-items");

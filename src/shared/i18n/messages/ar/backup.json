@@ -14,7 +14,6 @@
   "backupNotAttached": "لا يوجد مستودع مرتبط.",
   "backupNotInstall": "هذا ليس تثبيتًا.",
   "backupNotSentYet": "لم يُرسل شيء بعد. سيرسل النسخ الاحتياطي عندما يستطيع.",
-  "backupNothingAsked": "أي وصول",
   "backupOtherRepository": "لم يعد {name} على GitHub هو المستودع الذي رُبط، لذلك لم يُرسل شيء. اربطه مجددًا للمتابعة.",
   "backupPanelAsks": "تطلب {id}: {asks}.",
   "backupPanelRuns": "تطلب {id}: {asks} وتشغّل عملًا في الخلفية.",

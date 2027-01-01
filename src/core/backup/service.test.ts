@@ -1,5 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { backupAnswerSchema } from "@shared/backup";
 import * as m from "@shared/i18n/messages.generated";
 import { describe, expect, it, vi } from "vitest";
 import { scratchDir } from "../../../tests/helpers/scratchDirs";
@@ -451,12 +452,13 @@ describe("restore", () => {
     expect(saved).toHaveLength(1);
     expect(saved[0]?.panels).toEqual(["clock", "notes"]);
     const branch = saved[0]?.branch ?? "";
+    const commit = saved[0]?.commit ?? "";
     const before = await git(fresh.dir, ["rev-list", "--count", "HEAD"]);
     const answer = await other.restore({
       repository: remote,
       branch,
       panels: ["clock"],
-      confirmed: true,
+      confirmed: commit,
     });
     expect(answer).toEqual({ ok: true, text: "Restored clock." });
     expect(await git(fresh.dir, ["rev-list", "--count", "HEAD"])).toBe(String(Number(before) + 1));
@@ -468,7 +470,7 @@ describe("restore", () => {
       repository: remote,
       branch,
       panels: ["clock"],
-      confirmed: true,
+      confirmed: commit,
     });
     expect(again.ok).toBe(false);
     other.dispose();
@@ -551,15 +553,14 @@ async function close(backup: PanelsBackup) {
 const UNREACHABLE = "http://127.0.0.1:1/panels.git";
 
 describe("a lost connection", () => {
-  // The PR review's point 1: one push while offline ended the backup until a press.
-  it("keeps the reason in view and tries again without a press, then recovers when the repository answers", async () => {
+  // Only a refusal stops the backup; a lost connection is tried again without a press.
+  it("keeps the reason in view and tries again without a press", async () => {
     const { root, dir } = await workspace();
     const lines: string[] = [];
     const backup = await backupOf(dir, root, { log: (line) => lines.push(line) });
     await backup.attach({ how: "repository", value: UNREACHABLE, allowPublic: true });
     await until(() => lines.filter((line) => line.includes("panels backup failed")).length >= 2);
     expect(backup.view().failure).toBe(m.backupFailed());
-    expect(backup.view().working === true || backup.view().failure !== null).toBe(true);
     await close(backup);
   });
 
@@ -577,7 +578,7 @@ describe("a lost connection", () => {
 });
 
 describe("commits that take only their own paths", () => {
-  // The PR review's point 2: both commits took whatever else was staged.
+  // A commit of the backup's takes only its own paths, whatever else is staged.
   it("leaves a half-built panel staged and out of the untracking commit", async () => {
     const { root, dir, remote } = await workspace();
     mkdirSync(join(dir, "half"), { recursive: true });
@@ -603,7 +604,8 @@ describe("commits that take only their own paths", () => {
     const other = await backupOf(fresh.dir, fresh.root);
     await other.attach({ how: "repository", value: remote });
     await until(() => other.view().lastBackup !== null);
-    const branch = (await other.installs(remote)).installs[0]?.branch ?? "";
+    const install = (await other.installs(remote)).installs[0];
+    const branch = install?.branch ?? "";
     mkdirSync(join(fresh.dir, "half"), { recursive: true });
     writeFileSync(join(fresh.dir, "half", "panel.tsx"), "export default null; // unfinished");
     await git(fresh.dir, ["add", "--", "half"]);
@@ -611,7 +613,7 @@ describe("commits that take only their own paths", () => {
       repository: remote,
       branch,
       panels: ["clock"],
-      confirmed: true,
+      confirmed: install?.commit ?? "",
     });
     expect(answer.ok).toBe(true);
     expect(await git(fresh.dir, ["show", "--name-only", "--format=", "HEAD"])).toBe(
@@ -623,7 +625,6 @@ describe("commits that take only their own paths", () => {
 });
 
 describe("a repository whose privacy the app cannot tell", () => {
-  // The PR review's point 3.
   it("asks before attaching an address that is not on GitHub, and not for a folder", async () => {
     const { root, dir, remote } = await workspace();
     const backup = await backupOf(dir, root);
@@ -667,6 +668,27 @@ describe("a repository whose privacy the app cannot tell", () => {
   );
 });
 
+describe("a backup while the app is signed out of GitHub", () => {
+  it("sends nothing and says to sign in, which lifts without a press", async () => {
+    const { root, dir } = await workspace();
+    let signedIn = true;
+    const github = {
+      repository: async (name: string) => {
+        signedIn = false;
+        return { fullName: name, id: 7, private: true };
+      },
+    } as unknown as ShareGitHub;
+    const backup = await backupOf(dir, root, { github: () => (signedIn ? github : undefined) });
+    expect(await backup.attach({ how: "repository", value: "acme/panels" })).toMatchObject({
+      ok: true,
+    });
+    await until(() => backup.view().failure !== null);
+    expect(backup.view().failure).toBe(m.backupSignInFirst());
+    expect(backup.view().lastBackup).toBeNull();
+    await close(backup);
+  });
+});
+
 describe("restore's question", () => {
   /** A panel with a manifest and a background server, as a backed-up workspace holds one. */
   async function backedUpWith(write: (dir: string) => void) {
@@ -688,7 +710,7 @@ describe("restore's question", () => {
     return { other, fresh, remote, branch };
   }
 
-  // The PR review's point 5.
+  // A restored panel is served what it asks for at once, so restore asks first, in the add card's words.
   it("names what each picked panel asks for and whether it runs in the background, and copies nothing until confirmed", async () => {
     const { other, fresh, remote, branch } = await backedUpWith((dir) => {
       mkdirSync(join(dir, "board"), { recursive: true });
@@ -703,20 +725,69 @@ describe("restore's question", () => {
     });
     const asked = await other.restore({ repository: remote, branch, panels: ["board", "clock"] });
     expect(asked).toMatchObject({ ok: false, asks: "grants" });
-    expect(asked.text).toContain(m.backupPanelRuns({ id: "board", asks: "tasks.board" }));
-    expect(asked.text).toContain(m.backupPanelAsks({ id: "clock", asks: m.backupNothingAsked() }));
+    expect(asked.text).toContain(m.backupPanelRuns({ id: "board", asks: "Reads your tasks" }));
+    expect(asked.text).toContain(
+      m.backupPanelAsks({ id: "clock", asks: "Reads nothing of yours" }),
+    );
     expect(await git(fresh.dir, ["ls-files", "--", "board", "clock"])).toBe("");
     const done = await other.restore({
       repository: remote,
       branch,
       panels: ["board"],
-      confirmed: true,
+      confirmed: asked.commit ?? "",
     });
     expect(done).toEqual({ ok: true, text: "Restored board." });
     other.dispose();
   });
 
-  // The PR review's point 6.
+  it("asks again when the branch moved between the question and the yes, and copies nothing", async () => {
+    const { other, fresh, remote, branch } = await backedUpWith((dir) => {
+      mkdirSync(join(dir, "clock"), { recursive: true });
+      writeFileSync(join(dir, "clock", "panel.tsx"), "export default null;");
+    });
+    const asked = await other.restore({ repository: remote, branch, panels: ["clock"] });
+    expect(asked).toMatchObject({ ok: false, asks: "grants" });
+    const moved = await git(remote, [
+      ...APP_GIT_IDENTITY,
+      "commit-tree",
+      `${asked.commit}^{tree}`,
+      "-p",
+      asked.commit ?? "",
+      "-m",
+      "moved",
+    ]);
+    await git(remote, ["update-ref", `refs/heads/${branch}`, moved]);
+    const again = await other.restore({
+      repository: remote,
+      branch,
+      panels: ["clock"],
+      confirmed: asked.commit ?? "",
+    });
+    expect(again).toMatchObject({ ok: false, asks: "grants", commit: moved });
+    expect(await git(fresh.dir, ["ls-files", "--", "clock"])).toBe("");
+    other.dispose();
+  });
+
+  it("still answers whole when the most panels a restore may pick are asked about", async () => {
+    const ids = Array.from({ length: 100 }, (_, at) => `panel-number-${at}`);
+    const { other, remote, branch } = await backedUpWith((dir) => {
+      for (const id of ids) {
+        mkdirSync(join(dir, id), { recursive: true });
+        writeFileSync(join(dir, id, "panel.tsx"), "export default null;");
+        writeFileSync(
+          join(dir, id, "manifest.json"),
+          JSON.stringify({ reads: ["tasks.board"], moves: true }),
+        );
+      }
+    });
+    const asked = await other.restore({ repository: remote, branch, panels: ids });
+    expect(asked.asks).toBe("grants");
+    expect(asked.text.length).toBeGreaterThan(4_000);
+    expect(backupAnswerSchema.safeParse(asked).success).toBe(true);
+    other.dispose();
+  });
+
+  // A panel the workspace already has by another way counts as kept.
   it("counts a panel added from elsewhere as kept, and restores the rest", async () => {
     const { other, fresh, remote, branch } = await backedUpWith((dir) => {
       for (const id of ["already-added", "notes"]) {
@@ -728,7 +799,8 @@ describe("restore's question", () => {
       repository: remote,
       branch,
       panels: ["already-added", "notes"],
-      confirmed: true,
+      confirmed:
+        (await other.restore({ repository: remote, branch, panels: ["notes"] })).commit ?? "",
     });
     expect(done).toEqual({ ok: true, text: "Restored notes. already-added stayed as it was." });
     expect(await git(fresh.dir, ["ls-files", "--", "already-added"])).toBe("");
@@ -737,7 +809,7 @@ describe("restore's question", () => {
 });
 
 describe("stop and another attach end a push that is running", () => {
-  // The PR review's point 7: a running push went on for up to ten minutes.
+  // A push that is running ends with the backup it belongs to, not ten minutes later.
   async function stalled() {
     const { root, dir, remote } = await workspace();
     await commitPanel(dir, "clock", "export default null;");
@@ -749,20 +821,22 @@ describe("stop and another attach end a push that is running", () => {
     await backup.attach({ how: "repository", value: remote });
     // The remote has the push in hand, so what ends next is a push that is really running.
     await until(() => existsSync(started));
-    return { root, backup };
+    return { root, remote, backup };
   }
 
   it("ends it on stop long before the remote would have answered", async () => {
-    const { backup } = await stalled();
+    const { remote, backup } = await stalled();
     const stoppedAt = Date.now();
     backup.stop();
     await until(() => !backup.view().working, 3_000);
     expect(Date.now() - stoppedAt).toBeLessThan(3_000);
+    await settle(7_000);
+    expect(await git(remote, ["for-each-ref", "refs/heads/installs"])).toBe("");
     await close(backup);
   });
 
   it("ends it when another repository is attached, which then gets its push", async () => {
-    const { root, backup } = await stalled();
+    const { root, remote, backup } = await stalled();
     const second = join(root, "second.git");
     await git(root, ["init", "--bare", "-q", second]);
     await backup.attach({ how: "repository", value: second });
@@ -770,12 +844,14 @@ describe("stop and another attach end a push that is running", () => {
     expect(await git(second, ["for-each-ref", "--format=%(refname)"])).toMatch(
       /^refs\/heads\/installs\//,
     );
+    await settle(7_000);
+    expect(await git(remote, ["for-each-ref", "refs/heads/installs"])).toBe("");
     await close(backup);
   });
 });
 
 describe("what retry says", () => {
-  // The PR review's point 8: it said "Backed up." for a push still running and for one that sent nothing.
+  // Retry says Backed up only for a push that put main in the repository.
   it("says so only when main is in the repository", async () => {
     const { root, dir, remote } = await workspace();
     await commitPanel(dir, "clock", "export default null;");
@@ -815,7 +891,7 @@ describe("what retry says", () => {
 });
 
 describe("a token in a web address", () => {
-  // The PR review's point 9.
+  // A sign-in in an address never reaches the record, the screen or the log.
   it("is refused, and never reaches the log from a record an earlier version saved", async () => {
     const { root, dir } = await workspace();
     const refused = await (await backupOf(dir, root)).attach({

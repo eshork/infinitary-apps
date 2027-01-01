@@ -14,7 +14,6 @@
   "backupNotAttached": "연결된 저장소가 없습니다.",
   "backupNotInstall": "설치가 아닙니다.",
   "backupNotSentYet": "아직 아무것도 보내지 않았어요. 백업은 가능해지면 보냅니다.",
-  "backupNothingAsked": "접근 없음",
   "backupOtherRepository": "GitHub의 {name}은(는) 더 이상 연결했던 저장소가 아니어서 아무것도 보내지 않았어요. 계속하려면 다시 연결하세요.",
   "backupPanelAsks": "{id}이(가) {asks}을(를) 요청합니다.",
   "backupPanelRuns": "{id}이(가) {asks}을(를) 요청하고 백그라운드 작업을 실행합니다.",

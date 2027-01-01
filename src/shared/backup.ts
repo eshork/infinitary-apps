@@ -9,7 +9,7 @@ export const backupViewSchema = z.strictObject({
   repository: z.strictObject({ name: z.string(), private: z.boolean().nullable() }).nullable(),
   /** When the last push finished, and the install branch it went to. */
   lastBackup: z.strictObject({ at: z.number(), branch: z.string() }).nullable(),
-  /** Why the backup stopped, in words; null while it runs. */
+  /** The last failure's reason, kept while the backup tries again and after it stops; null after a push succeeds. */
   failure: z.string().nullable(),
   /** A push is going now. */
   working: z.boolean(),
@@ -23,7 +23,7 @@ export const backupAttachSchema = z.discriminatedUnion("how", [
   z.strictObject({
     how: z.literal("repository"),
     value: z.string().trim().min(1).max(500),
-    /** The captain confirmed a public repository, which asks first. */
+    /** The captain confirmed a public repository, or one whose privacy cannot be told, which each ask first. */
     allowPublic: z.boolean().optional(),
   }),
   /** A new private repository under the app's GitHub sign-in. */
@@ -33,10 +33,12 @@ export type BackupAttach = z.infer<typeof backupAttachSchema>;
 
 export const backupAnswerSchema = z.strictObject({
   ok: z.boolean(),
-  // A restore's question names every picked panel and what it asks for.
-  text: z.string().max(4_000),
+  // A restore's question words what each of up to 100 picked panels asks for, 2,000 characters a panel at most.
+  text: z.string().max(200_000),
   /** The answer is a question: confirm (the repository is public, or its privacy cannot be told; the panels ask for access) and ask again. */
   asks: z.enum(["public", "grants"]).optional(),
+  /** With a `grants` question, the install commit it describes; the restore's `confirmed` names it back. */
+  commit: z.string().max(80).optional(),
 });
 export type BackupAnswer = z.infer<typeof backupAnswerSchema>;
 
@@ -62,9 +64,10 @@ export const backupRestoreSchema = z.strictObject({
   /** Absent restores from the attached repository. */
   repository: z.string().trim().min(1).max(500).optional(),
   branch: z.string().min(1).max(300),
-  panels: z.array(z.string().min(1).max(200)).min(1).max(2_000),
-  /** The captain read what the panels ask for and agreed; without it a restore answers with that question. */
-  confirmed: z.boolean().optional(),
+  // A restore's question words every picked panel, so the pick is bounded by what the answer's text can hold.
+  panels: z.array(z.string().min(1).max(200)).min(1).max(100),
+  /** The commit the `grants` question described, sent back as the captain's yes; a branch that moved since asks again. */
+  confirmed: z.string().min(1).max(80).optional(),
 });
 export type BackupRestore = z.infer<typeof backupRestoreSchema>;
 

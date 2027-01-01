@@ -1,5 +1,5 @@
 import * as m from "@shared/i18n/messages.generated";
-import { BackupRefusal } from "./repository";
+import { BackupRefusal, BackupWaiting } from "./repository";
 
 /**
  * What a failed backup tells the person, in a catalog sentence, and whether
@@ -11,6 +11,7 @@ import { BackupRefusal } from "./repository";
  * failure git does not explain keeps the reason in view and tries again.
  */
 export function classifyFailure(caught: unknown): { text: string; stops: boolean } {
+  if (caught instanceof BackupWaiting) return { text: caught.message, stops: false };
   if (caught instanceof BackupRefusal) return { text: caught.message, stops: true };
   const failure = caught as { stderr?: string; message?: string };
   const text = `${failure.stderr ?? ""}\n${failure.message ?? String(caught)}`;

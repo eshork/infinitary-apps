@@ -14,7 +14,6 @@
   "backupNotAttached": "Chưa gắn kho nào.",
   "backupNotInstall": "Đó không phải là một bản cài đặt.",
   "backupNotSentYet": "Chưa gửi gì. Sao lưu sẽ gửi khi có thể.",
-  "backupNothingAsked": "không quyền truy cập nào",
   "backupOtherRepository": "{name} trên GitHub không còn là kho đã gắn, nên chưa gửi gì. Hãy gắn lại để tiếp tục.",
   "backupPanelAsks": "{id} yêu cầu {asks}.",
   "backupPanelRuns": "{id} yêu cầu {asks} và chạy việc nền.",

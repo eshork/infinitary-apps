@@ -27,6 +27,7 @@ import { mainCommit, pushCommit, rootCommit } from "./push";
 import type { BackupRecord, BackupRecordFile } from "./record";
 import {
   BackupRefusal,
+  BackupWaiting,
   githubName,
   isFolder,
   plainAddress,
@@ -246,7 +247,12 @@ export class PanelsBackup {
 
   private answered(caught: unknown): BackupAnswer {
     if (caught instanceof BackupRefusal)
-      return { ok: false, text: caught.message, ...(caught.asks ? { asks: caught.asks } : {}) };
+      return {
+        ok: false,
+        text: caught.message,
+        ...(caught.asks ? { asks: caught.asks } : {}),
+        ...(caught.commit ? { commit: caught.commit } : {}),
+      };
     // i18n-exempt: a log line for the person reading logs, which stays English
     this.options.log?.(`panels backup: ${withoutSignIns(String(caught))}`);
     return { ok: false, text: classifyFailure(caught).text };
@@ -340,7 +346,9 @@ export class PanelsBackup {
     const github = this.options.github();
     const name =
       record.repository.private === null ? undefined : githubName(record.repository.address);
-    if (!github || !name) return;
+    if (!name) return;
+    // Nothing is sent unread; signing in again lifts this without a press.
+    if (!github) throw new BackupWaiting(m.backupSignInFirst());
     const found = await github.repository(name);
     if (!found) throw new BackupRefusal(m.backupNoRepository({ name }));
     if (String(found.id) !== record.repository.id)

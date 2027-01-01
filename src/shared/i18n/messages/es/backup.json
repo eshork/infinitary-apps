@@ -14,7 +14,6 @@
   "backupNotAttached": "No hay ningún repositorio asociado.",
   "backupNotInstall": "Eso no es una instalación.",
   "backupNotSentYet": "Todavía no se ha enviado nada. La copia enviará en cuanto pueda.",
-  "backupNothingAsked": "ningún acceso",
   "backupOtherRepository": "{name} en GitHub ya no es el repositorio asociado, así que no se envió nada. Asócialo de nuevo para seguir.",
   "backupPanelAsks": "{id} pide {asks}.",
   "backupPanelRuns": "{id} pide {asks} y ejecuta trabajo en segundo plano.",

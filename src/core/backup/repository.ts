@@ -6,9 +6,19 @@ export class BackupRefusal extends Error {
     message: string,
     /** Set when the answer is a question: the person confirms and asks again. */
     readonly asks?: "public" | "grants",
+    /** For a question about a commit: the one it describes, which the yes names back. */
+    readonly commit?: string,
   ) {
     super(message);
     this.name = "BackupRefusal";
+  }
+}
+
+/** A failure that lifts by itself, such as the app being signed out: the backup keeps its reason in view and tries again. */
+export class BackupWaiting extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "BackupWaiting";
   }
 }
 

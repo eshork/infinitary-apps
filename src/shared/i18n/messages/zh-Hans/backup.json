@@ -14,7 +14,6 @@
   "backupNotAttached": "尚未关联仓库。",
   "backupNotInstall": "这不是一个安装。",
   "backupNotSentYet": "还没有发送任何内容。备份会在可以时发送。",
-  "backupNothingAsked": "任何权限",
   "backupOtherRepository": "GitHub 上的 {name} 已不是关联的那个仓库，所以没有发送任何内容。请重新关联后继续。",
   "backupPanelAsks": "{id} 请求：{asks}。",
   "backupPanelRuns": "{id} 请求：{asks}，并在后台运行任务。",

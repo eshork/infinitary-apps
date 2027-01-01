@@ -14,7 +14,6 @@
   "backupNotAttached": "Není připojen žádný repozitář.",
   "backupNotInstall": "To není instalace.",
   "backupNotSentYet": "Zatím se nic neodeslalo. Záloha odešle, jakmile to půjde.",
-  "backupNothingAsked": "žádný přístup",
   "backupOtherRepository": "{name} na GitHubu už není připojený repozitář, proto se nic neodeslalo. Připojte ho znovu.",
   "backupPanelAsks": "{id} žádá o: {asks}.",
   "backupPanelRuns": "{id} žádá o: {asks} a spouští práci na pozadí.",

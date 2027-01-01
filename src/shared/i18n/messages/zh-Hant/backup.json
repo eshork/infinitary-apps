@@ -14,7 +14,6 @@
   "backupNotAttached": "尚未連結儲存庫。",
   "backupNotInstall": "這不是一個安裝。",
   "backupNotSentYet": "還沒有傳送任何內容。備份會在可以時傳送。",
-  "backupNothingAsked": "任何權限",
   "backupOtherRepository": "GitHub 上的 {name} 已不是連結的那個儲存庫，所以沒有傳送任何內容。請重新連結後繼續。",
   "backupPanelAsks": "{id} 要求：{asks}。",
   "backupPanelRuns": "{id} 要求：{asks}，並在背景執行工作。",

@@ -198888,7 +198888,7 @@
           },
           "text": {
             "type": "string",
-            "maxLength": 4000
+            "maxLength": 200000
           },
           "asks": {
             "type": "string",
@@ -198896,6 +198896,10 @@
               "public",
               "grants"
             ]
+          },
+          "commit": {
+            "type": "string",
+            "maxLength": 80
           }
         },
         "required": [
@@ -198920,7 +198924,7 @@
           },
           "text": {
             "type": "string",
-            "maxLength": 4000
+            "maxLength": 200000
           },
           "asks": {
             "type": "string",
@@ -198928,6 +198932,10 @@
               "public",
               "grants"
             ]
+          },
+          "commit": {
+            "type": "string",
+            "maxLength": 80
           }
         },
         "required": [
@@ -198952,7 +198960,7 @@
           },
           "text": {
             "type": "string",
-            "maxLength": 4000
+            "maxLength": 200000
           },
           "asks": {
             "type": "string",
@@ -198960,6 +198968,10 @@
               "public",
               "grants"
             ]
+          },
+          "commit": {
+            "type": "string",
+            "maxLength": 80
           }
         },
         "required": [
@@ -198989,7 +199001,7 @@
               },
               "panels": {
                 "minItems": 1,
-                "maxItems": 2000,
+                "maxItems": 100,
                 "type": "array",
                 "items": {
                   "type": "string",
@@ -198998,7 +199010,9 @@
                 }
               },
               "confirmed": {
-                "type": "boolean"
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
               }
             },
             "required": [
@@ -199020,7 +199034,7 @@
           },
           "text": {
             "type": "string",
-            "maxLength": 4000
+            "maxLength": 200000
           },
           "asks": {
             "type": "string",
@@ -199028,6 +199042,10 @@
               "public",
               "grants"
             ]
+          },
+          "commit": {
+            "type": "string",
+            "maxLength": 80
           }
         },
         "required": [

@@ -14,7 +14,6 @@
   "backupNotAttached": "Aucun dépôt n'est rattaché.",
   "backupNotInstall": "Ce n'est pas une installation.",
   "backupNotSentYet": "Rien n'a encore été envoyé. La sauvegarde enverra dès que possible.",
-  "backupNothingAsked": "aucun accès",
   "backupOtherRepository": "{name} sur GitHub n'est plus le dépôt rattaché, donc rien n'a été envoyé. Rattachez-le à nouveau pour continuer.",
   "backupPanelAsks": "{id} demande {asks}.",
   "backupPanelRuns": "{id} demande {asks} et exécute un travail en arrière-plan.",
