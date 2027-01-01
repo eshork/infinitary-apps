@@ -742,11 +742,13 @@ describe("stop and another attach end a push that is running", () => {
     const { root, dir, remote } = await workspace();
     await commitPanel(dir, "clock", "export default null;");
     const hook = join(remote, "hooks", "pre-receive");
-    writeFileSync(hook, "#!/bin/sh\nsleep 6\n");
+    const started = join(root, "hook-started");
+    writeFileSync(hook, `#!/bin/sh\ntouch "${started}"\nsleep 6\n`);
     chmodSync(hook, 0o755);
     const backup = await backupOf(dir, root);
     await backup.attach({ how: "repository", value: remote });
-    await until(() => backup.view().working);
+    // The remote has the push in hand, so what ends next is a push that is really running.
+    await until(() => existsSync(started));
     return { root, backup };
   }
 
