@@ -986,8 +986,15 @@ A workspace reseeded to a different root commit starts a new install id, since i
 **One way to push.**
 About ten minutes after a commit, and once on attach, the app pushes main's commit id to the branch by address through the git endpoint with a one-operation key.
 It writes no remote and no local ref and never forces.
-Before each push the app reads GitHub's answer for the repository again; if it has become public without the person agreeing, or is another repository under the same name, nothing is sent and the view asks.
-A refusal (the branch moved, no rights, no repository, a question) stops the backup and the view says why; `inf:backup:retry` runs it once more and says "Backed up." only when main is in the repository.
+Before each push the app reads GitHub's answer for the repository again;
+if it has become public without the person agreeing,
+or is another repository under the same name,
+nothing is sent and the view asks.
+A refusal (the branch moved,
+no rights,
+no repository,
+a question) stops the backup and the view says why;
+`inf:backup:retry` runs it once more and says "Backed up." only when main is in the repository.
 A lost connection, a time-out or a failure git does not explain keeps its reason in the view and the backup tries again about ten minutes later without a press, across a restart too.
 Attaching another repository keeps the same install id,
 and `inf:backup:stop` forgets the attached repository and its timer;
@@ -1008,8 +1015,15 @@ Restore reads only the attached repository or a GitHub repository the sign-in ca
 since the copied panels run with the permissions their manifests name,
 as the person's own panels do;
 it refuses any other repository and says why.
-A restore answers with a question first, naming each picked panel's grants and whether it runs background work (`server.ts`), since a restored panel is served what its manifest asks for as soon as it lands; the request goes through with `confirmed`.
-The picked panels are copied into the workspace in one commit that takes only their paths, so other staged work stays out; a panel folder already there, and an id that a panel added from elsewhere holds, stay as they are and are said to be kept.
+A restore answers with a question first,
+naming each picked panel's grants and whether it runs background work (`server.ts`),
+since a restored panel is served what its manifest asks for as soon as it lands;
+the request goes through with `confirmed`.
+The picked panels are copied into the workspace in one commit that takes only their paths,
+so other staged work stays out;
+a panel folder already there,
+and an id that a panel added from elsewhere holds,
+stay as they are and are said to be kept.
 A restored panel starts a new history in this workspace, while its old one stays on the branch it came from.
 
 **A remote added by hand.**
