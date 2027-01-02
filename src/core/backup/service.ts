@@ -251,7 +251,7 @@ export class PanelsBackup {
         ok: false,
         text: caught.message,
         ...(caught.asks ? { asks: caught.asks } : {}),
-        ...(caught.commit ? { commit: caught.commit } : {}),
+        ...(caught.token ? { token: caught.token } : {}),
       };
     // i18n-exempt: a log line for the person reading logs, which stays English
     this.options.log?.(`panels backup: ${withoutSignIns(String(caught))}`);

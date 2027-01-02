@@ -201001,7 +201001,7 @@
               "grants"
             ]
           },
-          "commit": {
+          "token": {
             "type": "string",
             "maxLength": 80
           }
@@ -201037,7 +201037,7 @@
               "grants"
             ]
           },
-          "commit": {
+          "token": {
             "type": "string",
             "maxLength": 80
           }
@@ -201073,7 +201073,7 @@
               "grants"
             ]
           },
-          "commit": {
+          "token": {
             "type": "string",
             "maxLength": 80
           }
@@ -201147,7 +201147,7 @@
               "grants"
             ]
           },
-          "commit": {
+          "token": {
             "type": "string",
             "maxLength": 80
           }

@@ -1020,9 +1020,9 @@ it refuses any other repository and says why.
 A restore answers with a question first,
 naming each picked panel's permissions in the words the add card uses and whether it runs background work (`server.ts`),
 since a restored panel is served what its manifest asks for as soon as it lands;
-the question carries the commit it read, at most 100 panels are picked at once,
-and the request goes through with `confirmed` set to that commit.
-A branch that moved since asks again with the new commit.
+the question carries a token for the commit it read and the panels it asked about, at most 100 panels are picked at once,
+and the request goes through with `confirmed` set to that token.
+A branch that moved since, or a different pick, asks again with a new token.
 The picked panels are copied into the workspace in one commit that takes only their paths,
 so other staged work stays out;
 a panel folder already there,

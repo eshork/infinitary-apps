@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -168,6 +169,12 @@ async function panelAsks(
   return { lines: facts.flatMap((fact) => wordSaid(fact) ?? []), background };
 }
 
+/** What the person's yes names: the commit the question read and the panels it asked about, so a different branch head or pick asks again. */
+function confirmation(commit: string, panels: readonly string[]): string {
+  const picked = createHash("sha256").update([...panels].sort().join("\n")).digest("hex");
+  return `${commit}-${picked.slice(0, 12)}`;
+}
+
 export type RestoreResult = {
   restored: string[];
   /** Panels the workspace already has, left exactly as they are. */
@@ -198,8 +205,10 @@ export function restorePanels(
       if (!install.panels.includes(id)) throw new BackupRefusal(m.backupNoPanel({ id }));
     }
     // A restored panel is served what its manifest asks for as soon as it lands, so that is asked
-    // first, and the yes names the commit it was asked about: a branch that moved since asks again.
-    if (pick.confirmed !== install.commit) {
+    // first, and the yes names the commit and the panels it was asked about: a branch that moved
+    // since, or another pick, asks again.
+    const token = confirmation(install.commit, pick.panels);
+    if (pick.confirmed !== token) {
       const lines: string[] = [];
       for (const id of pick.panels) {
         const { lines: asks, background } = await panelAsks(scratch, install.commit, id);
@@ -213,7 +222,7 @@ export function restorePanels(
       throw new BackupRefusal(
         m.backupRestoreAsk({ panels: lines.join(" ") }),
         "grants",
-        install.commit,
+        token,
       );
     }
     return workspace.exclusive(async () => {

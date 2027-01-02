@@ -6,8 +6,8 @@ export class BackupRefusal extends Error {
     message: string,
     /** Set when the answer is a question: the person confirms and asks again. */
     readonly asks?: "public" | "grants",
-    /** For a question about a commit: the one it describes, which the yes names back. */
-    readonly commit?: string,
+    /** For a restore question: what it described, which the yes sends back as `confirmed`. */
+    readonly token?: string,
   ) {
     super(message);
     this.name = "BackupRefusal";

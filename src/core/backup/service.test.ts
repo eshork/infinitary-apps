@@ -452,7 +452,8 @@ describe("restore", () => {
     expect(saved).toHaveLength(1);
     expect(saved[0]?.panels).toEqual(["clock", "notes"]);
     const branch = saved[0]?.branch ?? "";
-    const commit = saved[0]?.commit ?? "";
+    const asked = await other.restore({ repository: remote, branch, panels: ["clock"] });
+    const commit = asked.token ?? "";
     const before = await git(fresh.dir, ["rev-list", "--count", "HEAD"]);
     const answer = await other.restore({
       repository: remote,
@@ -613,7 +614,8 @@ describe("commits that take only their own paths", () => {
       repository: remote,
       branch,
       panels: ["clock"],
-      confirmed: install?.commit ?? "",
+      confirmed:
+        (await other.restore({ repository: remote, branch, panels: ["clock"] })).token ?? "",
     });
     expect(answer.ok).toBe(true);
     expect(await git(fresh.dir, ["show", "--name-only", "--format=", "HEAD"])).toBe(
@@ -671,6 +673,7 @@ describe("a repository whose privacy the app cannot tell", () => {
 describe("a backup while the app is signed out of GitHub", () => {
   it("sends nothing and says to sign in, which lifts without a press", async () => {
     const { root, dir } = await workspace();
+    const { remote } = await workspace();
     let signedIn = true;
     const github = {
       repository: async (name: string) => {
@@ -685,6 +688,13 @@ describe("a backup while the app is signed out of GitHub", () => {
     await until(() => backup.view().failure !== null);
     expect(backup.view().failure).toBe(m.backupSignInFirst());
     expect(backup.view().lastBackup).toBeNull();
+    expect(await git(remote, ["for-each-ref", "refs/heads/installs"])).toBe("");
+    signedIn = true;
+    // A commit is the next try: no retry request is made.
+    await commitPanel(dir, "clock", "export default null;");
+    backup.noteWrite();
+    await until(() => backup.view().lastBackup !== null || backup.view().failure !== m.backupSignInFirst(), 20_000);
+    expect(backup.view().failure).not.toBe(m.backupSignInFirst());
     await close(backup);
   });
 });
@@ -733,10 +743,10 @@ describe("restore's question", () => {
     const done = await other.restore({
       repository: remote,
       branch,
-      panels: ["board"],
-      confirmed: asked.commit ?? "",
+      panels: ["board", "clock"],
+      confirmed: asked.token ?? "",
     });
-    expect(done).toEqual({ ok: true, text: "Restored board." });
+    expect(done).toEqual({ ok: true, text: "Restored board and clock." });
     other.dispose();
   });
 
@@ -747,12 +757,13 @@ describe("restore's question", () => {
     });
     const asked = await other.restore({ repository: remote, branch, panels: ["clock"] });
     expect(asked).toMatchObject({ ok: false, asks: "grants" });
+    const head = (await other.installs(remote)).installs[0]?.commit ?? "";
     const moved = await git(remote, [
       ...APP_GIT_IDENTITY,
       "commit-tree",
-      `${asked.commit}^{tree}`,
+      `${head}^{tree}`,
       "-p",
-      asked.commit ?? "",
+      head,
       "-m",
       "moved",
     ]);
@@ -761,10 +772,31 @@ describe("restore's question", () => {
       repository: remote,
       branch,
       panels: ["clock"],
-      confirmed: asked.commit ?? "",
+      confirmed: asked.token ?? "",
     });
-    expect(again).toMatchObject({ ok: false, asks: "grants", commit: moved });
+    expect(again).toMatchObject({ ok: false, asks: "grants" });
+    expect(again.token).not.toBe(asked.token);
     expect(await git(fresh.dir, ["ls-files", "--", "clock"])).toBe("");
+    other.dispose();
+  });
+
+  it("asks again when the yes came for fewer panels than are now picked, and copies nothing", async () => {
+    const { other, fresh, remote, branch } = await backedUpWith((dir) => {
+      for (const id of ["clock", "notes"]) {
+        mkdirSync(join(dir, id), { recursive: true });
+        writeFileSync(join(dir, id, "panel.tsx"), "export default null;");
+      }
+    });
+    const asked = await other.restore({ repository: remote, branch, panels: ["clock"] });
+    const wider = await other.restore({
+      repository: remote,
+      branch,
+      panels: ["clock", "notes"],
+      confirmed: asked.token ?? "",
+    });
+    expect(wider).toMatchObject({ ok: false, asks: "grants" });
+    expect(wider.text).toContain("notes");
+    expect(await git(fresh.dir, ["ls-files", "--", "clock", "notes"])).toBe("");
     other.dispose();
   });
 
@@ -800,7 +832,13 @@ describe("restore's question", () => {
       branch,
       panels: ["already-added", "notes"],
       confirmed:
-        (await other.restore({ repository: remote, branch, panels: ["notes"] })).commit ?? "",
+        (
+          await other.restore({
+            repository: remote,
+            branch,
+            panels: ["already-added", "notes"],
+          })
+        ).token ?? "",
     });
     expect(done).toEqual({ ok: true, text: "Restored notes. already-added stayed as it was." });
     expect(await git(fresh.dir, ["ls-files", "--", "already-added"])).toBe("");

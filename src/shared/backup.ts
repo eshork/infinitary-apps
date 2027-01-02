@@ -37,8 +37,8 @@ export const backupAnswerSchema = z.strictObject({
   text: z.string().max(200_000),
   /** The answer is a question: confirm (the repository is public, or its privacy cannot be told; the panels ask for access) and ask again. */
   asks: z.enum(["public", "grants"]).optional(),
-  /** With a `grants` question, the install commit it describes; the restore's `confirmed` names it back. */
-  commit: z.string().max(80).optional(),
+  /** With a `grants` question, a token for the commit and panels it describes; the restore's `confirmed` sends it back. */
+  token: z.string().max(80).optional(),
 });
 export type BackupAnswer = z.infer<typeof backupAnswerSchema>;
 
@@ -66,7 +66,7 @@ export const backupRestoreSchema = z.strictObject({
   branch: z.string().min(1).max(300),
   // A restore's question words every picked panel, so the pick is bounded by what the answer's text can hold.
   panels: z.array(z.string().min(1).max(200)).min(1).max(100),
-  /** The commit the `grants` question described, sent back as the captain's yes; a branch that moved since asks again. */
+  /** The `token` the `grants` question gave, sent back as the captain's yes; a branch that moved or another pick asks again. */
   confirmed: z.string().min(1).max(80).optional(),
 });
 export type BackupRestore = z.infer<typeof backupRestoreSchema>;

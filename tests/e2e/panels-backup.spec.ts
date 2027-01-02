@@ -159,7 +159,7 @@ test("backs up the panels, then restores them where there are none", async () =>
           panels: ["open-items"],
           confirmed: commit,
         }),
-      [branch, asked.commit ?? ""] as const,
+      [branch, asked.token ?? ""] as const,
     );
     expect(restored).toMatchObject({ ok: true });
     await expect.poll(() => mountedIds(second), { timeout: 30_000 }).toContain("open-items");
