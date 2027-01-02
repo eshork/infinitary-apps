@@ -693,7 +693,10 @@ describe("a backup while the app is signed out of GitHub", () => {
     // A commit is the next try: no retry request is made.
     await commitPanel(dir, "clock", "export default null;");
     backup.noteWrite();
-    await until(() => backup.view().lastBackup !== null || backup.view().failure !== m.backupSignInFirst(), 20_000);
+    await until(
+      () => backup.view().lastBackup !== null || backup.view().failure !== m.backupSignInFirst(),
+      20_000,
+    );
     expect(backup.view().failure).not.toBe(m.backupSignInFirst());
     await close(backup);
   });

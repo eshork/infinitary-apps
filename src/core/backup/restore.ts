@@ -171,7 +171,9 @@ async function panelAsks(
 
 /** What the person's yes names: the commit the question read and the panels it asked about, so a different branch head or pick asks again. */
 function confirmation(commit: string, panels: readonly string[]): string {
-  const picked = createHash("sha256").update([...panels].sort().join("\n")).digest("hex");
+  const picked = createHash("sha256")
+    .update([...panels].sort().join("\n"))
+    .digest("hex");
   return `${commit}-${picked.slice(0, 12)}`;
 }
 
@@ -219,11 +221,7 @@ export function restorePanels(
             : m.backupPanelAsks({ id, asks: named }),
         );
       }
-      throw new BackupRefusal(
-        m.backupRestoreAsk({ panels: lines.join(" ") }),
-        "grants",
-        token,
-      );
+      throw new BackupRefusal(m.backupRestoreAsk({ panels: lines.join(" ") }), "grants", token);
     }
     return workspace.exclusive(async () => {
       const restored: string[] = [];
