@@ -12,6 +12,7 @@ import type {
 import { withoutSignIns } from "@shared/forge";
 import { formatList } from "@shared/i18n/format";
 import * as m from "@shared/i18n/messages.generated";
+import { background } from "../background";
 import type { ShareGitHub } from "../listings/shareGitHub";
 import { appManagedPaths } from "../personal/workspace";
 import { excludePaths, untrackPaths } from "../personal/workspaceExclude";
@@ -108,7 +109,7 @@ export class PanelsBackup {
     }
     this.timer = setTimeout(() => {
       this.timer = undefined;
-      void this.pushNow();
+      background.start("push-the-backup", this.pushNow());
     }, this.options.delayMs ?? BACKUP_DELAY_MS);
     this.timer.unref?.();
   }
@@ -146,7 +147,7 @@ export class PanelsBackup {
       this.running?.abort();
       this.options.record.write(record);
       this.options.changed?.();
-      void this.pushNow();
+      background.start("push-the-backup", this.pushNow());
       return { ok: true, text: m.backupAttached({ name: repository.name }) };
     } catch (caught) {
       return this.answered(caught);
@@ -427,7 +428,7 @@ export class PanelsBackup {
       this.options.changed?.();
       if (this.again) {
         this.again = false;
-        void this.pushNow();
+        background.start("push-the-backup", this.pushNow());
       } else if (this.changedMeanwhile || retryLater) {
         this.changedMeanwhile = false;
         this.noteWrite();
