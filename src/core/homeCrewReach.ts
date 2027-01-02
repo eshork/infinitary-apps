@@ -227,7 +227,7 @@ export async function openHomeCrewReach({
     clock: ticker,
     emit,
   });
-  const { personal, panelMounts } = homePersonal;
+  const { personal, panelMounts, backup } = homePersonal;
   startTimings.mark("personal-workspace");
   const { decisions, moveDecisionKeys, programQuestions, classifier } = startHomeQuestions({
     mergeUseOff: () => ledger.endMergeDecisions(ticker.now()),
@@ -292,6 +292,7 @@ export async function openHomeCrewReach({
       integrationDiscord,
       personal,
       panelMounts,
+      backup,
       decisions,
       ...(browserData ? { browserData } : {}),
       browserDisabled,
