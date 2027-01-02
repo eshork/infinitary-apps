@@ -28,8 +28,8 @@ import type {
 } from "@shared/usageReadArgs";
 import type { UsageWrapped, UsageWrappedRefusal } from "@shared/usageWrapped";
 import type { AxiChannel } from "./axi/channel";
-import type { PanelsBackup } from "./backup/service";
 import type { BackgroundWork } from "./background";
+import type { PanelsBackup } from "./backup/service";
 import type { Batches } from "./batches/batches";
 import type { BatchNames } from "./batches/batchNames";
 import type { HomeBrowserDoor } from "./browsers/homeBrowserDoor";
