@@ -457,7 +457,6 @@ async function buildServices(
   const { personalStore, axiBinDir, secretKeys, integrationKeys, cloud, environments } = reach;
   const { integrations, integrationInbox, panelAsks, outsideReads, moveIntegrationKeys } = reach;
   const { onConnectionsChanged, onRowsChanged, homePersonal, personal, panelMounts } = reach;
-  const { backup } = homePersonal;
   const { decisions, moveDecisionKeys, programQuestions, classifier } = reach;
   const { browserData, readBrowsers, browserDisabled } = reach;
   const taskCommands = await openTaskChannel({
@@ -958,7 +957,6 @@ async function buildServices(
     personal,
     pluginInstaller,
     panelMounts,
-    backup,
     projectSetups,
     projectChanges,
     settingPress,

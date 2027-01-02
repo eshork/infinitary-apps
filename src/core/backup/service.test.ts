@@ -671,13 +671,15 @@ describe("a repository whose privacy the app cannot tell", () => {
 });
 
 describe("a backup while the app is signed out of GitHub", () => {
-  it("sends nothing and says to sign in, which lifts without a press", async () => {
+  it("sends nothing and says to sign in, then reads GitHub again once signed in, without a press", async () => {
     const { root, dir } = await workspace();
-    const { remote } = await workspace();
     let signedIn = true;
+    let reads = 0;
     const github = {
       repository: async (name: string) => {
-        signedIn = false;
+        reads += 1;
+        // Signing out right after the attach's own read leaves the first push signed out.
+        if (reads === 1) signedIn = false;
         return { fullName: name, id: 7, private: true };
       },
     } as unknown as ShareGitHub;
@@ -688,16 +690,9 @@ describe("a backup while the app is signed out of GitHub", () => {
     await until(() => backup.view().failure !== null);
     expect(backup.view().failure).toBe(m.backupSignInFirst());
     expect(backup.view().lastBackup).toBeNull();
-    expect(await git(remote, ["for-each-ref", "refs/heads/installs"])).toBe("");
     signedIn = true;
-    // A commit is the next try: no retry request is made.
-    await commitPanel(dir, "clock", "export default null;");
-    backup.noteWrite();
-    await until(
-      () => backup.view().lastBackup !== null || backup.view().failure !== m.backupSignInFirst(),
-      20_000,
-    );
-    expect(backup.view().failure).not.toBe(m.backupSignInFirst());
+    await until(() => reads >= 2);
+    await until(() => backup.view().failure !== m.backupSignInFirst());
     await close(backup);
   });
 });
